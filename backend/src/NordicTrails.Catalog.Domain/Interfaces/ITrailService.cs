@@ -1,0 +1,12 @@
+using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Domain.Model;
+namespace NordicTrails.Catalog.Domain.Interfaces;
+
+public interface ITrailService
+{
+    Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request);
+    Task<byte[]> GetTrailGpxFileAsync(string fileName);
+    Task<TrailResponseContract> GetTrailByIdAsync(int id);
+    Task<CampingSpotResponseContract?> CreateCampingSpot(int trailId, CampingSpotRequestContract request);
+    Task<byte[]> GetBlobPictureAsync(string fileName);
+}

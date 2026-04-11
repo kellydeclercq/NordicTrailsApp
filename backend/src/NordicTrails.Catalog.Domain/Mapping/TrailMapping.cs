@@ -1,0 +1,78 @@
+using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Domain.Model;
+using NordicTrails.Shared.Enum;
+namespace NordicTrails.Catalog.Domain.Mapping;
+
+public static class TrailMapping
+{
+
+    public static Trail MapToModel(this TrailRequestContract request)
+    {
+        return new Trail
+        {
+            Title = request.Title,
+            ShortDescription = request.ShortDescription,
+            DistanceInKm = request.DistanceInKm,
+            Difficulty = request.Difficulty,
+            CreatedByUserId = request.CreatedByUserId,
+            CreatedAt = request.CreatedAt,
+        };
+    } 
+    
+    public static TrailResponseContract MapToResponseContract(this Trail model)
+    {
+        if (model == null) return null;
+        return new TrailResponseContract
+        {
+            TrailId = model.TrailId,
+            Title = model.Title,
+            ShortDescription = model.ShortDescription,
+            DistanceInKm = model.DistanceInKm,
+            Difficulty = model.Difficulty,
+            GpxBlobName = model.GpxBlobName,
+            PicturesBlobNames = model.PicturesBlobNames,
+            CreatedByUserId = model.CreatedByUserId,
+            CreatedAt = model.CreatedAt,
+            CampingSpots = model.CampingSpots.Select(cp => cp.AsContract()).ToList()
+        };
+    }
+
+    public static CampingSpotResponseContract  AsContract(this CampingSpot request)
+    {
+        return new CampingSpotResponseContract
+        {
+            CampingSpotId = request.CampingSpotId,
+            Name = request.Name,
+            AddressStreet = request.AddressStreet,
+            AddressHouseNumber = request.AddressHouseNumber,
+            AddressPostalCode = request.AddressPostalCode,
+            TelephoneNumberCamping = request.TelephoneNumberCamping,
+            Latitude = request.Latitude,
+            Longitude = request.Longitude,
+            CampingType = request.CampingType,
+            PhotoIds = request.PhotoIds,
+            CreatedByUserId = request.CreatedByUserId,
+            CreatedAt = request.CreatedAt
+        };
+    }
+
+    public static CampingSpot AsModel(this CampingSpotRequestContract model)
+    {
+        //TODO checken!
+        return new CampingSpot()
+        {
+            Name = model.Name,
+            Description = model.Description,
+            AddressStreet = model.AddressStreet,
+            AddressHouseNumber = model.AddressHouseNumber,
+            AddressPostalCode = model.AddressPostalCode,
+            TelephoneNumberCamping = model.TelephoneNumberCamping,
+            Latitude = model.Latitude,
+            Longitude = model.Longitude,
+            CampingType = model.CampingType,
+            CreatedByUserId = model.CreatedByUserId,
+            CreatedAt = model.CreatedAt
+        };
+    }
+    
+}

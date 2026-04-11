@@ -1,0 +1,72 @@
+using Microsoft.AspNetCore.Mvc;
+using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Domain.Interfaces;
+
+
+namespace NordicTrails.Catalog.Api.Controllers;
+
+[ApiController]
+[Route("trails")]
+public class TrailController(ITrailService trailService) : ControllerBase
+{
+
+    // [HttpPost]
+    // public async Task<ActionResult<TrailResponseContract>> CreateTrail([FromBody]
+    // TrailRequestContract request)
+    // {
+    //     var result = await trailService.CreateTrailAsync(request);
+    //     if (result == null) return BadRequest("Failed to create trail.");
+    //     return Ok(result);
+    // }
+
+    //TODO adding endpoint for uploading caqmpingspots with picutren and coordinates
+
+    [HttpPost]
+    public async Task<IActionResult> CreateTrail([FromForm] TrailRequestContract request)
+    {
+        if (request.GpxFile == null || request.GpxFile.Length == 0) return BadRequest("A GPX file is required.");
+        if (request.Pictures == null || !request.Pictures.Any()) return BadRequest("No Pictures were added.");
+        
+        var result = await trailService.CreateTrailAsync(request);
+
+        if (result == null) return BadRequest("Uploading Trail was not succesfull.");
+        
+        return CreatedAtAction(nameof(GetTrailById), new { id = result.TrailId}, result);
+    }
+
+   
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetTrailById(int id) //TODO testen
+    {
+        var trail = await trailService.GetTrailByIdAsync(id);
+        if (trail == null) return NotFound();
+
+        return Ok(trail);
+    }
+
+    [HttpGet("gpx/{fileName}")]
+    public async Task<IActionResult> GetGpxFileAsync(string fileName)
+    {
+        var result = await trailService.GetTrailGpxFileAsync(fileName);
+        if (result == null) return NotFound();
+        return File(result, "application/gpx+xml", fileName);
+    }
+    
+    [HttpGet("photos/{fileName}")]
+    public async Task<IActionResult> GetPhotoBytesAsync(string fileName)
+    {
+        var picture = await trailService.GetBlobPictureAsync(fileName);
+        return File(picture, "image/jpeg");
+        //TODO nog fiksen dat enkel jpg binnen kan komen (voor nu)
+    }
+
+    [HttpPost("{trailID}/campingspots")]
+    public async Task<IActionResult> CreateCampingspotAsync(int trailId, [FromForm] CampingSpotRequestContract request)
+    {
+        var result = await trailService.CreateCampingSpot(trailId, request);
+        if (result == null) return BadRequest("Uploading Campingspot was not succesfull.");
+        return Ok(result);
+    }
+    
+}

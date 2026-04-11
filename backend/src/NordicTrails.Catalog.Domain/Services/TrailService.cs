@@ -1,0 +1,90 @@
+using Microsoft.AspNetCore.Http;
+using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Domain.Interfaces;
+using NordicTrails.Catalog.Domain.Mapping;
+
+using NordicTrails.Catalog.Domain.Interfaces_pers;
+using NordicTrails.Catalog.Domain.Model;
+namespace NordicTrails.Catalog.Domain.Services;
+
+public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepository sqlTrailRepo) : ITrailService
+{
+
+    //TODO testen
+    public async Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request)
+    {
+        await using var fileBytes = request.GpxFile.OpenReadStream(); 
+        string gpxFileName = request.GpxFile.FileName;
+        
+        //adding gpx
+        string uniqueId = Guid.NewGuid().ToString() + gpxFileName; 
+        await blobTrailRepo.WriteBlobAsync(fileBytes, uniqueId, "gpx");
+        
+        //adding pictures 
+        //TODO adding check which file it is en convert je jpg if it's other file type: magick?net library?
+        var picturesIds = await WritePicturesToBlob(request.Pictures);
+
+        var trailModel = request.MapToModel();
+        trailModel.GpxBlobName = uniqueId;
+        trailModel.PicturesBlobNames = picturesIds;
+
+        //upload to sql db
+        var result = await sqlTrailRepo.CreateTrailAsync(trailModel); 
+
+        return result.MapToResponseContract();
+    }
+
+    public async Task<TrailResponseContract> GetTrailByIdAsync(int id)
+    {
+        var trail = await sqlTrailRepo.GetTrailByIdAsync(id);
+        return trail.MapToResponseContract();
+    }
+
+    public async Task<byte[]> GetTrailGpxFileAsync(string fileName)
+    {
+        return await blobTrailRepo.ReadBlobAsync(fileName, "gpx");
+    }
+
+    public async Task<CampingSpotResponseContract?> CreateCampingSpot(int trailId, CampingSpotRequestContract request)
+    {
+        try
+        {
+            var picturesDict = await WritePicturesToBlob(request.Pictures);
+            var modelCampingSpot = request.AsModel();
+            modelCampingSpot.PhotoIds = picturesDict;
+            var result = await sqlTrailRepo.CreateCampingspotAsync(modelCampingSpot, trailId);
+            return result.AsContract();
+        }
+        catch (Exception e)
+        {
+            return null;
+        }
+    }
+
+  
+
+    public async Task<byte[]> GetBlobPictureAsync(string fileName)
+    {
+        return await blobTrailRepo.ReadBlobAsync(fileName, "fotos");
+    }
+    
+    private async Task<List<string>> WritePicturesToBlob(List<IFormFile>? pictures)
+    {
+        if (pictures == null) return [];
+        
+        var pictureStreams = new Dictionary<string, Stream>(); //key is fileName
+        foreach (var picture in pictures) pictureStreams.Add(Guid.NewGuid().ToString() + picture.FileName, picture.OpenReadStream());
+        
+        var pictureIds = await blobTrailRepo.WriteMultipleBlobsAsync(pictureStreams,"fotos");
+        return pictureIds;
+    }
+    
+    
+}
+
+
+
+
+
+
+
