@@ -1,16 +1,13 @@
-using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Interfaces;
 using NordicTrails.Catalog.Domain.Interfaces_pers;
-using NordicTrails.Catalog.Domain.Model;
 using NordicTrails.Catalog.Domain.Services;
 using NordicTrails.Catalog.Persistence.Persistence;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using NordicTrails.Catalog.Persistence;
+using NordicTrails.Catalog.Persistence.Options;
 
 var builder = WebApplication.CreateBuilder(args);
-
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection"); //TODO wuk?
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -20,9 +17,7 @@ builder.Services.AddControllers()
 
 builder.Services.AddDbContext<TrailDbContext>(options =>
 {
-    //TODO in appsettings
-    string connectionSQL =
-        "Server=tcp:nordictrails-server.database.windows.net,1433;Initial Catalog=nordictrails_shareddb;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;Authentication=\"Active Directory Default\";";
+    string connectionSQL = builder.Configuration.GetSection("SqlConfiguration:ConnectionString").Value;
     options.UseSqlServer(connectionSQL, builder => 
         builder.MigrationsHistoryTable("__EFMigrationsHistory", "nordictrails_Trails"));
 });
@@ -43,7 +38,7 @@ builder.Services.AddScoped<IBlobTrailRepository, BlobBlobTrailRepository>();
 builder.Services.AddScoped<ISqlTrailRepository, SqlTrailRepository>();
 
 builder.Services.Configure<BlobOptions>(
-    builder.Configuration.GetSection("BlobConfiguration")); //TODO nog uitwerken in config!
+    builder.Configuration.GetSection("BlobConfiguration")); 
 
 var app = builder.Build();
 
@@ -52,5 +47,7 @@ app.UseCors("AllowFrontend");
 //app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
+
+app.UseExceptionHandler(app.Environment.IsDevelopment() ? "/error-development" : "/error");
 
 app.Run();

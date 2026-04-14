@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace WebShoppie.Api.Controllers;
+namespace NordicTrails.Catalog.Api.Controllers;
 
 [ApiController]
 public class ErrorController : ControllerBase

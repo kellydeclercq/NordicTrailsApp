@@ -9,18 +9,6 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("trails")]
 public class TrailController(ITrailService trailService) : ControllerBase
 {
-
-    // [HttpPost]
-    // public async Task<ActionResult<TrailResponseContract>> CreateTrail([FromBody]
-    // TrailRequestContract request)
-    // {
-    //     var result = await trailService.CreateTrailAsync(request);
-    //     if (result == null) return BadRequest("Failed to create trail.");
-    //     return Ok(result);
-    // }
-
-    //TODO adding endpoint for uploading caqmpingspots with picutren and coordinates
-
     [HttpPost]
     public async Task<IActionResult> CreateTrail([FromForm] TrailRequestContract request)
     {
@@ -34,8 +22,7 @@ public class TrailController(ITrailService trailService) : ControllerBase
         return CreatedAtAction(nameof(GetTrailById), new { id = result.TrailId}, result);
     }
 
-   
-
+    
     [HttpGet("{id}")]
     public async Task<IActionResult> GetTrailById(int id) //TODO testen
     {
@@ -68,5 +55,31 @@ public class TrailController(ITrailService trailService) : ControllerBase
         if (result == null) return BadRequest("Uploading Campingspot was not succesfull.");
         return Ok(result);
     }
+
+    [HttpPost("{trailID}/pictures")]
+    public async Task<IActionResult> UploadPicturesToTrail(int trailId, [FromForm] List<IFormFile> pictures)
+    {
+        var result =  await trailService.AddPicturesToTrail(trailId, pictures);
+        if (result == null) return BadRequest("Uploading Pictures were not succesfull.");
+        return Ok(result);
+    }
+
+    [HttpPost("campingspots/{campingSpotId}/pictures")]
+    public async Task<IActionResult> UploadPicturesToCampingspot(int campingSpotId, [FromForm] List<IFormFile> pictures)
+    {
+        var result =  await trailService.AddPicturesToCampingSpot(campingSpotId, pictures);
+        if (result == null) return BadRequest("Uploading Pictures were not succesfull.");
+        return Ok(result);
+    }
+
+    [HttpDelete("{trailId}")]
+    public async Task<IActionResult> DeleteTrail(int trailId)
+    {
+        var result = await trailService.DeleteTrail(trailId);
+        if (!result) return NotFound($"Trail with ID {trailId} could not be found or deleted.");
+        return NoContent();
+    }
+    
+    
     
 }

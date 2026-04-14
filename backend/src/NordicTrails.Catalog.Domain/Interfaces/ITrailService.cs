@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Model;
 namespace NordicTrails.Catalog.Domain.Interfaces;
@@ -9,4 +10,7 @@ public interface ITrailService
     Task<TrailResponseContract> GetTrailByIdAsync(int id);
     Task<CampingSpotResponseContract?> CreateCampingSpot(int trailId, CampingSpotRequestContract request);
     Task<byte[]> GetBlobPictureAsync(string fileName);
+    Task<TrailResponseContract?> AddPicturesToTrail(int trailId, List<IFormFile> pictures);
+    Task<CampingSpotResponseContract?> AddPicturesToCampingSpot(int trailId, List<IFormFile> pictures);
+    Task<bool> DeleteTrail(int trailId);
 }

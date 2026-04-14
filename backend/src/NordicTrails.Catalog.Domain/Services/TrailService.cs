@@ -9,8 +9,6 @@ namespace NordicTrails.Catalog.Domain.Services;
 
 public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepository sqlTrailRepo) : ITrailService
 {
-
-    //TODO testen
     public async Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request)
     {
         await using var fileBytes = request.GpxFile.OpenReadStream(); 
@@ -54,6 +52,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
             modelCampingSpot.PhotoIds = picturesDict;
             var result = await sqlTrailRepo.CreateCampingspotAsync(modelCampingSpot, trailId);
             return result.AsContract();
+            //TODO rollback somehow implementing here?
         }
         catch (Exception e)
         {
@@ -67,16 +66,50 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
     {
         return await blobTrailRepo.ReadBlobAsync(fileName, "fotos");
     }
-    
-    private async Task<List<string>> WritePicturesToBlob(List<IFormFile>? pictures)
+
+    public async Task<TrailResponseContract?> AddPicturesToTrail(int trailId, List<IFormFile> pictures)
     {
-        if (pictures == null) return [];
+       var pictureIds = await WritePicturesToBlob(pictures);
+       if( pictureIds is null || !pictureIds.Any()) return null;
+       
+       var result = await sqlTrailRepo.AddPicturesToTrail(trailId, pictureIds);
+       return result.MapToResponseContract();
+    }
+
+    public async Task<CampingSpotResponseContract?> AddPicturesToCampingSpot(int campingSpotId, List<IFormFile> pictures)
+    {
+       var pictureIds = await WritePicturesToBlob(pictures);
+       if( pictureIds is null || !pictureIds.Any()) return null;
+       var result = await sqlTrailRepo.AddPicturesToCampingspot(campingSpotId, pictureIds);
+       return result.AsContract();
+    }
+
+    public async Task<bool> DeleteTrail(int trailId)
+    {
+        bool trailSuccesfulDeleted = await sqlTrailRepo.DeleteTrail(trailId);
+        if (!trailSuccesfulDeleted) return false;
         
-        var pictureStreams = new Dictionary<string, Stream>(); //key is fileName
-        foreach (var picture in pictures) pictureStreams.Add(Guid.NewGuid().ToString() + picture.FileName, picture.OpenReadStream());
-        
-        var pictureIds = await blobTrailRepo.WriteMultipleBlobsAsync(pictureStreams,"fotos");
-        return pictureIds;
+        bool PicturesSuccesfullyDeleted = await blobTrailRepo.DeletePictures();
+        if (!PicturesSuccesfullyDeleted) return false;
+    }
+
+    private async Task<List<string>?> WritePicturesToBlob(List<IFormFile>? pictures)
+    {
+        try
+        {
+            if (pictures == null) return [];
+            var pictureStreams = new Dictionary<string, Stream>(); //key is fileName
+            foreach (var picture in pictures)
+                pictureStreams.Add(Guid.NewGuid().ToString() + picture.FileName, picture.OpenReadStream());
+
+            var pictureIds = await blobTrailRepo.WriteMultipleBlobsAsync(pictureStreams, "fotos");
+            return pictureIds;
+        }
+        catch (Exception e)
+        {
+            return null;
+        }
+
     }
     
     

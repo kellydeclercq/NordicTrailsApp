@@ -18,7 +18,7 @@ public class TrailDbContext : DbContext
     {
         modelBuilder.HasDefaultSchema("nordictrails_Trails"); 
         
-        // User verwijderd? Trail dan anoniem (SetNull)
+        // User verwijderd?  dan anoniem (SetNull)
         modelBuilder.Entity<TrailEntity>()
             .HasOne(t => t.CreatedByUser)
             .WithMany(u => u.CreatedTrails)
