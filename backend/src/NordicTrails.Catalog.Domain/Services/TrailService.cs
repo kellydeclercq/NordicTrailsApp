@@ -45,6 +45,8 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
 
     public async Task<CampingSpotResponseContract?> CreateCampingSpot(int trailId, CampingSpotRequestContract request)
     {
+        var trail =  await sqlTrailRepo.GetTrailByIdAsync(trailId);
+        if (trail == null) return null;
         try
         {
             var picturesDict = await WritePicturesToBlob(request.Pictures);
@@ -86,11 +88,36 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
 
     public async Task<bool> DeleteTrail(int trailId)
     {
-        bool trailSuccesfulDeleted = await sqlTrailRepo.DeleteTrail(trailId);
-        if (!trailSuccesfulDeleted) return false;
+        var trail = await sqlTrailRepo.GetTrailByIdAsync(trailId);
+        if (trail == null) return false;
         
-        bool PicturesSuccesfullyDeleted = await blobTrailRepo.DeletePictures();
-        if (!PicturesSuccesfullyDeleted) return false;
+        bool trailSuccessfullyDeleted = await sqlTrailRepo.DeleteTrail(trailId);
+        if (!trailSuccessfullyDeleted) return false;
+        
+        //happens only if trail was succesfully deleted
+        var deletePicturesTask = blobTrailRepo.DeletePictures(trail.PicturesBlobNames, "fotos");
+        var deleteGpxTask = blobTrailRepo.DeleteGpxFile(trail.GpxBlobName);
+    
+        await Task.WhenAll(deletePicturesTask, deleteGpxTask);
+    
+        return deletePicturesTask.Result && deleteGpxTask.Result;
+    }
+
+    public async Task<bool> DeleteCampingSpot(int campingspotId)
+    {
+        var campingspot =  await sqlTrailRepo.GetCampingSpotByIdAsync(campingspotId);
+        if (campingspot is null) return false;
+        
+        bool trailSuccessfullyDeleted = await sqlTrailRepo.DeleteCampingspot(campingspotId);
+        if (!trailSuccessfullyDeleted) return false;
+        
+        var deletePicturesSuccessful = await blobTrailRepo.DeletePictures(campingspot.PhotoIds, "fotos");
+        return deletePicturesSuccessful;
+    }
+
+    public async Task<List<TrailResponseContract>?> GetAllTrailsPaginated(int page, int pageSize)
+    {
+        return (await sqlTrailRepo.GetAllTrailsPaginatedAsync(page, pageSize)).Select(tr => tr.MapToResponseContract()).ToList();
     }
 
     private async Task<List<string>?> WritePicturesToBlob(List<IFormFile>? pictures)

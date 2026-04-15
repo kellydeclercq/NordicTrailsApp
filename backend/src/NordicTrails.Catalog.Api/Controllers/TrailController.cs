@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Interfaces;
+using NordicTrails.Catalog.Domain.Model;
 
 
 namespace NordicTrails.Catalog.Api.Controllers;
@@ -9,6 +10,14 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("trails")]
 public class TrailController(ITrailService trailService) : ControllerBase
 {
+    [HttpGet]
+    public async Task<IActionResult> GetAllTrails([FromQuery] int page = 1, [FromQuery] int pageSize = 8)
+    {
+        var trailList = await trailService.GetAllTrailsPaginated(page, pageSize);
+        if (trailList == null || trailList.Count < 1) return Ok(new List<Trail>());
+        return Ok(trailList);
+    }
+    
     [HttpPost]
     public async Task<IActionResult> CreateTrail([FromForm] TrailRequestContract request)
     {
@@ -52,7 +61,7 @@ public class TrailController(ITrailService trailService) : ControllerBase
     public async Task<IActionResult> CreateCampingspotAsync(int trailId, [FromForm] CampingSpotRequestContract request)
     {
         var result = await trailService.CreateCampingSpot(trailId, request);
-        if (result == null) return BadRequest("Uploading Campingspot was not succesfull.");
+        if (result == null) return BadRequest($"Uploading Campingspot was not succesfull or trail with trailid {trailId} could not be found.");
         return Ok(result);
     }
 
@@ -64,14 +73,6 @@ public class TrailController(ITrailService trailService) : ControllerBase
         return Ok(result);
     }
 
-    [HttpPost("campingspots/{campingSpotId}/pictures")]
-    public async Task<IActionResult> UploadPicturesToCampingspot(int campingSpotId, [FromForm] List<IFormFile> pictures)
-    {
-        var result =  await trailService.AddPicturesToCampingSpot(campingSpotId, pictures);
-        if (result == null) return BadRequest("Uploading Pictures were not succesfull.");
-        return Ok(result);
-    }
-
     [HttpDelete("{trailId}")]
     public async Task<IActionResult> DeleteTrail(int trailId)
     {
@@ -79,7 +80,5 @@ public class TrailController(ITrailService trailService) : ControllerBase
         if (!result) return NotFound($"Trail with ID {trailId} could not be found or deleted.");
         return NoContent();
     }
-    
-    
     
 }

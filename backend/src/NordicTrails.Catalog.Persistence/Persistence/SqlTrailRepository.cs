@@ -72,4 +72,53 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
             return null;
         }
     }
+
+    public async Task<bool> DeleteTrail(int trailId)
+    {
+        try
+        {
+            var trail = await dbContext.Trails.FindAsync(trailId);
+            if (trail != null)
+            {
+                dbContext.Trails.Remove(trail); //EF deletes data in join table
+                // we let the campingspots itself exist since it could be reused in other trails
+                await dbContext.SaveChangesAsync(); 
+                return true;
+            }
+            return false;
+        }
+        catch (Exception e)
+        {
+            return false;
+        }
+    }
+
+    public async Task<CampingSpot?> GetCampingSpotByIdAsync(int campingspotId)
+    {
+        var campingspot = await dbContext.CampingSpots.FindAsync(campingspotId);
+        if (campingspot == null) return null;
+        return campingspot.AsModel();
+    }
+
+    public async Task<bool> DeleteCampingspot(int campingspotId)
+    {
+        var campingspot = await dbContext.CampingSpots.FindAsync(campingspotId);
+        if (campingspot == null) return false;
+        dbContext.CampingSpots.Remove(campingspot);
+        await dbContext.SaveChangesAsync();
+        return true;
+        
+    }
+
+    public async Task<List<Trail>?> GetAllTrailsPaginatedAsync(int page, int pageSize)
+    {
+        int skipAmount = (page - 1) * pageSize;
+
+        var trails = await dbContext.Trails
+            .Skip(skipAmount)
+            .Take(pageSize)
+            .ToListAsync();
+        return trails.Select(trail => trail.AsModel()).ToList();
+
+    }
 }

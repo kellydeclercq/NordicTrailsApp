@@ -13,4 +13,6 @@ public interface ITrailService
     Task<TrailResponseContract?> AddPicturesToTrail(int trailId, List<IFormFile> pictures);
     Task<CampingSpotResponseContract?> AddPicturesToCampingSpot(int trailId, List<IFormFile> pictures);
     Task<bool> DeleteTrail(int trailId);
+    Task<bool> DeleteCampingSpot(int campingspotId);
+    Task<List<TrailResponseContract>?> GetAllTrailsPaginated(int page, int pageSize);
 }

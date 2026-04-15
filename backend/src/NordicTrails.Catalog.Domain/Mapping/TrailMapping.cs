@@ -43,6 +43,7 @@ public static class TrailMapping
         {
             CampingSpotId = request.CampingSpotId,
             Name = request.Name,
+            Description = request.Description,
             AddressStreet = request.AddressStreet,
             AddressHouseNumber = request.AddressHouseNumber,
             AddressPostalCode = request.AddressPostalCode,

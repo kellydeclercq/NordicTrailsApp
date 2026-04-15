@@ -1,3 +1,4 @@
+using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Model;
 
 namespace NordicTrails.Catalog.Domain.Interfaces_pers;
@@ -9,4 +10,8 @@ public interface ISqlTrailRepository
     Task<CampingSpot> CreateCampingspotAsync(CampingSpot modelCampingSpot, int trailId);
     Task<Trail?>  AddPicturesToTrail(int trailId, List<string> pictureIds);
     Task<CampingSpot> AddPicturesToCampingspot(int trailId, List<string> pictureIds);
+    Task<bool> DeleteTrail(int trailId);
+    Task<CampingSpot?> GetCampingSpotByIdAsync(int campingspotId);
+    Task<bool> DeleteCampingspot(int campingspotId);
+    Task<List<Trail>?> GetAllTrailsPaginatedAsync(int page, int pageSize);
 }

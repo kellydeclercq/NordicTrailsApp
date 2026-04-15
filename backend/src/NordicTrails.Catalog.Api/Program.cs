@@ -27,7 +27,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend",
         policy =>
         {
-            policy.WithOrigins("http://localhost:5173") 
+            policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         });
@@ -41,13 +41,22 @@ builder.Services.Configure<BlobOptions>(
     builder.Configuration.GetSection("BlobConfiguration")); 
 
 var app = builder.Build();
-
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage(); 
+}
+else
+{
+    app.UseExceptionHandler("/error");
+}
 //TODO http nog uitwerken!!!
+
+app.UseRouting();
 app.UseCors("AllowFrontend");
 //app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 
-app.UseExceptionHandler(app.Environment.IsDevelopment() ? "/error-development" : "/error");
+
 
 app.Run();
