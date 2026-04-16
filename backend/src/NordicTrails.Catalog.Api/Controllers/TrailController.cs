@@ -11,9 +11,9 @@ namespace NordicTrails.Catalog.Api.Controllers;
 public class TrailController(ITrailService trailService) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> GetAllTrails([FromQuery] int page = 1, [FromQuery] int pageSize = 8)
+    public async Task<IActionResult> GetAllTrails([FromQuery] int page = 1, [FromQuery] int pageSize = 8, [FromQuery] string? search = null)
     {
-        var trailList = await trailService.GetAllTrailsPaginated(page, pageSize);
+        var trailList = await trailService.GetAllTrailsPaginated(page, pageSize, search);
         if (trailList == null || trailList.Count < 1) return Ok(new List<Trail>());
         return Ok(trailList);
     }

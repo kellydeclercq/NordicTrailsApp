@@ -12,6 +12,7 @@ import FavoritesPage from './pages/FavoritesPage.tsx';
 import AccountPage from './pages/AccountPage.tsx';
 import LoginPage from './pages/LoginPage.tsx';
 import ProtectedRoute from './components/ProtectedRoute.tsx';
+import TrailDetailPage from './pages/TrailDetailPage.tsx';
 
 const browserRouter = createBrowserRouter([
   {
@@ -31,6 +32,10 @@ const browserRouter = createBrowserRouter([
         element: <TrailsPage />,
       },
       {
+        path: "/trails/:trailId",
+        element: <TrailDetailPage/>,
+      },
+      {
         path: "/upload",
         element: <UploadRoutePage />,
       },
@@ -44,13 +49,13 @@ const browserRouter = createBrowserRouter([
       },
       {
         path: "/account",
-        element: <AccountPage/>,
+        element: <AccountPage />,
       },
     ],
   },
   {
     path: "/login",
-    element: <LoginPage/>
+    element: <LoginPage />,
   },
   {
     path: "/auth", //TODO

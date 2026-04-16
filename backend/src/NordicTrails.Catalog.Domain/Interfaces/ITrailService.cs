@@ -14,5 +14,5 @@ public interface ITrailService
     Task<CampingSpotResponseContract?> AddPicturesToCampingSpot(int trailId, List<IFormFile> pictures);
     Task<bool> DeleteTrail(int trailId);
     Task<bool> DeleteCampingSpot(int campingspotId);
-    Task<List<TrailResponseContract>?> GetAllTrailsPaginated(int page, int pageSize);
+    Task<List<TrailResponseContract>?> GetAllTrailsPaginated(int page, int pageSize, string? searchQuery);
 }

@@ -1,14 +1,17 @@
+export type DifficultyLevel = "Easy" | "Moderate" | "Hard" | "Extreme";
+export type CampingType = "Tent" | "Camper" | "Both";
+
 export interface Trail {
   trailId: number;
   title: string;
   shortDescription: string;
   distanceInKm: number;
-  difficulty: number; // .NET Enums worden standaard als integers (0, 1, 2...) verstuurd
+  difficulty: DifficultyLevel; 
   
   gpxBlobName: string | null; 
   picturesBlobNames: string[];
   
-  createdByUserId: string;
+  createdByUserId: string | null; 
   createdAt: string; 
   
   campingSpots: CampingSpot[]; 
@@ -27,12 +30,20 @@ export interface CampingSpot {
   latitude: number;
   longitude: number;
 
-  campingType: number; 
-
+  campingType: CampingType; 
  
   photoIds: string[];
 
-  // Identity Server??
   createdByUserId: string | null;
   createdAt: string; 
+}
+
+export interface ReviewData {
+  id: string | number;
+  initials: string;
+  name: string;
+  date: string;
+  rating: number;
+  comment: string;
+  avatarBg: string;
 }

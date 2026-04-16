@@ -7,7 +7,7 @@ const MainPage = () => {
   return (
     <div>
       <div>
-        <TrailOverview></TrailOverview>
+        <TrailOverview pageLenght={8}  ></TrailOverview>
       </div>
       <ExploreTheGridOverview></ExploreTheGridOverview>
     </div>

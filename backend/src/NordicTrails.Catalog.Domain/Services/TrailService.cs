@@ -115,9 +115,9 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return deletePicturesSuccessful;
     }
 
-    public async Task<List<TrailResponseContract>?> GetAllTrailsPaginated(int page, int pageSize)
+    public async Task<List<TrailResponseContract>?> GetAllTrailsPaginated(int page, int pageSize, string? searchQuery)
     {
-        return (await sqlTrailRepo.GetAllTrailsPaginatedAsync(page, pageSize)).Select(tr => tr.MapToResponseContract()).ToList();
+        return (await sqlTrailRepo.GetAllTrailsPaginatedAsync(page, pageSize, searchQuery)).Select(tr => tr.MapToResponseContract()).ToList();
     }
 
     private async Task<List<string>?> WritePicturesToBlob(List<IFormFile>? pictures)

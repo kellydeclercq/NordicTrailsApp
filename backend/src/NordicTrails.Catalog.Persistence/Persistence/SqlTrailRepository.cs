@@ -110,14 +110,25 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         
     }
 
-    public async Task<List<Trail>?> GetAllTrailsPaginatedAsync(int page, int pageSize)
+    public async Task<List<Trail>?> GetAllTrailsPaginatedAsync(int page, int pageSize, string? searchQuery)
     {
         int skipAmount = (page - 1) * pageSize;
-
-        var trails = await dbContext.Trails
+        //start query
+        var query = dbContext.Trails.AsQueryable();
+        
+        //Filter
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            var searchTerm = searchQuery.ToLower();
+            query = query.Where(t => t.Title.ToLower().Contains(searchTerm));
+        }
+        
+        //paginering
+        var trails = await query
             .Skip(skipAmount)
             .Take(pageSize)
-            .ToListAsync();
+            .ToListAsync(); 
+        
         return trails.Select(trail => trail.AsModel()).ToList();
 
     }

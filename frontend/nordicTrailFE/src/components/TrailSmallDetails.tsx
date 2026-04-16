@@ -9,7 +9,7 @@ const TrailSmallDetails = (trail: Trail) => {
 
   return (
     <NavLink
-      to={"/trailDetails"}
+      to={`/trails/${trail.trailId}`}
       className="relative h-85 rounded-2xl overflow-hidden flex flex-col justify-end group shadow-lg cursor-pointer"
     >
       <img
