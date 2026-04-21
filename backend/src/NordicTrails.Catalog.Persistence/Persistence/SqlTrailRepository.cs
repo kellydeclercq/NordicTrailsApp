@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Interfaces_pers;
 using NordicTrails.Catalog.Domain.Mapping;
 using NordicTrails.Catalog.Domain.Model;
@@ -22,10 +23,7 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
 
     public async Task<Trail?> GetTrailByIdAsync(int id)
     {
-        var trail = await dbContext.Trails
-            .Include(t => t.CampingSpots) 
-            .Include(t => t.CreatedByUser) 
-            .FirstOrDefaultAsync(t => t.TrailId == id);
+        var trail = await GetTrailEntityByID(id);
         if (trail == null) return null;
         return trail.AsModel();
     }
@@ -131,5 +129,50 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         
         return trails.Select(trail => trail.AsModel()).ToList();
 
+    }
+
+    public async Task<Trail?> UpdateTrail(int trailId, TrailUpdateModel request) // not updating the pictures, gpx etc they are not updatable (for now)
+    { 
+        var trailEntity = await GetTrailEntityByID(trailId);
+        if (trailEntity == null) return null;
+        
+        //TODO updating more or?
+        trailEntity.Title = request.Title;
+        trailEntity.ShortDescription = request.ShortDescription;
+        trailEntity.DistanceInKm = request.DistanceInKm;
+        
+        //dbContext.Trails.Update(trailEntity); //not necessary since dbContext is tracking the changes!
+        var rows =  await dbContext.SaveChangesAsync();
+        if (rows > 0) return trailEntity.AsModel();
+        return null;
+    }
+
+    public async Task<CampingSpot?> UpdateCampingSpotByIdAsync(int campingSpotId, CampingSpotUpdateModel model)
+    {
+        var campingSpot = await dbContext.CampingSpots.FindAsync(campingSpotId);
+        if (campingSpot == null) return null;
+        
+        campingSpot.Name = model.Name;
+        campingSpot.Description = model.Description;
+        campingSpot.AddressHouseNumber = model.AddressHouseNumber;
+        campingSpot.AddressStreet = model.AddressStreet;
+        campingSpot.AddressPostalCode = model.AddressPostalCode;
+        campingSpot.TelephoneNumberCamping = model.TelephoneNumberCamping;
+        campingSpot.Latitude = model.Latitude;
+        campingSpot.Longitude = model.Longitude;
+        campingSpot.CampingType =  model.CampingType;
+        
+        var rows =  await dbContext.SaveChangesAsync();
+        if (rows > 0) return campingSpot.AsModel();
+        return null;
+        
+    }
+
+    private async Task<TrailEntity?> GetTrailEntityByID(int id)
+    {
+        return await dbContext.Trails
+            .Include(t => t.CampingSpots) 
+            .Include(t => t.CreatedByUser) 
+            .FirstOrDefaultAsync(t => t.TrailId == id);
     }
 }

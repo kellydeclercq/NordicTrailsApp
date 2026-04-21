@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using NordicTrails.Shared.Enum;
 using Microsoft.AspNetCore.Http;
 using System.Reflection.Metadata;
@@ -8,7 +9,10 @@ public class TrailRequestContract
 {
     public required string Title { get; set; } = string.Empty;
 
+    [MaxLength(500)]
     public string ShortDescription { get; set; } = string.Empty;
+    
+    [Range(0.01, double.MaxValue)]
     public required double DistanceInKm { get; set; }
     public required DifficultyLevel Difficulty { get; set; }
 
@@ -18,7 +22,7 @@ public class TrailRequestContract
     public List<IFormFile>? Pictures {get; set;}
 
     // IDENTITY SERVER LINK
-    public string CreatedByUserId { get; set; } = string.Empty;
+    public required string CreatedByUserId { get; set; } = string.Empty;
     //TODO op te lossen later met identity server, nu even string. Anders niet veilig omdat iedereen user zomaar kan meegeven.
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

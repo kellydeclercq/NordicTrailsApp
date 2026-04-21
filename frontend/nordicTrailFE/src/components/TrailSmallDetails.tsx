@@ -1,14 +1,19 @@
 import React from "react";
 import type { Trail } from "../types";
-import { NavLink } from "react-router";
+import { Link } from "react-router";
+
+
 
 const TrailSmallDetails = (trail: Trail) => {
-  const imageUrl = `http://localhost:5175/trails/photos/${trail.picturesBlobNames[0]}`;
+  const imageUrl =
+    trail.picturesBlobNames?.length > 0
+      ? `http://localhost:5175/trails/photos/${trail.picturesBlobNames[0]}`
+      : "/placeholder-image.jpg"; //TODO
   const description = trail.shortDescription;
   const difficulty = trail.difficulty;
 
   return (
-    <NavLink
+    <Link
       to={`/trails/${trail.trailId}`}
       className="relative h-85 rounded-2xl overflow-hidden flex flex-col justify-end group shadow-lg cursor-pointer"
     >
@@ -32,9 +37,7 @@ const TrailSmallDetails = (trail: Trail) => {
           {trail.title}
         </h3>
 
-        <p
-          className="text-gray-300 text-sm leading-snug pr-4 line-clamp-2"
-        >
+        <p className="text-gray-300 text-sm leading-snug pr-4 line-clamp-2">
           {description}
         </p>
 
@@ -45,7 +48,7 @@ const TrailSmallDetails = (trail: Trail) => {
           </span>
         </div>
       </div>
-    </NavLink>
+    </Link>
   );
 };
 

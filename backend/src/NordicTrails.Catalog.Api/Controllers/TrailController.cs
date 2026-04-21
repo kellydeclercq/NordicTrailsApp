@@ -80,5 +80,13 @@ public class TrailController(ITrailService trailService) : ControllerBase
         if (!result) return NotFound($"Trail with ID {trailId} could not be found or deleted.");
         return NoContent();
     }
+
+    [HttpPut("{trId}")]
+    public async Task<IActionResult> UpdateTrail(int trId, [FromBody] TrailUpdateRequestContract request) 
+    {
+        var result =  await trailService.UpdateTrailInformation(trId, request);
+        if (result == null) return NotFound($"Trail with ID {trId} could not be found or updated.");
+        return Ok(result);
+    }
     
 }

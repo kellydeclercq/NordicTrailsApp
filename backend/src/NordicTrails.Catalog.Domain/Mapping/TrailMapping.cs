@@ -75,5 +75,31 @@ public static class TrailMapping
             CreatedAt = model.CreatedAt
         };
     }
+
+    public static TrailUpdateModel AsModel(this TrailUpdateRequestContract request)
+    {
+        return new TrailUpdateModel
+        {
+            Title = request.Title,
+            ShortDescription = request.ShortDescription,
+            DistanceInKm = request.DistanceInKm,
+        };
+    }
+
+    public static CampingSpotUpdateModel AsModel(this CampingSpotUpdateRequestContract request)
+    {
+        return new CampingSpotUpdateModel
+        {
+            Name = request.Name,
+            Description = request.Description,
+            AddressStreet = request.AddressStreet,
+            AddressHouseNumber = request.AddressHouseNumber,
+            AddressPostalCode = request.AddressPostalCode,
+            TelephoneNumberCamping = request.TelephoneNumberCamping,
+            Latitude = request.Latitude,
+            Longitude = request.Longitude,
+            CampingType = request.CampingType,
+        };
+    }
     
 }

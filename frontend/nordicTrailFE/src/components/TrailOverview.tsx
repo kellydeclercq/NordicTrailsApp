@@ -54,7 +54,7 @@ const TrailOverview = ({
           </div>
         </div>
         <div
-          className="overflow-y-auto pr-4 -mr-4 custom-scrollbar"
+          className="overflow-y-auto pr-4 -mr-4 [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-emerald-900 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-emerald-700"
           style={{ maxHeight: `${viewHeight}vh` }}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-4">

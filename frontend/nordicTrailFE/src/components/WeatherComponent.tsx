@@ -5,7 +5,7 @@ import { getWeatherDetails, getDayLabel } from "../utils/weatherHelpers";
 import type { GeoLocationResponse, OpenMeteoResponse, WeatherAndLocationData, WeatherComponentProps } from "../types/weather";
 
 
-// --- COMPONENT ---
+
 const WeatherComponent = ({ latitude, longitude }: WeatherComponentProps) => {
   const { data, isLoading, isError } = useQuery<WeatherAndLocationData>({
     queryKey: ["weather-and-location", latitude, longitude],
@@ -31,7 +31,8 @@ const WeatherComponent = ({ latitude, longitude }: WeatherComponentProps) => {
         locationName: cityName,
       };
     },
-    enabled: !!latitude && !!longitude,
+    enabled: !!latitude && !!longitude, //force to correct boolean with !! (null is falsy)
+    //enabled makes sure code only gets executed when coordinated are loaded!
   });
 
   if (isLoading) {

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Interfaces;
 
 namespace NordicTrails.Catalog.Api.Controllers;
@@ -22,6 +23,14 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
         var result = await trailService.DeleteCampingSpot(campingSpotId);
         if (!result) return NotFound($"Campingspot with ID {campingSpotId} could not be found or deleted.");
         return NoContent();
+    }
+
+    [HttpPut("{campingSpotId}")]
+    public async Task<IActionResult> UpdateCampingspot(int campingSpotId, [FromBody] CampingSpotUpdateRequestContract request)
+    {
+        var result = await trailService.UpdateCampingSpotById(campingSpotId, request);
+        if (result == null) return NotFound($"Campingspot with ID {campingSpotId} could not be found or updated.");
+        return Ok(result);
     }
     
 }

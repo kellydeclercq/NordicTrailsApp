@@ -15,4 +15,6 @@ public interface ITrailService
     Task<bool> DeleteTrail(int trailId);
     Task<bool> DeleteCampingSpot(int campingspotId);
     Task<List<TrailResponseContract>?> GetAllTrailsPaginated(int page, int pageSize, string? searchQuery);
+    Task<TrailResponseContract?> UpdateTrailInformation(int trailId, TrailUpdateRequestContract request);
+    Task<CampingSpotResponseContract?> UpdateCampingSpotById(int campingSpotId, CampingSpotUpdateRequestContract request);
 }

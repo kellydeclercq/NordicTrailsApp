@@ -117,7 +117,17 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
 
     public async Task<List<TrailResponseContract>?> GetAllTrailsPaginated(int page, int pageSize, string? searchQuery)
     {
-        return (await sqlTrailRepo.GetAllTrailsPaginatedAsync(page, pageSize, searchQuery)).Select(tr => tr.MapToResponseContract()).ToList();
+        return (await sqlTrailRepo.GetAllTrailsPaginatedAsync(page, pageSize, searchQuery))?.Select(tr => tr.MapToResponseContract()).ToList();
+    }
+
+    public async Task<TrailResponseContract?> UpdateTrailInformation(int trailId, TrailUpdateRequestContract request)
+    {
+        return (await sqlTrailRepo.UpdateTrail(trailId, request.AsModel()))?.MapToResponseContract();
+    }
+
+    public async Task<CampingSpotResponseContract?> UpdateCampingSpotById(int campingSpotId, CampingSpotUpdateRequestContract request)
+    {
+        return (await sqlTrailRepo.UpdateCampingSpotByIdAsync(campingSpotId, request.AsModel()))?.AsContract();
     }
 
     private async Task<List<string>?> WritePicturesToBlob(List<IFormFile>? pictures)

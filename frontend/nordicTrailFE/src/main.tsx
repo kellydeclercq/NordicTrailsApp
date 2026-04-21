@@ -16,7 +16,6 @@ import TrailDetailPage from './pages/TrailDetailPage.tsx';
 
 const browserRouter = createBrowserRouter([
   {
-    // HIER zit de magie: De ProtectedRoute pakt de RootLayout in!
     element: (
       <ProtectedRoute>
         <RootLayout />
