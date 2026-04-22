@@ -168,6 +168,39 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         
     }
 
+    public async Task<bool> SaveTrailAsUserAsync(int trailId, string userId)
+    {
+        var user = await dbContext.UserProfiles
+            .Include(t => t.SavedTrails)
+            .FirstOrDefaultAsync(t => t.Id == userId);
+           
+        var trail = await dbContext.Trails.FindAsync(trailId);
+        
+        if (user is null) throw new Exception("User not found"); //TODO exception beter afhandelen
+        if (trail is null) throw new Exception("Trail not found");
+        
+        if (!user.SavedTrails.Any(t => t.TrailId == trailId))
+        {
+            user.SavedTrails.Add(trail);
+            var result = await dbContext.SaveChangesAsync();
+            return result > 0; 
+        }
+        return true;
+    }
+
+    public async Task<UserProfile?> GetUserByIdAsync(string userId)
+    {
+        var user = await dbContext.UserProfiles
+            .Include(t => t.SavedTrails)
+            .Include(t => t.CreatedTrails)
+            .Include(t => t.CreatedCampingSpots)
+            .FirstOrDefaultAsync(t => t.Id == userId);
+
+        return user?.AsModel();
+
+    }
+
+
     private async Task<TrailEntity?> GetTrailEntityByID(int id)
     {
         return await dbContext.Trails

@@ -2,7 +2,7 @@ import React from "react";
 
 const SkeletonCard = () => {
   return (
-    <div className="relative h-[340px] rounded-2xl overflow-hidden bg-slate-800/40 animate-pulse border border-slate-700/30">
+    <div className="relative h-85 rounded-2xl overflow-hidden bg-slate-800/40 animate-pulse border border-slate-700/30">
       <div className="absolute bottom-0 left-0 right-0 p-6 flex flex-col gap-3">
         <div className="flex gap-2">
           <div className="h-6 w-20 bg-slate-700/50 rounded"></div>

@@ -26,6 +26,7 @@ public class TrailEntity
     public string? CreatedByUserId { get; set; }  //FK
     public UserProfileEntity? CreatedByUser { get; set; } // Navigation Property
 
-    // N-N relatie met CampingSpots
+    // veel op veel relatie 
     public List<CampingSpotEntity> CampingSpots { get; set; } = [];
+    public List<UserProfileEntity> SavedByUsers { get; set; } = [];
 }

@@ -7,4 +7,5 @@ public class UserProfile
     public required string DisplayRole { get; set; }
     public ICollection<Trail> CreatedTrails { get; set; } = new List<Trail>();
     public ICollection<CampingSpot> CreatedCampingSpots { get; set; } = new List<CampingSpot>();
+    public List<Trail> savedTrails { get; set; } = [];
 }

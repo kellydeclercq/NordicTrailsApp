@@ -32,5 +32,12 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
         if (result == null) return NotFound($"Campingspot with ID {campingSpotId} could not be found or updated.");
         return Ok(result);
     }
+
+    [HttpGet("{campingSpotId}")]
+    public async Task<IActionResult> GetCampingSpotById(int campingSpotId)
+    {
+        return Ok();
+        //TODO
+    }
     
 }

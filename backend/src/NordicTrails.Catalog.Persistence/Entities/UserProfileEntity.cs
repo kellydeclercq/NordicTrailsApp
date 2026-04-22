@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using NordicTrails.Catalog.Domain.Model;
 
 namespace NordicTrails.Catalog.Persistence.Entities;
@@ -10,7 +11,12 @@ public class UserProfileEntity
     public required string DisplayName { get; set; } 
     public required string DisplayRole { get; set; }
 
+    [InverseProperty("SavedByUsers")] 
+    public List<TrailEntity> SavedTrails { get; set; } = [];
+
     // Navigation properties
+    
+    [InverseProperty("CreatedByUser")]
     public ICollection<TrailEntity> CreatedTrails { get; set; } = [];
     public ICollection<CampingSpotEntity> CreatedCampingSpots { get; set; } = [];
 }

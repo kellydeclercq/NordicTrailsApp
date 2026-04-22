@@ -16,4 +16,6 @@ public interface ISqlTrailRepository
     Task<List<Trail>?> GetAllTrailsPaginatedAsync(int page, int pageSize, string? searchQuery);
     Task<Trail?> UpdateTrail(int trailId, TrailUpdateModel request);
     Task<CampingSpot?> UpdateCampingSpotByIdAsync(int campingSpotId, CampingSpotUpdateModel model);
+    Task<bool> SaveTrailAsUserAsync(int trailId, string userId);
+    Task<UserProfile?> GetUserByIdAsync(string userId);
 }

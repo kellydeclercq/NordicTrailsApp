@@ -17,4 +17,6 @@ public interface ITrailService
     Task<List<TrailResponseContract>?> GetAllTrailsPaginated(int page, int pageSize, string? searchQuery);
     Task<TrailResponseContract?> UpdateTrailInformation(int trailId, TrailUpdateRequestContract request);
     Task<CampingSpotResponseContract?> UpdateCampingSpotById(int campingSpotId, CampingSpotUpdateRequestContract request);
+    Task<bool> SaveTrailAsUserAsync(string userId, int trailId);
+    Task<UserProfile?> GetUserProfile(string userId);
 }

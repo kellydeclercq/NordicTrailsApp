@@ -6,10 +6,9 @@ import logo from "../assets/NordicTrails.png";
 const Header = () => {
   // State om bij te houden of het mobiele menu open is
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  // menu te openen/sluiten
   const toggleMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
 
-  // menu te sluiten nadat je op een link klikt op kleiner scherm
+  // menu  sluiten nadat  op een link klikt op kleiner scherm
   const closeMenu = () => setIsMobileMenuOpen(false);
 
 
@@ -41,7 +40,7 @@ const Header = () => {
         </div>
 
         {/* Groter scherm*/}
-        <div className="hidden md:flex items-center gap-8 tracking-tight font-semibold">
+        <div className="hidden md:flex items-center gap-15 tracking-tight font-semibold">
           <NavLink to="/" end className={getNavLinkClass}>
             Explore
           </NavLink>
@@ -51,10 +50,7 @@ const Header = () => {
           <NavLink to="/upload" className={getNavLinkClass}>
             Upload Route
           </NavLink>
-          <NavLink to="/campingspots" className={getNavLinkClass}>
-            Campspots
-          </NavLink>
-          <NavLink to="/favorites" className={getNavLinkClass}>
+          <NavLink to="/saved" className={getNavLinkClass}>
             Favorites
           </NavLink>
         </div>

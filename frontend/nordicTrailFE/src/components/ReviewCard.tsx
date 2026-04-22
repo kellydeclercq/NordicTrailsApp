@@ -2,7 +2,6 @@ import React from "react";
 import { IoMdStar, IoMdStarHalf, IoMdStarOutline } from "react-icons/io";
 import type { ReviewData } from "../types";
 
-// We exporteren de interface zodat UserReviews.tsx deze ook kan gebruiken
 
 
 const StarRating = ({ rating }: { rating: number }) => {

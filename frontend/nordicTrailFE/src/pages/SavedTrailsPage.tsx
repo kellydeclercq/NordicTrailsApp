@@ -1,9 +1,9 @@
 import React from 'react'
 
-const FavoritesPage = () => {
+const SavedTrailsPage = () => {
   return (
     <div>FavoritesPage</div>
   )
 }
 
-export default FavoritesPage
+export default SavedTrailsPage;

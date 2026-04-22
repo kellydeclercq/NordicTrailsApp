@@ -64,6 +64,8 @@ public class TrailController(ITrailService trailService) : ControllerBase
         if (result == null) return BadRequest($"Uploading Campingspot was not succesfull or trail with trailid {trailId} could not be found.");
         return Ok(result);
     }
+    
+    //TODO method for adding campingSpot based on id of the campingspot (when campingspot is used multiple times)
 
     [HttpPost("{trailID}/pictures")]
     public async Task<IActionResult> UploadPicturesToTrail(int trailId, [FromForm] List<IFormFile> pictures)
@@ -88,5 +90,7 @@ public class TrailController(ITrailService trailService) : ControllerBase
         if (result == null) return NotFound($"Trail with ID {trId} could not be found or updated.");
         return Ok(result);
     }
+
+  
     
 }

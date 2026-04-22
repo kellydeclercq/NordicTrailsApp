@@ -7,7 +7,6 @@ interface CampingCardProps {
 }
 
 const CampingCard = ({ camping }: CampingCardProps) => {
-    console.log(camping.name)
   const imageUrl =
     camping.photoIds?.length > 0
       ? `http://localhost:5175/trails/photos/${camping.photoIds[0]}`
@@ -15,7 +14,7 @@ const CampingCard = ({ camping }: CampingCardProps) => {
 
   return (
     <NavLink className="flex gap-4 items-center bg-[#111827] border border-slate-800 p-3 rounded-2xl hover:border-slate-600 transition-colors cursor-pointer"
-    to={`../campingspot/${camping.campingSpotId}`}>
+    to={`../campings/${camping.campingSpotId}`}>
       <img
         src={imageUrl}
         alt={camping.name}

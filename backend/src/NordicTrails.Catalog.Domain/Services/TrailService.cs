@@ -130,6 +130,24 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return (await sqlTrailRepo.UpdateCampingSpotByIdAsync(campingSpotId, request.AsModel()))?.AsContract();
     }
 
+    public async Task<bool> SaveTrailAsUserAsync(string userId, int trailId)
+    {
+        try
+        {
+            return (await sqlTrailRepo.SaveTrailAsUserAsync(trailId, userId));
+        }
+        catch  //gericht exceptie opvangen?
+        {
+            return false;
+        }
+       
+    }
+
+    public async Task<UserProfile?> GetUserProfile(string userId)
+    {
+       return await sqlTrailRepo.GetUserByIdAsync(userId);
+    }
+
     private async Task<List<string>?> WritePicturesToBlob(List<IFormFile>? pictures)
     {
         try

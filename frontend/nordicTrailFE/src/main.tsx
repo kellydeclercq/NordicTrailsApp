@@ -7,12 +7,13 @@ import RootLayout from './layouts/RootLayout.tsx';
 import MainPage from './pages/MainPage.tsx';
 import TrailsPage from './pages/TrailsPage.tsx';
 import UploadRoutePage from './pages/UploadRoutePage.tsx';
-import CampSpotsPage from './pages/CampSpotsPage.tsx';
 import FavoritesPage from './pages/FavoritesPage.tsx';
 import AccountPage from './pages/AccountPage.tsx';
 import LoginPage from './pages/LoginPage.tsx';
 import ProtectedRoute from './components/ProtectedRoute.tsx';
 import TrailDetailPage from './pages/TrailDetailPage.tsx';
+import CampingSpotCreatingPage from './pages/CampingSpotCreatingPage.tsx';
+import CampingSpotDetailPage from './pages/CampingSpotDetailPage.tsx';
 
 const browserRouter = createBrowserRouter([
   {
@@ -32,24 +33,28 @@ const browserRouter = createBrowserRouter([
       },
       {
         path: "/trails/:trailId",
-        element: <TrailDetailPage/>,
+        element: <TrailDetailPage />,
       },
       {
         path: "/upload",
         element: <UploadRoutePage />,
       },
       {
-        path: "/campingspots",
-        element: <CampSpotsPage />,
-      },
-      {
-        path: "/favorites",
+        path: "/saved",
         element: <FavoritesPage />,
       },
       {
         path: "/account",
         element: <AccountPage />,
       },
+      {
+        path: "trails/:trailId/campingspots/create",
+        element:<CampingSpotCreatingPage/>
+      },
+      {
+        path: "/campings/:campingSpotId",
+        element: <CampingSpotDetailPage/>
+      }
     ],
   },
   {

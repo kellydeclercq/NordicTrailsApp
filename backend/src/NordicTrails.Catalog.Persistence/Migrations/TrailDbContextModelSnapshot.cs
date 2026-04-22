@@ -153,6 +153,21 @@ namespace NordicTrails.Catalog.Persistence.Migrations
                     b.ToTable("UserProfiles", "nordictrails_Trails");
                 });
 
+            modelBuilder.Entity("TrailEntityUserProfileEntity", b =>
+                {
+                    b.Property<string>("SavedByUsersId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("SavedTrailsTrailId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SavedByUsersId", "SavedTrailsTrailId");
+
+                    b.HasIndex("SavedTrailsTrailId");
+
+                    b.ToTable("TrailEntityUserProfileEntity", "nordictrails_Trails");
+                });
+
             modelBuilder.Entity("CampingSpotEntityTrailEntity", b =>
                 {
                     b.HasOne("NordicTrails.Catalog.Persistence.Entities.CampingSpotEntity", null)
@@ -186,6 +201,21 @@ namespace NordicTrails.Catalog.Persistence.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("CreatedByUser");
+                });
+
+            modelBuilder.Entity("TrailEntityUserProfileEntity", b =>
+                {
+                    b.HasOne("NordicTrails.Catalog.Persistence.Entities.UserProfileEntity", null)
+                        .WithMany()
+                        .HasForeignKey("SavedByUsersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NordicTrails.Catalog.Persistence.Entities.TrailEntity", null)
+                        .WithMany()
+                        .HasForeignKey("SavedTrailsTrailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("NordicTrails.Catalog.Persistence.Entities.UserProfileEntity", b =>

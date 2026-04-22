@@ -1,7 +1,15 @@
 import { HiOutlineCamera } from "react-icons/hi";
-import type { FormSectionProps } from "../../types/uploadRoute";
+import type { FormikProps } from "formik";
 
-const PhotoUploadSection = ({ formik }: FormSectionProps) => {
+interface SharedPhotoProps<T extends { pictures: File[] }> {
+  //omweg zodat zowel trail als campingspot dit kunnen gebruiken bij het aanmaken van object in BE
+  //T zorgt voor algemene typering zoalng er maar een File[] inzit kan je deze component gebruikten
+  formik: FormikProps<T>;
+}
+
+const PhotoUploadSection = <T extends { pictures: File[] }>({ 
+  formik,
+}: SharedPhotoProps<T>) => {
   return (
     <section className="bg-[#1a1d23] p-6 rounded-xl border border-gray-800">
       <div className="flex items-center gap-2 mb-6 text-emerald-500">
@@ -20,7 +28,7 @@ const PhotoUploadSection = ({ formik }: FormSectionProps) => {
         />
         <HiOutlineCamera className="text-emerald-500 text-3xl mx-auto mb-2" />
         <p className="text-sm text-gray-300">Click to select pictures</p>
-        {formik.values.pictures.length > 0 && (
+        {formik.values.pictures?.length > 0 && (
           <p className="text-emerald-500 text-xs mt-2 font-medium">
             {formik.values.pictures.length} selected
           </p>

@@ -1,6 +1,4 @@
-import React from "react";
 import { useFormik } from "formik";
-import * as Yup from "yup";
 import { HiOutlineLightningBolt } from "react-icons/hi";
 import { useNavigate } from "react-router";
 import { type TrailFormValues } from "../types/uploadRoute";
@@ -9,17 +7,9 @@ import BasicInfoSection from "../components/UploadTrail/BasicInfoSection";
 import PhotoUploadSection from "../components/UploadTrail/PhotoUploadSection";
 import GpxUploadSection from "../components/UploadTrail/GpxUploadSection";
 import backgroundJPG from "../assets/backgroundUpload.jpg";
+import { TrailSchema } from "../types/uploadRoute";
 
 
-const TrailSchema = Yup.object().shape({
-  title: Yup.string().required("Title is required"),
-  shortDescription: Yup.string().max(500, "Description is too long"),
-  distanceInKm: Yup.number()
-    .positive("Distance must be positive")
-    .required("Distance is required"),
-  difficulty: Yup.string().required("Difficulty is required"),
-  gpxFile: Yup.mixed().required("GPX file is required"),
-});
 
 const UploadRoutePage = () => {
   const navigate = useNavigate();
