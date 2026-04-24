@@ -4,10 +4,14 @@ using NordicTrails.Catalog.Domain.Services;
 using NordicTrails.Catalog.Persistence.Persistence;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using NordicTrails.Catalog.Api;
 using NordicTrails.Catalog.Persistence;
 using NordicTrails.Catalog.Persistence.Options;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddHttpClient(); 
+// builder.Services.AddProblemDetails();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -21,6 +25,13 @@ builder.Services.AddDbContext<TrailDbContext>(options =>
     options.UseSqlServer(connectionSQL, builder => 
         builder.MigrationsHistoryTable("__EFMigrationsHistory", "nordictrails_Trails"));
 });
+
+builder.Services.Configure<CommunityApiOptions>(
+    builder.Configuration.GetSection("CommunityApiOptions")
+);
+
+builder.Services.Configure<BlobOptions>(
+    builder.Configuration.GetSection("BlobConfiguration")); 
 
 builder.Services.AddCors(options =>
 {
@@ -37,8 +48,6 @@ builder.Services.AddScoped<ITrailService, TrailService>();
 builder.Services.AddScoped<IBlobTrailRepository, BlobBlobTrailRepository>();
 builder.Services.AddScoped<ISqlTrailRepository, SqlTrailRepository>();
 
-builder.Services.Configure<BlobOptions>(
-    builder.Configuration.GetSection("BlobConfiguration")); 
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
@@ -49,11 +58,10 @@ else
 {
     app.UseExceptionHandler("/error");
 }
-//TODO http nog uitwerken!!!
 
 app.UseRouting();
-app.UseCors("AllowFrontend");
-//app.UseHttpsRedirection();
+app.UseCors("AllowFrontend"); //TODO
+
 app.UseAuthorization();
 app.MapControllers();
 

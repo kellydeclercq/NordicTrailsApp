@@ -1,8 +1,9 @@
-
+import { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { reviewAxios } from "../../api/communityApi";
 import { useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 
 interface ReviewModalProps {
   isOpen: boolean;
@@ -10,10 +11,9 @@ interface ReviewModalProps {
   trailId: number;
 }
 
-//TODO fail to add melding!
-
 const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
-const queryClient = useQueryClient();
+  const queryClient = useQueryClient();
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const formik = useFormik({
     initialValues: {
@@ -35,9 +35,9 @@ const queryClient = useQueryClient();
         .max(100, "Review cannot exceed 100 characters"),
     }),
     onSubmit: async (values, { resetForm }) => {
+      setServerError(null);
       try {
-
-         await reviewAxios.post(`/reviews/trails/${trailId}`, {
+        await reviewAxios.post(`/reviews/trails/${trailId}`, {
           userDisplayName: values.userDisplayName,
           rating: values.rating,
           text: values.text,
@@ -47,16 +47,24 @@ const queryClient = useQueryClient();
           queryKey: ["trails", String(trailId)],
         });
 
-        console.log("Review submitted successfully");
-
         resetForm();
         onClose();
       } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+
+          setServerError(
+            "Your review could not be submitted. Please try again.",
+          );
+        } else {
+
+          setServerError(
+            "The server is currently unavailable. Please try again later.",
+          );
+        }
         console.error("Failed to submit review", error);
       }
     },
   });
-
 
   if (!isOpen) return null;
 
@@ -71,6 +79,13 @@ const queryClient = useQueryClient();
         </button>
 
         <h2 className="text-2xl font-bold text-white mb-6">Write a Review</h2>
+
+        {serverError && (
+          <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/40 text-red-400 text-sm rounded-lg px-4 py-3 mb-4">
+            <span className="text-base">⚠</span>
+            <span>{serverError}</span>
+          </div>
+        )}
 
         <form onSubmit={formik.handleSubmit} className="space-y-4">
           <div>
@@ -143,9 +158,10 @@ const queryClient = useQueryClient();
             </button>
             <button
               type="submit"
-              className="bg-[#a0f0a0] text-emerald-950 hover:bg-[#8be08b] px-6 py-2 rounded-lg font-bold transition-colors"
+              disabled={formik.isSubmitting}
+              className="bg-[#a0f0a0] text-emerald-950 hover:bg-[#8be08b] px-6 py-2 rounded-lg font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Submit Review
+              {formik.isSubmitting ? "Submitting…" : "Submit Review"}
             </button>
           </div>
         </form>
@@ -155,4 +171,3 @@ const queryClient = useQueryClient();
 };
 
 export default ReviewModal;
-

@@ -32,13 +32,13 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return result.MapToResponseContract();
     }
 
-    public async Task<TrailResponseContract> GetTrailByIdAsync(int id)
+    public async Task<TrailResponseContract?> GetTrailByIdAsync(int id)
     {
         var trail = await sqlTrailRepo.GetTrailByIdAsync(id);
-        return trail.MapToResponseContract();
+        return trail?.MapToResponseContract();
     }
 
-    public async Task<byte[]> GetTrailGpxFileAsync(string fileName)
+    public async Task<byte[]?> GetTrailGpxFileAsync(string fileName)
     {
         return await blobTrailRepo.ReadBlobAsync(fileName, "gpx");
     }
@@ -56,7 +56,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
             return result.AsContract();
             //TODO rollback somehow implementing here?
         }
-        catch (Exception e)
+        catch (Exception e) //TODO als aanmaak sql of blob niet werkt!
         {
             return null;
         }
@@ -143,9 +143,14 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
        
     }
 
-    public async Task<UserProfile?> GetUserProfile(string userId)
+    public async Task<List<Trail>?> GetSavedTrailsAsync(string userId)
     {
-       return await sqlTrailRepo.GetUserByIdAsync(userId);
+       return await sqlTrailRepo.GetSavedTrailsAsync(userId);
+    }
+
+    public async Task<bool> DeleteSavedTrailFromUserAsync(int trailId, string userId)
+    {
+        return await sqlTrailRepo.DeleteSavedTrailFromUserAsync(trailId, userId);
     }
 
     private async Task<List<string>?> WritePicturesToBlob(List<IFormFile>? pictures)

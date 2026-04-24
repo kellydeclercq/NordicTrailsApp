@@ -13,17 +13,20 @@ public class TrailResponseContract
     public double DistanceInKm { get; set; }
     public DifficultyLevel Difficulty { get; set; }
 
-    // Azure BLOB link to gpx file
+    //  BLOB 
     public string? GpxBlobName { get; set; }
     
     public List<string> PicturesBlobNames { get; set; }
 
-    // IDENTITY SERVER LINK
+    // identity server
     public string CreatedByUserId { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    
+    // reviews
 
-    // N-N relationship
+    public List<ReviewDto>? Reviews { get; set; }
+
     public ICollection<CampingSpotResponseContract> CampingSpots { get; set; } = [];
 
 }

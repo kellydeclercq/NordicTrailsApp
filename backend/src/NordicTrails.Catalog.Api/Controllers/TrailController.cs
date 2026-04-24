@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Interfaces;
 using NordicTrails.Catalog.Domain.Model;
@@ -8,7 +10,7 @@ namespace NordicTrails.Catalog.Api.Controllers;
 
 [ApiController]
 [Route("trails")]
-public class TrailController(ITrailService trailService) : ControllerBase
+public class TrailController(ITrailService trailService, IHttpClientFactory clientFactory, IOptions<CommunityApiOptions> communityOptions) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAllTrails([FromQuery] int page = 1, [FromQuery] int pageSize = 8, [FromQuery] string? search = null)
@@ -36,8 +38,28 @@ public class TrailController(ITrailService trailService) : ControllerBase
     public async Task<IActionResult> GetTrailById(int id) //TODO testen
     {
         var trail = await trailService.GetTrailByIdAsync(id);
-        if (trail == null) return NotFound();
+        if (trail == null) return NotFound("Trail not found.");
+        
+        // factory om een client te maken voor de HTTP call
+        var httpClient = clientFactory.CreateClient();
+        
+        var baseUrl = communityOptions.Value.BaseUrl;
+        var url = $"{baseUrl}/reviews/trails/{id}";
 
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        List<ReviewDto> reviews = new();
+
+        try 
+        {
+            // CALL
+            reviews = await httpClient.GetFromJsonAsync<List<ReviewDto>>(url, options) ?? new();
+        }
+        catch
+        {
+            reviews = [];
+        }
+        
+        trail.Reviews = reviews;
         return Ok(trail);
     }
 

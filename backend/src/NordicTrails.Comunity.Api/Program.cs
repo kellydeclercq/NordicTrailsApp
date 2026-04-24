@@ -1,26 +1,46 @@
-using OpenApiUi;
+using NordicTrails.Comunity.Domain;
+using NordicTrails.Comunity.Domain.Interfaces;
+using NordicTrails.Comunity.Persistence;
+using NordicTrails.Comunity.Persistence.options;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+
+builder.Services.Configure<CosmosDbOptions>(
+    builder.Configuration.GetSection("CosmosDbOptions")
+);
+builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<IReviewRepository, CosmosReviewRepository>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend",
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.UseOpenApiUi(config =>
-    {
-        config.OpenApiSpecPath = "/openapi/v1.json";
-    });
+    app.UseDeveloperExceptionPage(); 
+}
+else
+{
+    app.UseExceptionHandler("/error");
 }
 
-app.UseHttpsRedirection();
+app.UseRouting();
+app.UseCors("AllowFrontend");
+//app.UseHttpsRedirection();
 
 app.UseAuthorization();
 

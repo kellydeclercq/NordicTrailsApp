@@ -1,9 +1,10 @@
 namespace NordicTrails.Catalog.Contracts;
 
-public class ReviewRequestContract
+public class ReviewDto
 {
-        public string UserDisplayName { get; set; } = string.Empty;
-        public int Rating { get; set; }
-        public string Text { get; set; } = string.Empty;
-        public DateTime CreatedAt { get; set; }
+        public required string Id {get; set;}
+        public required string UserDisplayName { get; set; } = string.Empty;
+        public required int Rating { get; set; }
+        public required string Text { get; set; } = string.Empty;
+        public required DateTime CreatedAt { get; set; }
 }

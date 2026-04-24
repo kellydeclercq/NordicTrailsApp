@@ -6,8 +6,8 @@ namespace NordicTrails.Catalog.Domain.Interfaces;
 public interface ITrailService
 {
     Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request);
-    Task<byte[]> GetTrailGpxFileAsync(string fileName);
-    Task<TrailResponseContract> GetTrailByIdAsync(int id);
+    Task<byte[]?> GetTrailGpxFileAsync(string fileName);
+    Task<TrailResponseContract?> GetTrailByIdAsync(int id);
     Task<CampingSpotResponseContract?> CreateCampingSpot(int trailId, CampingSpotRequestContract request);
     Task<byte[]> GetBlobPictureAsync(string fileName);
     Task<TrailResponseContract?> AddPicturesToTrail(int trailId, List<IFormFile> pictures);
@@ -18,5 +18,6 @@ public interface ITrailService
     Task<TrailResponseContract?> UpdateTrailInformation(int trailId, TrailUpdateRequestContract request);
     Task<CampingSpotResponseContract?> UpdateCampingSpotById(int campingSpotId, CampingSpotUpdateRequestContract request);
     Task<bool> SaveTrailAsUserAsync(string userId, int trailId);
-    Task<UserProfile?> GetUserProfile(string userId);
+    Task<List<Trail>?> GetSavedTrailsAsync(string userId);
+    Task<bool> DeleteSavedTrailFromUserAsync(int trailId, string userId);
 }
