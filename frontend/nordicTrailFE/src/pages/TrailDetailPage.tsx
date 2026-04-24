@@ -78,11 +78,11 @@ const TrailDetailPage = () => {
 
   return (
     <div className="min-h-screen bg-[#0a0f1a] pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16]">
-      <div className="relative w-full h-[40vh] min-h-75">
+      <div className="relative w-full h-[50vh] min-h-75">
         <img
           src={headerImageUrl}
           alt={trail.title}
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-linear-to-t from-[#0a0f1a] via-[#0a0f1a]/60 to-transparent"></div>
         <div className="absolute bottom-0 left-0 w-full p-4 md:p-8 max-w-7xl mx-auto flex items-end">
@@ -163,7 +163,7 @@ const TrailDetailPage = () => {
 
         {/* RECHTER KOLOM */}
         <div className="lg:col-span-1 space-y-8">
-          <TrailSidebar campingSpots={trail.campingSpots} />
+          <TrailSidebar campingSpots={trail.campingSpots} reviews={trail.reviews} trailId={trail.trailId}/>
         </div>
       </div>
     </div>

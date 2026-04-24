@@ -32,6 +32,7 @@ const SavedTrailsProvider = ({ children }: PropsWithChildren) => {
       );
       return response.data;
     },
+    enabled: !!userId, //pas doen als de userId beschikbaar is, anders krijg je een foutmelding omdat je een request doet met een undefined userId
   });
 
   // POST best altijd parameters in de body (REST)

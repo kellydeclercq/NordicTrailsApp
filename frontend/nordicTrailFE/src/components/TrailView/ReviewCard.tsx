@@ -1,5 +1,5 @@
 import React from "react";
-import { IoMdStar, IoMdStarHalf, IoMdStarOutline } from "react-icons/io";
+import { IoMdStar, IoMdStarOutline } from "react-icons/io";
 import type { ReviewData } from "../../types";
 
 
@@ -12,9 +12,8 @@ const StarRating = ({ rating }: { rating: number }) => {
 
         if (rating >= starValue) {
           return <IoMdStar key={index} />;
-        } else if (rating >= starValue - 0.5) {
-          return <IoMdStarHalf key={index} />;
-        } else {
+        } 
+        else {
           return <IoMdStarOutline key={index} className="text-slate-600" />;
         }
       })}
@@ -28,20 +27,15 @@ const ReviewCard = ({ review }: { review: ReviewData }) => {
     <div className="bg-[#111827] border border-slate-800 rounded-2xl p-6">
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-3">
-          <div
-            className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${review.avatarBg}`}
-          >
-            {review.initials}
-          </div>
           <div>
-            <div className="text-white font-bold text-sm">{review.name}</div>
-            <div className="text-slate-500 text-xs">{review.date}</div>
+            <div className="text-white font-bold text-sm">{review.userDisplayName}</div>
+            <div className="text-slate-500 text-xs">{review.CreatedAt}</div>
           </div>
         </div>
 
         <StarRating rating={review.rating} />
       </div>
-      <p className="text-slate-300 text-sm italic">"{review.comment}"</p>
+      <p className="text-slate-300 text-sm italic">"{review.text}"</p>
     </div>
   );
 };

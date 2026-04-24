@@ -1,20 +1,25 @@
-import React from "react";
+import { useState } from "react";
 import { NavLink } from "react-router";
 import { IoIosAddCircle } from "react-icons/io";
 
-import type { CampingSpot } from "../../types";
+import type { CampingSpot, ReviewData } from "../../types";
 import { GiCampingTent } from "react-icons/gi";
 import { IoLocationOutline } from "react-icons/io5";
-import { mockReviews } from "../../data/mockReviews";
 import UserReviews from "./UserReviews";
 import CampingCard from "./CampingCard";
 import PremiumPaywall from "./PremiumPaywall";
+import ReviewModal from "./ReviewModal";
 
 interface TrailSidebarProps {
-  campingSpots?: CampingSpot[];
+  campingSpots: CampingSpot[];
+  reviews: ReviewData[];
+  trailId: number;
 }
 
-const TrailSidebar = ({ campingSpots = [] }: TrailSidebarProps) => {
+const TrailSidebar = ({ campingSpots, reviews, trailId }: TrailSidebarProps) => {
+
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  
   return (
     <div className="space-y-8">
       <div>
@@ -64,12 +69,30 @@ const TrailSidebar = ({ campingSpots = [] }: TrailSidebarProps) => {
           <IoIosAddCircle className="text-2xl" />
           New campingSpot
         </NavLink>
-        
-          <UserReviews reviews={mockReviews} />
-      
+
+        <UserReviews reviews={reviews} />
+
+       
+        <button
+          onClick={() => setIsReviewModalOpen(true)}
+          className="w-full mt-4 py-3 rounded-full border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-sm font-bold flex items-center justify-center gap-2"
+        >
+          <IoIosAddCircle className="text-2xl" />
+          Add Your Review
+        </button>
       </div>
+
+    
+      <ReviewModal 
+        isOpen={isReviewModalOpen} 
+        onClose={() => setIsReviewModalOpen(false)} 
+        trailId={trailId} 
+      />
+      
     </div>
   );
 };
 
 export default TrailSidebar;
+
+

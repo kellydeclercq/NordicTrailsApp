@@ -15,6 +15,8 @@ export interface Trail {
   createdAt: string; 
   
   campingSpots: CampingSpot[]; 
+
+  reviews: ReviewData[];
 }
 
 export interface CampingSpot {
@@ -39,11 +41,9 @@ export interface CampingSpot {
 }
 
 export interface ReviewData {
-  id: string | number;
-  initials: string;
-  name: string;
-  date: string;
+  id: string;
+  userDisplayName: string;
   rating: number;
-  comment: string;
-  avatarBg: string;
+  text: string;
+  CreatedAt: string;
 }
