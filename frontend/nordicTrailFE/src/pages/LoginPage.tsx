@@ -1,11 +1,9 @@
-import React from "react";
 import { Link, useNavigate } from "react-router";
-// TODO LATER: import { useAuth } from "react-oidc-context";
-import mountainspng from "../assets/mountains.jpg"; // Zorg dat dit pad klopt!
+import mountainspng from "../assets/mountains.jpg"; 
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  // TODO LATER: const { signinRedirect } = useAuth();
+ 
 
   const handleLoginClick = () => {
     // TODO LATER: Vervang de onderstaande code door: signinRedirect()
@@ -33,13 +31,13 @@ const LoginPage = () => {
             TrailBase
           </Link>
           <p className="text-neutral-400 mt-2 font-medium tracking-tight">
-            De perfecte basis voor elk avontuur.
+            The perfect base for every adventure.
           </p>
         </div>
 
         <div className="mb-8 text-xs text-neutral-300">
-          Log in via ons beveiligde portaal om je routes te beheren,
-          campingspots te delen en toegang te krijgen tot de community.
+          Log in via our secure portal to manage your routes, share camping
+          spots, and access the community.
         </div>
 
         {/* Identity server login button */}
@@ -47,10 +45,7 @@ const LoginPage = () => {
           onClick={handleLoginClick}
           className="w-full py-4 px-6 bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold rounded-xl transition-all active:scale-95 flex items-center justify-center gap-3 shadow-lg shadow-emerald-500/20"
         >
-          <span className="material-symbols-outlined [font-variation-settings:'FILL'_1]">
-            login
-          </span>
-          Inloggen via TrailBase ID
+          Login to NordicTrails
         </button>
       </div>
     </div>

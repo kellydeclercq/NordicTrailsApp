@@ -7,13 +7,15 @@ import RootLayout from './layouts/RootLayout.tsx';
 import MainPage from './pages/MainPage.tsx';
 import TrailsPage from './pages/TrailsPage.tsx';
 import UploadRoutePage from './pages/UploadRoutePage.tsx';
-import FavoritesPage from './pages/FavoritesPage.tsx';
+import FavoritesPage from './pages/SavedTrailsPage.tsx';
 import AccountPage from './pages/AccountPage.tsx';
 import LoginPage from './pages/LoginPage.tsx';
 import ProtectedRoute from './components/ProtectedRoute.tsx';
 import TrailDetailPage from './pages/TrailDetailPage.tsx';
 import CampingSpotCreatingPage from './pages/CampingSpotCreatingPage.tsx';
 import CampingSpotDetailPage from './pages/CampingSpotDetailPage.tsx';
+import SavedTrailsProvider from './contexts/SavedTrailsContext.tsx';
+import AuthProvider from './contexts/AuthContext.tsx';
 
 const browserRouter = createBrowserRouter([
   {
@@ -70,8 +72,12 @@ const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>     
-        <RouterProvider router={browserRouter} />    
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <SavedTrailsProvider>
+          <RouterProvider router={browserRouter} />
+        </SavedTrailsProvider>
+      </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

@@ -1,8 +1,8 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { trailAxios } from "../api/trailApi";
-import type { Trail } from "../types";
+import { trailAxios } from "../../api/trailApi";
+import type { Trail } from "../../types";
 import TrailSmallDetails from "./TrailSmallDetails";
-import SkeletonCard from "./SkeletonCard";
+import SkeletonCard from "../SkeletonCard";
 
 const TrailOverview = ({
   pageLenght,
@@ -38,7 +38,7 @@ const TrailOverview = ({
     },
   });
 
-  const allTrails = data?.pages.flatMap((page) => page.data) || []; //
+  const allTrails = data?.pages.flatMap((page) => page.data) || []; //zoals select many
 
   return (
     <div className="w-full p-4 md:p-8 flex justify-center">

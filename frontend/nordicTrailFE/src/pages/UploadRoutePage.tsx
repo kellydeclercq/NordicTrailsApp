@@ -13,7 +13,7 @@ import { TrailSchema } from "../types/uploadRoute";
 
 const UploadRoutePage = () => {
   const navigate = useNavigate();
-
+ 
   const formik = useFormik<TrailFormValues>({
     initialValues: {
       title: "",
@@ -51,6 +51,8 @@ const UploadRoutePage = () => {
       }
     },
   });
+
+   
 
   return (
     <div

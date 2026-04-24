@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router";
 import { FaUserCircle, FaBars, FaTimes } from "react-icons/fa"; // Hamburger iconen toegevoegd
-import logo from "../assets/NordicTrails.png";
+import logo from "../../assets/NordicTrails.png";
 
 const Header = () => {
   // State om bij te houden of het mobiele menu open is
@@ -51,7 +51,7 @@ const Header = () => {
             Upload Route
           </NavLink>
           <NavLink to="/saved" className={getNavLinkClass}>
-            Favorites
+            Saved 
           </NavLink>
         </div>
 

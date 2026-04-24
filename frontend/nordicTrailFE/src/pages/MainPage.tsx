@@ -1,5 +1,5 @@
 import React from "react";
-import TrailOverview from "../components/TrailOverview";
+import TrailOverview from "../components/TrailView/TrailOverview";
 import ExploreTheGridOverview from "../components/ExploreTheGridOverview";
 
 

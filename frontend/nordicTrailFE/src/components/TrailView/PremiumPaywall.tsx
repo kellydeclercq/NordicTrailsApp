@@ -1,10 +1,15 @@
 
 import { CiLock } from "react-icons/ci";
 
+//TODO uitwerken paywall met mollie!
 const PremiumPaywall = () => {
   return (
-    <div className="relative mt-8 rounded-2xl overflow-hidden border border-slate-800 bg-[#0a0f1a]">
-      <div className="absolute inset-0 bg-linear-to-b from-slate-900/40 to-slate-900/90 blur-sm pointer-events-none"></div>
+    <div className="relative mt-8 rounded-2xl overflow-hidden border border-slate-800">
+      <img
+        src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=800&auto=format&fit=crop"
+        alt="Map View"
+        className="absolute inset-0 w-full h-full object-cover opacity-15"
+      /> 
 
       <div className="relative z-10 p-8 flex flex-col items-center justify-center text-center">
         <div className="w-12 h-12 bg-amber-600/20 text-amber-500 rounded-full flex items-center justify-center mb-4 border border-amber-600/30">

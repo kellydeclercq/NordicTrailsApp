@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { WiDayCloudy } from "react-icons/wi";
-import { getWeatherDetails, getDayLabel } from "../utils/weatherHelpers";
-import type { GeoLocationResponse, OpenMeteoResponse, WeatherAndLocationData, WeatherComponentProps } from "../types/weather";
+import { getWeatherDetails, getDayLabel } from "../../utils/weatherHelpers";
+import type { GeoLocationResponse, OpenMeteoResponse, WeatherAndLocationData, WeatherComponentProps } from "../../types/weather";
 
 
 

@@ -3,6 +3,7 @@ import { IoMdTime } from "react-icons/io";
 import { AiOutlineDownload } from "react-icons/ai";
 import StatCard from "./StatCard";
 
+
 interface TrailStatsProps {
   distance: number;
   difficulty: string;

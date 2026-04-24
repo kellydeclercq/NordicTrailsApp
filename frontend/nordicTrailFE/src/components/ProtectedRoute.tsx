@@ -1,17 +1,24 @@
 import React from "react";
 import { Navigate } from "react-router";
+import { useAuthorization } from "../hooks/UseAuthorization";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  // TODO: Hier check  later of de gebruiker is ingelogd via context
-  // hardcoded om te testen
-  const isAuthenticated = true;
+  const { isLoading, isAuthenticated } = useAuthorization();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center">
+        <div className="text-emerald-400 font-bold animate-pulse text-xl">
+          Verifying access...
+        </div>
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
-    // Niet ingelogd? Stuur direct door naar de login pagina!
     return <Navigate to="/login" replace />;
   }
 
-  // Wel ingelogd? Laat de gevraagde pagina zien (de 'children')
   return <>{children}</>;
 };
 

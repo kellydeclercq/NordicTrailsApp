@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import TrailOverview from "../components/TrailOverview";
+import TrailOverview from "../components/TrailView/TrailOverview";
 
 const TrailsPage = () => {
   // wat gebruiker momenteel typt

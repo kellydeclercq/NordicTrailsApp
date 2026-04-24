@@ -3,16 +3,16 @@ import { useQuery } from "@tanstack/react-query";
 import { trailAxios } from "../api/trailApi";
 import type { Trail } from "../types";
 import { getTrailCoordinates } from "../utils/gpxHelper";
-import { mockReviews } from "../data/mockReviews"; 
 import placeHolderbg from "../assets/placeholderBg.jpg";
-import TrailStats from "../components/TrailStats";
-import TrailSidebar from "../components/TrailSidebar";
-import PremiumPaywall from "../components/PremiumPaywall";
-import UserReviews from "../components/UserReviews";
-import WeatherComponent from "../components/WeatherComponent";
+import TrailStats from "../components/TrailView/TrailStats";
+import TrailSidebar from "../components/TrailView/TrailSidebar";
+
+import WeatherComponent from "../components/TrailView/WeatherComponent";
 import { useState } from "react";
 
 import { BiSolidUpArrow, BiSolidDownArrow } from "react-icons/bi";
+import ImageGallery from "react-image-gallery";
+import "../../node_modules/react-image-gallery/build/image-gallery.css";
 
 const TrailDetailPage = () => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -58,6 +58,18 @@ const TrailDetailPage = () => {
       ? `http://localhost:5175/trails/photos/${trail.picturesBlobNames[0]}`
       : placeHolderbg;
 
+      //mappen zodat de image gallery dit accepteert
+      const galleryImages =
+        trail.picturesBlobNames?.map((blobName) => {
+          const photoUrl = `http://localhost:5175/trails/photos/${blobName}`;
+          return {
+            original: photoUrl,
+            thumbnail: photoUrl, 
+            originalAlt: trail.title,
+            thumbnailAlt: `${trail.title} thumbnail`,
+          };
+        }) || [];
+
   const estimatedHours = Math.floor(trail.distanceInKm / 3);
   const estimatedMinutes = Math.round(
     (trail.distanceInKm / 3 - estimatedHours) * 60);
@@ -100,6 +112,25 @@ const TrailDetailPage = () => {
             </div>
           )}
 
+          {/*image gallery*/}
+          {galleryImages.length > 0 && (
+            <div
+              className="rounded-2xl overflow-hidden border border-slate-800 shadow-xl bg-black/15
+              [&_.image-gallery-image]:h-112.5
+              [&_.image-gallery-image]:w-full 
+              [&_.image-gallery-image]:object-cover
+            "
+            >
+              <ImageGallery
+                items={galleryImages}
+                showPlayButton={false} // slideshow play-knop uit
+                showFullscreenButton={true}
+                showThumbnails={true}
+                thumbnailPosition="bottom"
+              />
+            </div>
+          )}
+
           <div>
             <h2 className="text-2xl font-bold text-white mb-4">Summary</h2>
 
@@ -121,19 +152,17 @@ const TrailDetailPage = () => {
                     </>
                   ) : (
                     <>
-                     <BiSolidDownArrow></BiSolidDownArrow>
+                      <BiSolidDownArrow></BiSolidDownArrow>
                     </>
                   )}
                 </button>
               )}
             </div>
           </div>
-
-          <PremiumPaywall />
-          <UserReviews reviews={mockReviews} />
         </div>
 
-        <div className="lg:col-span-1">
+        {/* RECHTER KOLOM */}
+        <div className="lg:col-span-1 space-y-8">
           <TrailSidebar campingSpots={trail.campingSpots} />
         </div>
       </div>

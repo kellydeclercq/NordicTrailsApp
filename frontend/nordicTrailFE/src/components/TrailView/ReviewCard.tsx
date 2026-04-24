@@ -1,6 +1,6 @@
 import React from "react";
 import { IoMdStar, IoMdStarHalf, IoMdStarOutline } from "react-icons/io";
-import type { ReviewData } from "../types";
+import type { ReviewData } from "../../types";
 
 
 

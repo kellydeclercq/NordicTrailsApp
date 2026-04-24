@@ -1,16 +1,25 @@
 import React from "react";
-import type { Trail } from "../types";
+import type { Trail } from "../../types";
 import { Link } from "react-router";
-
-
+import { IoMdAddCircleOutline, IoMdCheckmarkCircle } from "react-icons/io";
+import { useSavedTrails } from "../../hooks/UseSavedTrails";
 
 const TrailSmallDetails = (trail: Trail) => {
+  const { isSaved, toggleSaved } = useSavedTrails();
+  const saved = isSaved(trail.trailId);
+
   const imageUrl =
     trail.picturesBlobNames?.length > 0
       ? `http://localhost:5175/trails/photos/${trail.picturesBlobNames[0]}`
       : "/placeholder-image.jpg"; //TODO
   const description = trail.shortDescription;
   const difficulty = trail.difficulty;
+
+  const handleSaveClick = (e: React.MouseEvent) => {
+    e.preventDefault(); //stopt de browser
+    e.stopPropagation(); //stopt event bubbling, niet per se nodig hier aangezien Link al checkt of er preventdefault aangeroepen is
+    toggleSaved(trail);
+  };
 
   return (
     <Link
@@ -23,6 +32,19 @@ const TrailSmallDetails = (trail: Trail) => {
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
       />
       <div className="absolute inset-0 bg-linear-to-t from-gray-950 via-gray-900/60 to-transparent"></div>
+
+      <button
+        onClick={handleSaveClick}
+        className="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-black/20 backdrop-blur-sm hover:bg-black/40 transition-all duration-300"
+        aria-label="Toggle Save"
+      >
+        {saved ? (
+          <IoMdCheckmarkCircle className="text-[#a0f0a0] text-lg drop-shadow-md scale-110 transition-transform" />
+        ) : (
+          <IoMdAddCircleOutline className="text-white hover:text-[#a0f0a0] text-lg transition-colors" />
+        )}
+      </button>
+
       <div className="relative z-10 p-6 flex flex-col gap-2">
         <div className="flex items-center gap-2 mb-1">
           <span className="bg-[#b4f4b4] text-[#123a12] text-[10px] font-bold px-2.5 py-1 rounded tracking-wider uppercase">
