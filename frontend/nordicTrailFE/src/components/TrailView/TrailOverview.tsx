@@ -26,7 +26,7 @@ const TrailOverview = ({
     initialPageParam: 1,
     queryFn: ({ pageParam }) => {
       const url = `/trails?page=${pageParam}&pageSize=${pageLenght}${
-        searchQuery ? `&search=${encodeURIComponent(searchQuery)}` : ""
+        searchQuery ? `&search=${encodeURIComponent(searchQuery)}` : "" //encodeurURI - speciale tekens in de zoekquery correct verwerkt in de URL
       }`;
       return trailAxios.get<Trail[]>(url);
     },
@@ -38,7 +38,8 @@ const TrailOverview = ({
     },
   });
 
-  const allTrails = data?.pages.flatMap((page) => page.data) || []; //zoals select many
+  const allTrails = data?.pages.flatMap((page) => page.data) || []; //zoals selectmany in c# maar dan in js, 
+  //  pakken alle pagina's en halen daar de data uit en maken er 1 grote array van
 
   return (
     <div className="w-full p-4 md:p-8 flex justify-center">

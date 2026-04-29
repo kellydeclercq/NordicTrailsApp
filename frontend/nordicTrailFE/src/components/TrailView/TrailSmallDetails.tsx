@@ -17,7 +17,7 @@ const TrailSmallDetails = (trail: Trail) => {
 
   const handleSaveClick = (e: React.MouseEvent) => {
     e.preventDefault(); //stopt de browser
-    e.stopPropagation(); //stopt event bubbling, niet per se nodig hier aangezien Link al checkt of er preventdefault aangeroepen is
+    e.stopPropagation(); //stopt event bubbling, niet per se nodig door Link maar better safe than sorry
     toggleSaved(trail);
   };
 

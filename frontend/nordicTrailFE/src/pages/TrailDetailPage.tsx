@@ -13,8 +13,11 @@ import { useState } from "react";
 import { BiSolidUpArrow, BiSolidDownArrow } from "react-icons/bi";
 import ImageGallery from "react-image-gallery";
 import "../../node_modules/react-image-gallery/build/image-gallery.css";
+import { useAuthorization } from "../hooks/UseAuthorization";
 
 const TrailDetailPage = () => {
+  const {user} = useAuthorization();
+  
   const [isExpanded, setIsExpanded] = useState(false);
   const { trailId } = useParams();
 
@@ -159,11 +162,27 @@ const TrailDetailPage = () => {
               )}
             </div>
           </div>
+
+        {/* Delete button only visible for the user who created the trail */}
+        {(user?.id == trail.createdByUserId  && 
+           <button
+          className="bg-red-600 w-[40vw] ml-2 mr-2 font-medium border-red-700 hover:bg-red-700 transition-colors duration-300 py-3 rounded-full block mx-auto mt-10"
+          onClick={() =>
+            alert("Trail deleted! (not really, this is just a placeholder)")
+          }
+        >
+          Delete
+        </button>)}
+
         </div>
 
-        {/* RECHTER KOLOM */}
+        {/* RIGHT COLLOM */}
         <div className="lg:col-span-1 space-y-8">
-          <TrailSidebar campingSpots={trail.campingSpots} reviews={trail.reviews} trailId={trail.trailId}/>
+          <TrailSidebar
+            campingSpots={trail.campingSpots}
+            reviews={trail.reviews}
+            trailId={trail.trailId}
+          />
         </div>
       </div>
     </div>

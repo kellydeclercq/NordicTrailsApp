@@ -47,6 +47,7 @@ const TrailSidebar = ({ campingSpots, reviews, trailId }: TrailSidebarProps) => 
               : ""
           }
         >
+          
           {campingSpots && campingSpots.length > 0 ? (
             <div className="space-y-3">
               {campingSpots.map((camping) => (

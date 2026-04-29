@@ -56,7 +56,6 @@ const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
             "Your review could not be submitted. Please try again.",
           );
         } else {
-
           setServerError(
             "The server is currently unavailable. Please try again later.",
           );

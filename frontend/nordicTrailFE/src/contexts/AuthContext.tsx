@@ -38,7 +38,7 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
       */
 
     },
-    enabled: !!userId,
+    enabled: !!userId, //wachten tot userId beschikbaar is voordat de query wordt uitgevoerd
   });
 
   return (

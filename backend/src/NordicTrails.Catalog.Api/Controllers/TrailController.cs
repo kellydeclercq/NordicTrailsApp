@@ -47,7 +47,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         var url = $"{baseUrl}/reviews/trails/{id}";
 
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        List<ReviewDto> reviews = new();
+        List<ReviewDto>? reviews = new();
 
         try 
         {
@@ -56,7 +56,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         }
         catch
         {
-            reviews = [];
+            reviews = []; //TODO can we return a message that reviews are not available or?
         }
         
         trail.Reviews = reviews;
