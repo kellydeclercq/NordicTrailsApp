@@ -1,45 +1,46 @@
-import { useParams } from "react-router";
-import { useQuery } from "@tanstack/react-query";
-import { trailAxios } from "../api/trailApi";
-import type { Trail } from "../types";
-import { getTrailCoordinates } from "../utils/gpxHelper";
-import placeHolderbg from "../assets/placeholderBg.jpg";
-import TrailStats from "../components/TrailView/TrailStats";
-import TrailSidebar from "../components/TrailView/TrailSidebar";
-
-import WeatherComponent from "../components/TrailView/WeatherComponent";
+import { useParams } from "react-router-dom";
 import { useState } from "react";
-
 import { BiSolidUpArrow, BiSolidDownArrow } from "react-icons/bi";
+import { IoMdAddCircleOutline, IoMdCheckmarkCircle } from "react-icons/io";
 import ImageGallery from "react-image-gallery";
 import "../../node_modules/react-image-gallery/build/image-gallery.css";
+
+import TrailStats from "../components/TrailView/TrailStats";
+import TrailSidebar from "../components/TrailView/TrailSidebar";
+import WeatherComponent from "../components/TrailView/WeatherComponent";
+
 import { useAuthorization } from "../hooks/UseAuthorization";
 import { useSavedTrails } from "../hooks/UseSavedTrails";
-import { IoMdAddCircleOutline, IoMdCheckmarkCircle } from "react-icons/io";
+import { useDeleteTrail } from "../hooks/UseDeleteTrail";
+import { useTrailDetails } from "../hooks/UseTrailDetails"; 
 
 const TrailDetailPage = () => {
-  const {user} = useAuthorization();
- 
-  const [isExpanded, setIsExpanded] = useState(false);
   const { trailId } = useParams();
-  const trailIdNum = Number(trailId); 
+  const trailIdNum = Number(trailId);
+  const [isExpanded, setIsExpanded] = useState(false);
 
-   const { isSaved, toggleSaved } = useSavedTrails();
-   const saved = isSaved(trailIdNum);
-  
+  // Auth & Actie hooks
+  const { user } = useAuthorization();
+  const { isSaved, toggleSaved } = useSavedTrails();
+  const { handleDeleteClick, isDeleting } = useDeleteTrail();
 
-  const { data, isError, error, isLoading } = useQuery({
-    queryKey: ["trails", trailId],
-    queryFn: () => trailAxios.get<Trail>(`/trails/${trailId}`),
-  });
-  const trail = data?.data;
+  const saved = isSaved(trailIdNum);
 
-  const { data: coords } = useQuery({
-    queryKey: ["gpx-coords", trail?.gpxBlobName],
-    queryFn: () => getTrailCoordinates(trail!.gpxBlobName!),
-    enabled: !!trail?.gpxBlobName,
-  });
+  // 🚀 DATA HOOK: Hier halen we alles in één keer schoon binnen
+  const {
+    trail,
+    coords,
+    isLoading,
+    isError,
+    error,
+    headerImageUrl,
+    galleryImages,
+    estimatedHours,
+    estimatedMinutes,
+    isLongText,
+  } = useTrailDetails(trailId);
 
+  // Vroege returns (Loading en Error staten)
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center">
@@ -62,32 +63,10 @@ const TrailDetailPage = () => {
     );
   }
 
-
-  const headerImageUrl =
-    trail.picturesBlobNames?.length > 0
-      ? `http://localhost:5175/trails/photos/${trail.picturesBlobNames[0]}`
-      : placeHolderbg;
-
-      //mappen zodat de image gallery dit accepteert
-      const galleryImages =
-        trail.picturesBlobNames?.map((blobName) => {
-          const photoUrl = `http://localhost:5175/trails/photos/${blobName}`;
-          return {
-            original: photoUrl,
-            thumbnail: photoUrl, 
-            originalAlt: trail.title,
-            thumbnailAlt: `${trail.title} thumbnail`,
-          };
-        }) || [];
-
-  const estimatedHours = Math.floor(trail.distanceInKm / 3);
-  const estimatedMinutes = Math.round(
-    (trail.distanceInKm / 3 - estimatedHours) * 60);
-  const isLongText =
-    trail.shortDescription && trail.shortDescription.length > 300;
-
+  // De eigenlijke UI
   return (
     <div className="min-h-screen bg-[#0a0f1a] pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16]">
+      {/* HEADER */}
       <div className="relative w-full h-[50vh] min-h-75">
         <img
           src={headerImageUrl}
@@ -103,6 +82,7 @@ const TrailDetailPage = () => {
       </div>
 
       <div className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* LINKER KOLOM */}
         <div className="lg:col-span-2 space-y-8">
           <TrailStats
             distance={trail.distanceInKm}
@@ -122,18 +102,11 @@ const TrailDetailPage = () => {
             </div>
           )}
 
-          {/*image gallery*/}
           {galleryImages.length > 0 && (
-            <div
-              className="rounded-2xl overflow-hidden border border-slate-800 shadow-xl bg-black/15
-              [&_.image-gallery-image]:h-112.5
-              [&_.image-gallery-image]:w-full 
-              [&_.image-gallery-image]:object-cover
-            "
-            >
+            <div className="rounded-2xl overflow-hidden border border-slate-800 shadow-xl bg-black/15 [&_.image-gallery-image]:h-112.5 [&_.image-gallery-image]:w-full [&_.image-gallery-image]:object-cover">
               <ImageGallery
                 items={galleryImages}
-                showPlayButton={false} // slideshow play-knop uit
+                showPlayButton={false}
                 showFullscreenButton={true}
                 showThumbnails={true}
                 thumbnailPosition="bottom"
@@ -143,35 +116,25 @@ const TrailDetailPage = () => {
 
           <div>
             <h2 className="text-2xl font-bold text-white mb-4">Summary</h2>
-
             <div>
               <p
                 className={`text-slate-300 leading-relaxed transition-all duration-300 ${isExpanded ? "" : "line-clamp-5"}`}
               >
                 {trail.shortDescription}
               </p>
-
               {isLongText && (
                 <button
                   onClick={() => setIsExpanded(!isExpanded)}
                   className="mt-2 text-emerald-400 hover:text-emerald-300 font-medium text-sm transition-colors focus:outline-none flex items-center gap-1"
                 >
-                  {isExpanded ? (
-                    <>
-                      <BiSolidUpArrow></BiSolidUpArrow>
-                    </>
-                  ) : (
-                    <>
-                      <BiSolidDownArrow></BiSolidDownArrow>
-                    </>
-                  )}
+                  {isExpanded ? <BiSolidUpArrow /> : <BiSolidDownArrow />}
                 </button>
               )}
             </div>
           </div>
         </div>
 
-        {/* RIGHT COLLOM */}
+        {/* RECHTER KOLOM */}
         <div className="lg:col-span-1 space-y-8">
           <TrailSidebar
             campingSpots={trail.campingSpots}
@@ -179,35 +142,38 @@ const TrailDetailPage = () => {
             trailId={trail.trailId}
           />
         </div>
-        {/* Delete button only visible for the user who created the trail or admin */}
-        {(user?.id == trail.createdByUserId || user?.isAdmin == true) && (
-          <button
-            className="bg-red-600 ml-2 mr-2 font-medium transition-colors duration-300 py-3 rounded-full block mx-auto w-full text-center text-white shadow-lg hover:shadow-red-700/30 active:scale-95"
-            onClick={
-              () =>
-                alert("Trail deleted! (not really, this is just a placeholder)")
-              //TODO deleting logic
-            }
-          >
-            Delete trail
-          </button>
-        )}
-        <button
-          className="bg-green-600 ml-2 mr-2 font-medium transition-colors duration-300 py-3 rounded-full block mx-auto w-full text-center text-white shadow-lg hover:shadow-green-700/30 active:scale-95"
-          onClick={() => toggleSaved(trail)}
-        >
-          {saved ? (
-            <div className="flex items-center justify-center gap-2">
-              <IoMdCheckmarkCircle className="text-[#a0f0a0] text-lg drop-shadow-md scale-110 transition-transform" />
-              <span>Saved!</span>
-            </div>
-          ) : (
-            <div className="flex items-center justify-center gap-2">
-              <IoMdAddCircleOutline className="text-white hover:text-[#a0f0a0] text-lg transition-colors" />
-              <span>save trail!</span>
-            </div>
+
+        {/* ACTIE KNOPPEN */}
+        <div className="lg:col-span-3 flex flex-col sm:flex-row gap-4 justify-center mt-8">
+          {(user?.id == trail.createdByUserId || user?.isAdmin == true) && (
+            <button
+              className={`bg-red-600 font-medium transition-colors duration-300 py-3 px-8 rounded-full text-center text-white shadow-lg hover:shadow-red-700/30 active:scale-95 flex-1 max-w-sm ${
+                isDeleting ? "opacity-50 cursor-not-allowed" : ""
+              }`}
+              onClick={() => handleDeleteClick(trail.trailId)}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete trail"}
+            </button>
           )}
-        </button>
+
+          <button
+            className="bg-green-600 font-medium transition-colors duration-300 py-3 px-8 rounded-full text-center text-white shadow-lg hover:shadow-green-700/30 active:scale-95 flex-1 max-w-sm"
+            onClick={() => toggleSaved(trail)}
+          >
+            {saved ? (
+              <div className="flex items-center justify-center gap-2">
+                <IoMdCheckmarkCircle className="text-[#a0f0a0] text-lg drop-shadow-md scale-110 transition-transform" />
+                <span>Saved!</span>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center gap-2">
+                <IoMdAddCircleOutline className="text-white hover:text-[#a0f0a0] text-lg transition-colors" />
+                <span>Save trail!</span>
+              </div>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );

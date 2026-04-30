@@ -3,6 +3,7 @@ import { useAuthorization } from "../../hooks/UseAuthorization";
 import { trailAxios } from "../../api/trailApi";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
+import { usePayment } from "../../hooks/UsePayment"; // <-- Importeer je nieuwe hook
 
 interface PremiumPaywallProps {
   trailId: number;
@@ -11,10 +12,10 @@ interface PremiumPaywallProps {
 const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
   const { user } = useAuthorization();
 
+  //payment hook
+  const { initiatePayment, isInitiatingPayment, isVerifyingPayment } =
+    usePayment();
 
-  // Geen usequery hier omdat we niet dingen willen laten zien. We willen pas iets doen als de gebruiker op de knop klikt, usequery gaat direct 
-  // mutation beter dan usequery omdat we actie willen doen. ondanks de get
-  // usemutation zal ook geen blob in cache vasthouden! 
   const downloadPdfMutation = useMutation({
     mutationFn: async () => {
       const response = await trailAxios.get<Blob>(`/export/${trailId}/pdf`, {
@@ -29,26 +30,19 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
       link.setAttribute("download", `NordicTrails_Guide_${trailId}.pdf`);
       document.body.appendChild(link);
       link.click();
-
-      //opkuisen van de tijdelijke link
-      if (link.parentNode) {
-        link.parentNode.removeChild(link);
-      }
+      if (link.parentNode) link.parentNode.removeChild(link);
       window.URL.revokeObjectURL(url);
     },
     onError: (error) => {
       console.error("Error downloading PDF:", error);
-
       if (axios.isAxiosError(error) && error.response) {
         const status = error.response.status;
-
-        //TODO test with backend
         if (status === 401 || status === 403) {
           alert(
             "Your session has expired or you do not have access to this premium content.",
           );
-          PayWithStripe();
-        } else if (status === 404) { 
+          initiatePayment(); // <-- Aanroep via de hook
+        } else if (status === 404) {
           alert("Unfortunately, this PDF is no longer available.");
         } else {
           alert("Something went wrong on the server. Please try again later.");
@@ -61,22 +55,26 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
     },
   });
 
-  const PayWithStripe = () => {
-    alert("Starting Stripe Checkout flow... (not yet implemented)");
-  };
-
   const HandlePremiumClick = () => {
     if (!user || user.payingMember !== true) {
-      PayWithStripe();
+      initiatePayment(); 
       return;
     }
-
-    // Trigger the useMutation!
     downloadPdfMutation.mutate();
   };
 
   return (
     <div className="relative mt-8 rounded-2xl overflow-hidden border border-slate-800 w-full group">
+      
+      {isVerifyingPayment && (
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/90 rounded-2xl backdrop-blur-sm">
+          <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+          <p className="text-emerald-500 font-bold animate-pulse">
+            Verifying your payment, please wait...
+          </p>
+        </div>
+      )}
+
       <img
         src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=800&auto=format&fit=crop"
         alt="Map View"
@@ -95,10 +93,10 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
             </h3>
             <button
               onClick={HandlePremiumClick}
-              disabled={downloadPdfMutation.isPending} // Use the built-in state!
+              disabled={downloadPdfMutation.isPending}
               className={`mt-4 px-6 py-3 font-bold rounded-full transition-colors shadow-lg ${
                 downloadPdfMutation.isPending
-                  ? "bg-slate-600 text-slate-300 cursor-not-allowed" // Styling during loading
+                  ? "bg-slate-600 text-slate-300 cursor-not-allowed"
                   : "bg-emerald-600 hover:bg-emerald-500 text-white"
               }`}
             >
@@ -117,10 +115,17 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
               elevation profiles for this specific route.
             </p>
             <button
-              className="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-full transition-colors shadow-lg inline-block"
-              onClick={PayWithStripe}
+              onClick={() => initiatePayment()} // <-- Aanroep via de hook
+              disabled={isInitiatingPayment} // <-- Status via de hook
+              className={`px-6 py-3 font-bold rounded-full transition-colors shadow-lg inline-block ${
+                isInitiatingPayment
+                  ? "bg-slate-600 text-slate-300 cursor-not-allowed"
+                  : "bg-amber-600 hover:bg-amber-500 text-white"
+              }`}
             >
-              Unlock Full Guide for €2.99
+              {isInitiatingPayment
+                ? "Connecting to Stripe..."
+                : "Unlock Full Guide for €2.99"}
             </button>
           </div>
         )}

@@ -5,7 +5,7 @@ interface TrailCoords {
   lon: number;
 }
 
-//todo deze fucntie naar backend brengen en gewoon alles laten werken via gpx coordinaten in de backen + object teruggeven met inforamtie over locatie en weer
+//TODO deze fucntie naar backend brengen en gewoon alles laten werken via gpx coordinaten in de backen + object teruggeven met inforamtie over locatie en weer
 export const getTrailCoordinates = async (
   gpxBlobName: string,
 ): Promise<TrailCoords | null> => {

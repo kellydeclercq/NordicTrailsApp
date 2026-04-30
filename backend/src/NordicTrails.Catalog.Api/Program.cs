@@ -7,8 +7,11 @@ using Microsoft.EntityFrameworkCore;
 using NordicTrails.Catalog.Api;
 using NordicTrails.Catalog.Persistence;
 using NordicTrails.Catalog.Persistence.Options;
+using Stripe;
 
 var builder = WebApplication.CreateBuilder(args);
+
+StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
 
 builder.Services.AddHttpClient(); 
 // builder.Services.AddProblemDetails();
@@ -48,6 +51,8 @@ builder.Services.AddScoped<ITrailService, TrailService>();
 builder.Services.AddScoped<IBlobTrailRepository, BlobBlobTrailRepository>();
 builder.Services.AddScoped<ISqlTrailRepository, SqlTrailRepository>();
 builder.Services.AddScoped<IExportService, ExportService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 

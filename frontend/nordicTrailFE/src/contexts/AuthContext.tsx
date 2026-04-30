@@ -1,54 +1,63 @@
 import { createContext, type PropsWithChildren } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 // import { trailAxios } from "../api/trailApi"; // Tijdelijk uitgezet voor de mock
 import type { AuthContextProps, UserProfile } from "../types/Authorization";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextProps | null>(null);
 
+
+//TODO backend aanspreken voor userprofile
 const AuthProvider = ({ children }: PropsWithChildren) => {
-  // TODO: Straks komt dit ID uit de Identity Server token
+  const queryClient = useQueryClient();
+
+  // TODO: Straks uit Identity Server
   const userId = "user-123";
 
-  // Haal de profielgegevens op
-  const { data: user, isLoading } = useQuery({
+  const {
+    data: user,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["userProfile", userId],
     queryFn: async () => {
-
       await new Promise((resolve) => setTimeout(resolve, 200));
 
-      //nep-gebruiker 
+      // MOCK LOGICA:
+      // Om te testen of je UI verandert na betaling, kun je dit tijdelijk checken:
+      // (Dit simuleert dat de database nu op 'true' staat)
       const mockUser: UserProfile = {
         id: "user-123",
         userName: "NordicHiker99",
-        subscription: "Premium", 
         email: "kelly@nordictrails.com",
         phoneNumber: "+32 470 12 34 56",
-        payingMember: true,
+        payingMember: true, // Zet dit handmatig op true om de 'behaalde' staat te testen
         isAdmin: false,
       };
 
       return mockUser;
 
-      /* TODO: Zodra je C# backend klaar is, haal je de code hierboven weg
-         en haal je deze regels uit commentaar: 
-         
-      const response = await trailAxios.get<UserProfile>(
-        `/user/${userId}/profile`,
-      );
+      /* Zodra backend klaar is:
+      const response = await trailAxios.get<UserProfile>(`/user/${userId}/profile`);
       return response.data;
       */
-
     },
-    enabled: !!userId, //wachten tot userId beschikbaar is voordat de query wordt uitgevoerd
+    enabled: !!userId,
   });
+
+  
+  const refreshUser = async () => {
+    // Dit dwingt useQuery om de data opnieuw op te halen bij de API
+    await refetch();
+  };
 
   return (
     <AuthContext.Provider
       value={{
         user,
         isLoading,
-        isAuthenticated: !!user, // True als er een user object is
+        isAuthenticated: !!user,
+        refreshUser, // 3. Geef de functie mee aan de context
       }}
     >
       {children}
