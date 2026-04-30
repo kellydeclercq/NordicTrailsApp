@@ -29,7 +29,7 @@ const TrailSidebar = ({ campingSpots, reviews, trailId }: TrailSidebarProps) => 
           </span>{" "}
           Trail Location
         </h3>
-        <PremiumPaywall></PremiumPaywall>
+        <PremiumPaywall trailId={trailId}></PremiumPaywall>
       </div>
 
       <div>

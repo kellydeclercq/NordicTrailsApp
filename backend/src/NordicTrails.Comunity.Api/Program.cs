@@ -10,10 +10,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 builder.Services.Configure<CosmosDbOptions>(
-    builder.Configuration.GetSection("CosmosDbOptions")
+    builder.Configuration.GetSection(nameof(CosmosDbOptions)) //TODO checken of het werkt met nameof
 );
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IReviewRepository, CosmosReviewRepository>();
+
 
 builder.Services.AddCors(options =>
 {
@@ -25,6 +26,8 @@ builder.Services.AddCors(options =>
                 .AllowAnyMethod();
         });
 });
+
+
 
 var app = builder.Build();
 

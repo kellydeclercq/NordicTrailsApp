@@ -47,7 +47,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddScoped<ITrailService, TrailService>();
 builder.Services.AddScoped<IBlobTrailRepository, BlobBlobTrailRepository>();
 builder.Services.AddScoped<ISqlTrailRepository, SqlTrailRepository>();
+builder.Services.AddScoped<IExportService, ExportService>();
 
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())

@@ -39,7 +39,7 @@ const TrailStats = ({
 
       {gpxBlobName ? (
         <a
-          href={`http://localhost:5175/trails/gpx/${gpxBlobName}`}
+          href={`http://localhost:5175/export/gpx/${gpxBlobName}`}
           download={gpxBlobName}
           className="flex flex-col items-center justify-center gap-2 bg-[#a0f0a0] hover:bg-green-300 text-[#052e16] font-bold rounded-2xl p-4 transition-all shadow-lg active:scale-95 text-center h-full"
         >

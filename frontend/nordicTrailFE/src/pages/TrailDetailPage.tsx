@@ -14,12 +14,19 @@ import { BiSolidUpArrow, BiSolidDownArrow } from "react-icons/bi";
 import ImageGallery from "react-image-gallery";
 import "../../node_modules/react-image-gallery/build/image-gallery.css";
 import { useAuthorization } from "../hooks/UseAuthorization";
+import { useSavedTrails } from "../hooks/UseSavedTrails";
+import { IoMdAddCircleOutline, IoMdCheckmarkCircle } from "react-icons/io";
 
 const TrailDetailPage = () => {
   const {user} = useAuthorization();
-  
+ 
   const [isExpanded, setIsExpanded] = useState(false);
   const { trailId } = useParams();
+  const trailIdNum = Number(trailId); 
+
+   const { isSaved, toggleSaved } = useSavedTrails();
+   const saved = isSaved(trailIdNum);
+  
 
   const { data, isError, error, isLoading } = useQuery({
     queryKey: ["trails", trailId],
@@ -162,18 +169,6 @@ const TrailDetailPage = () => {
               )}
             </div>
           </div>
-
-        {/* Delete button only visible for the user who created the trail */}
-        {(user?.id == trail.createdByUserId  && 
-           <button
-          className="bg-red-600 w-[40vw] ml-2 mr-2 font-medium border-red-700 hover:bg-red-700 transition-colors duration-300 py-3 rounded-full block mx-auto mt-10"
-          onClick={() =>
-            alert("Trail deleted! (not really, this is just a placeholder)")
-          }
-        >
-          Delete
-        </button>)}
-
         </div>
 
         {/* RIGHT COLLOM */}
@@ -184,6 +179,35 @@ const TrailDetailPage = () => {
             trailId={trail.trailId}
           />
         </div>
+        {/* Delete button only visible for the user who created the trail or admin */}
+        {(user?.id == trail.createdByUserId || user?.isAdmin == true) && (
+          <button
+            className="bg-red-600 ml-2 mr-2 font-medium transition-colors duration-300 py-3 rounded-full block mx-auto w-full text-center text-white shadow-lg hover:shadow-red-700/30 active:scale-95"
+            onClick={
+              () =>
+                alert("Trail deleted! (not really, this is just a placeholder)")
+              //TODO deleting logic
+            }
+          >
+            Delete trail
+          </button>
+        )}
+        <button
+          className="bg-green-600 ml-2 mr-2 font-medium transition-colors duration-300 py-3 rounded-full block mx-auto w-full text-center text-white shadow-lg hover:shadow-green-700/30 active:scale-95"
+          onClick={() => toggleSaved(trail)}
+        >
+          {saved ? (
+            <div className="flex items-center justify-center gap-2">
+              <IoMdCheckmarkCircle className="text-[#a0f0a0] text-lg drop-shadow-md scale-110 transition-transform" />
+              <span>Saved!</span>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center gap-2">
+              <IoMdAddCircleOutline className="text-white hover:text-[#a0f0a0] text-lg transition-colors" />
+              <span>save trail!</span>
+            </div>
+          )}
+        </button>
       </div>
     </div>
   );

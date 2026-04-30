@@ -4,6 +4,9 @@ import mountainspng from "../assets/mountains.jpg";
 const LoginPage = () => {
   const navigate = useNavigate();
  
+  const handleRegisterClick = () => {
+    navigate("/register"); //TODO LATER: Vervang dit door de daadwerkelijke registratiepagina zodra die klaar is
+  }
 
   const handleLoginClick = () => {
     // TODO LATER: Vervang de onderstaande code door: signinRedirect()
@@ -40,13 +43,22 @@ const LoginPage = () => {
           spots, and access the community.
         </div>
 
-        {/* Identity server login button */}
-        <button
-          onClick={handleLoginClick}
-          className="w-full py-4 px-6 bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold rounded-xl transition-all active:scale-95 flex items-center justify-center gap-3 shadow-lg shadow-emerald-500/20"
-        >
-          Login to NordicTrails
-        </button>
+        <div className="flex flex-col gap-4 w-full">
+          {/*TODO Identity server login button */}
+          <button
+            onClick={handleLoginClick}
+            className="w-full py-4 px-6 bg-transparent border-2 border-emerald-500 text-emerald-500 hover:bg-emerald-500/10 font-bold rounded-xl transition-all active:scale-95 flex items-center justify-center gap-3"
+          >
+            Login to NordicTrails
+          </button>
+
+          <button
+            onClick={handleRegisterClick}
+            className="w-full py-4 px-6 bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold rounded-xl transition-all active:scale-95 flex items-center justify-center gap-3 shadow-lg shadow-emerald-500/20"
+          >
+            Join the community!
+          </button>
+        </div>
       </div>
     </div>
   );

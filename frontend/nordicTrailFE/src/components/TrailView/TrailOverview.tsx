@@ -24,21 +24,22 @@ const TrailOverview = ({
   } = useInfiniteQuery({
     queryKey: ["trails", pageLenght, searchQuery],
     initialPageParam: 1,
-    queryFn: ({ pageParam }) => {
+    queryFn: async ({ pageParam }) => {
       const url = `/trails?page=${pageParam}&pageSize=${pageLenght}${
         searchQuery ? `&search=${encodeURIComponent(searchQuery)}` : "" //encodeurURI - speciale tekens in de zoekquery correct verwerkt in de URL
       }`;
-      return trailAxios.get<Trail[]>(url);
+      const response = await trailAxios.get<Trail[]>(url);
+      return response.data; 
     },
     getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage.data || lastPage.data.length < pageLenght) {
+      if (!lastPage || lastPage.length < pageLenght) {
         return undefined;
       }
       return allPages.length + 1;
     },
   });
 
-  const allTrails = data?.pages.flatMap((page) => page.data) || []; //zoals selectmany in c# maar dan in js, 
+  const allTrails = data?.pages.flatMap((page) => page) || []; //zoals selectmany in c# maar dan in js, 
   //  pakken alle pagina's en halen daar de data uit en maken er 1 grote array van
 
   return (

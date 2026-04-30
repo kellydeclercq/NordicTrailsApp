@@ -4,6 +4,8 @@ export interface UserProfile {
   subscription: string;
   email: string;
   phoneNumber: string;
+  payingMember: boolean;
+  isAdmin: boolean;
 }
 
 

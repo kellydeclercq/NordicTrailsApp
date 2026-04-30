@@ -24,6 +24,8 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
         subscription: "Premium", 
         email: "kelly@nordictrails.com",
         phoneNumber: "+32 470 12 34 56",
+        payingMember: true,
+        isAdmin: false,
       };
 
       return mockUser;

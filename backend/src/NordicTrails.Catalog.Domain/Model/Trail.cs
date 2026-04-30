@@ -1,4 +1,5 @@
 using NordicTrails.Shared.Enum;
+using QuestPDF.Infrastructure;
 
 namespace NordicTrails.Catalog.Domain.Model;
 
@@ -20,8 +21,8 @@ public class Trail
     // IDENTITY SERVER LINK
     public string? CreatedByUserId { get; set; } = string.Empty; //TODO beter om object bij te houden?
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-    // N-N relationship
+    
     public List<CampingSpot> CampingSpots { get; set; } = [];
 
+    
 }

@@ -63,13 +63,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return Ok(trail);
     }
 
-    [HttpGet("gpx/{fileName}")]
-    public async Task<IActionResult> GetGpxFileAsync(string fileName)
-    {
-        var result = await trailService.GetTrailGpxFileAsync(fileName);
-        if (result == null) return NotFound();
-        return File(result, "application/gpx+xml", fileName);
-    }
+   
     
     [HttpGet("photos/{fileName}")]
     public async Task<IActionResult> GetPhotoBytesAsync(string fileName)
