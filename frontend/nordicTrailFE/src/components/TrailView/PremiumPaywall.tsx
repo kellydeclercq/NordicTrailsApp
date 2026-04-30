@@ -1,8 +1,9 @@
 import { CiLock } from "react-icons/ci";
 import { useAuthorization } from "../../hooks/UseAuthorization";
 import { trailAxios } from "../../api/trailApi";
+import { useMutation } from "@tanstack/react-query";
+import axios from "axios";
 
-// Definieer de props (Typescript)
 interface PremiumPaywallProps {
   trailId: number;
 }
@@ -10,51 +11,72 @@ interface PremiumPaywallProps {
 const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
   const { user } = useAuthorization();
 
-  const GetPremiumContent = async () => {
-    // 1. Zorg dat de gebruiker is ingelogd én betaald heeft
-    if (!user || user.payingMember !== true) {
-      console.log("Start Stripe Checkout flow...");
-      return;
-    }
 
-    try {
-      // 2. Haal de binaire data op.
-      // LET OP: backticks ` ` voor de variabele en responseType is cruciaal!
+  // Geen usequery hier omdat we niet dingen willen laten zien. We willen pas iets doen als de gebruiker op de knop klikt, usequery gaat direct 
+  // mutation beter dan usequery omdat we actie willen doen. ondanks de get
+  // usemutation zal ook geen blob in cache vasthouden! 
+  const downloadPdfMutation = useMutation({
+    mutationFn: async () => {
       const response = await trailAxios.get<Blob>(`/export/${trailId}/pdf`, {
         responseType: "blob",
       });
-
-      // 3. De data IS nu al een Blob dankzij de Axios configuratie
-      const pdfBlob = response.data;
-
-      // 4. Maak een tijdelijke, lokale URL
+      return response.data;
+    },
+    onSuccess: (pdfBlob) => {
       const url = window.URL.createObjectURL(pdfBlob);
-
-      // 5. Maak de onzichtbare link en forceer de download
       const link = document.createElement("a");
       link.href = url;
       link.setAttribute("download", `NordicTrails_Guide_${trailId}.pdf`);
       document.body.appendChild(link);
+      link.click();
 
-      link.click(); // Trigger browser download
-
-      // 6. Ruim op om memory leaks te voorkomen
+      //opkuisen van de tijdelijke link
       if (link.parentNode) {
         link.parentNode.removeChild(link);
       }
       window.URL.revokeObjectURL(url);
-    } catch (error: unknown) {
-      // unknown ipv any (TypeScript best practice)
+    },
+    onError: (error) => {
       console.error("Error downloading PDF:", error);
-      alert("Er is iets misgegaan bij het downloaden van de PDF.");
+
+      if (axios.isAxiosError(error) && error.response) {
+        const status = error.response.status;
+
+        //TODO test with backend
+        if (status === 401 || status === 403) {
+          alert(
+            "Your session has expired or you do not have access to this premium content.",
+          );
+          PayWithStripe();
+        } else if (status === 404) { 
+          alert("Unfortunately, this PDF is no longer available.");
+        } else {
+          alert("Something went wrong on the server. Please try again later.");
+        }
+      } else {
+        alert(
+          "Cannot connect to the server. Please check your internet connection.",
+        );
+      }
+    },
+  });
+
+  const PayWithStripe = () => {
+    alert("Starting Stripe Checkout flow... (not yet implemented)");
+  };
+
+  const HandlePremiumClick = () => {
+    if (!user || user.payingMember !== true) {
+      PayWithStripe();
+      return;
     }
+
+    // Trigger the useMutation!
+    downloadPdfMutation.mutate();
   };
 
   return (
-    <button
-      className="relative mt-8 rounded-2xl overflow-hidden border border-slate-800 hover:border-slate-700 transition-colors w-full"
-      onClick={GetPremiumContent}
-    >
+    <div className="relative mt-8 rounded-2xl overflow-hidden border border-slate-800 w-full group">
       <img
         src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=800&auto=format&fit=crop"
         alt="Map View"
@@ -67,9 +89,24 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
         </div>
 
         {user?.payingMember === true ? (
-          <h3 className="text-white font-bold mb-2">
-            You have access! Click to download PDF.
-          </h3>
+          <>
+            <h3 className="text-white font-bold mb-2">
+              You have access! Click to download PDF.
+            </h3>
+            <button
+              onClick={HandlePremiumClick}
+              disabled={downloadPdfMutation.isPending} // Use the built-in state!
+              className={`mt-4 px-6 py-3 font-bold rounded-full transition-colors shadow-lg ${
+                downloadPdfMutation.isPending
+                  ? "bg-slate-600 text-slate-300 cursor-not-allowed" // Styling during loading
+                  : "bg-emerald-600 hover:bg-emerald-500 text-white"
+              }`}
+            >
+              {downloadPdfMutation.isPending
+                ? "Downloading..."
+                : "Download PDF Guide"}
+            </button>
+          </>
         ) : (
           <div>
             <h3 className="text-xl font-bold text-white mb-2">
@@ -79,13 +116,16 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
               Get precise coordinates, seasonal terrain alerts, and high-res
               elevation profiles for this specific route.
             </p>
-            <span className="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-full transition-colors shadow-lg inline-block">
+            <button
+              className="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-full transition-colors shadow-lg inline-block"
+              onClick={PayWithStripe}
+            >
               Unlock Full Guide for €2.99
-            </span>
+            </button>
           </div>
         )}
       </div>
-    </button>
+    </div>
   );
 };
 
