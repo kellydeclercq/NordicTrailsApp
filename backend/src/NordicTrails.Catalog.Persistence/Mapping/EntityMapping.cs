@@ -79,7 +79,6 @@ public static class EntityMapping
         };
     }
     
-    //TODO mapping voor User + savedtrails zeker toevoegen!
 
     public static UserProfile? AsModel(this UserProfileEntity? profile)
     {
@@ -89,12 +88,28 @@ public static class EntityMapping
         {
             Id = profile.Id,
             DisplayName = profile.DisplayName,
-            DisplayRole = profile.DisplayRole,
+            Email = profile.Email,
+            IsPayingMember = profile.IsPayingMember,
+            IsAdmin = profile.IsAdmin,
             CreatedTrails = profile.CreatedTrails.Select(p => p.AsModel()).ToList(),
             CreatedCampingSpots = profile.CreatedCampingSpots.Select(cp => cp.AsModel()).ToList(),
             savedTrails = profile.SavedTrails.Select(tr => tr.AsModel()).ToList()
         };
-
     }
-
+    
+    public static UserProfileEntity AsEntity(this UserProfile profile)
+    {
+            
+        return new UserProfileEntity()
+        {
+            Id = profile.Id,
+            DisplayName = profile.DisplayName,
+            Email = profile.Email,
+            IsPayingMember = profile.IsPayingMember,
+            IsAdmin = profile.IsAdmin,
+            CreatedTrails = profile.CreatedTrails.Select(p => p.AsEntity()).ToList(),
+            CreatedCampingSpots = profile.CreatedCampingSpots.Select(cp => cp.AsEntity()).ToList(),
+            SavedTrails = profile.savedTrails.Select(tr => tr.AsEntity()).ToList()
+        };
+    }
 }

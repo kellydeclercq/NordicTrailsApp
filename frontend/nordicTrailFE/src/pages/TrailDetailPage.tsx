@@ -26,7 +26,6 @@ const TrailDetailPage = () => {
 
   const saved = isSaved(trailIdNum);
 
-  // 🚀 DATA HOOK: Hier halen we alles in één keer schoon binnen
   const {
     trail,
     coords,
@@ -40,7 +39,6 @@ const TrailDetailPage = () => {
     isLongText,
   } = useTrailDetails(trailId);
 
-  // Vroege returns (Loading en Error staten)
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center">
@@ -63,7 +61,7 @@ const TrailDetailPage = () => {
     );
   }
 
-  // De eigenlijke UI
+
   return (
     <div className="min-h-screen bg-[#0a0f1a] pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16]">
       {/* HEADER */}
@@ -82,7 +80,7 @@ const TrailDetailPage = () => {
       </div>
 
       <div className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* LINKER KOLOM */}
+        
         <div className="lg:col-span-2 space-y-8">
           <TrailStats
             distance={trail.distanceInKm}
@@ -134,7 +132,7 @@ const TrailDetailPage = () => {
           </div>
         </div>
 
-        {/* RECHTER KOLOM */}
+       
         <div className="lg:col-span-1 space-y-8">
           <TrailSidebar
             campingSpots={trail.campingSpots}
@@ -143,7 +141,7 @@ const TrailDetailPage = () => {
           />
         </div>
 
-        {/* ACTIE KNOPPEN */}
+        
         <div className="lg:col-span-3 flex flex-col sm:flex-row gap-4 justify-center mt-8">
           {(user?.id == trail.createdByUserId || user?.isAdmin == true) && (
             <button

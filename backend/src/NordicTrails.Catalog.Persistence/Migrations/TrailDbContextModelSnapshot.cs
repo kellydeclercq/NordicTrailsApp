@@ -144,9 +144,15 @@ namespace NordicTrails.Catalog.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("DisplayRole")
+                    b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsAdmin")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPayingMember")
+                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 

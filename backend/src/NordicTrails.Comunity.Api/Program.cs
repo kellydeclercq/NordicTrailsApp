@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using NordicTrails.Comunity.Domain;
 using NordicTrails.Comunity.Domain.Interfaces;
 using NordicTrails.Comunity.Persistence;
@@ -15,6 +16,26 @@ builder.Services.Configure<CosmosDbOptions>(
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IReviewRepository, CosmosReviewRepository>();
 
+//beveiliging
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options => 
+    {
+        //TODO uithalen en in keyvault
+        options.Authority = "https://localhost:5001"; 
+        options.TokenValidationParameters.ValidateAudience = false; 
+    });
+//check
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("CommunityReadPolicy", policy =>
+    {
+        policy.RequireAuthenticatedUser(); //geldig token
+        policy.RequireClaim("scope", "community.api.read"); 
+    })
+    .AddPolicy("CommunityWritePolicy", policy => 
+    {
+        policy.RequireAuthenticatedUser();
+        policy.RequireClaim("scope", "community.api.write");
+    });
 
 builder.Services.AddCors(options =>
 {
@@ -45,8 +66,11 @@ app.UseRouting();
 app.UseCors("AllowFrontend");
 //app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
 app.Run();
+
+

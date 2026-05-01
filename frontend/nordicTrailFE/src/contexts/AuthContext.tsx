@@ -1,18 +1,30 @@
-import { createContext, type PropsWithChildren } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-// import { trailAxios } from "../api/trailApi"; // Tijdelijk uitgezet voor de mock
+import { createContext, useEffect, type PropsWithChildren } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { AuthContextProps, UserProfile } from "../types/Authorization";
+import { useAuth } from "react-oidc-context";
+import { trailAxios } from "../api/trailApi";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextProps | null>(null);
 
-
 //TODO backend aanspreken voor userprofile
 const AuthProvider = ({ children }: PropsWithChildren) => {
-  const queryClient = useQueryClient();
+ 
+  //IS
+  const auth = useAuth();
+  const userId = auth.user?.profile.sub;
 
-  // TODO: Straks uit Identity Server
-  const userId = "user-123";
+  useEffect(() => {
+    if (auth.user?.access_token) {
+      // ingelogd: zet de standaard header 
+      trailAxios.defaults.headers.common["Authorization"] =
+        `Bearer ${auth.user.access_token}`;
+    } else {
+      // uitloggen: verwijder de header weer voor de veiligheid
+      delete trailAxios.defaults.headers.common["Authorization"];
+    }
+  }, [auth.user?.access_token]);
+
 
   const {
     data: user,
@@ -21,33 +33,18 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
   } = useQuery({
     queryKey: ["userProfile", userId],
     queryFn: async () => {
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      // Extra check
+      if (!auth.user?.access_token) throw new Error("No access token found");
 
-      // MOCK LOGICA:
-      // Om te testen of je UI verandert na betaling, kun je dit tijdelijk checken:
-      // (Dit simuleert dat de database nu op 'true' staat)
-      const mockUser: UserProfile = {
-        id: "user-123",
-        userName: "NordicHiker99",
-        email: "kelly@nordictrails.com",
-        phoneNumber: "+32 470 12 34 56",
-        payingMember: true, // Zet dit handmatig op true om de 'behaalde' staat te testen
-        isAdmin: false,
-      };
-
-      return mockUser;
-
-      /* Zodra backend klaar is:
       const response = await trailAxios.get<UserProfile>(`/user/${userId}/profile`);
       return response.data;
-      */
+      
     },
-    enabled: !!userId,
+    // Query alleen uitvoeren als we ingelogd zijn via IS en een userId hebben
+    enabled: !!userId && auth.isAuthenticated,
   });
 
-  
   const refreshUser = async () => {
-    // Dit dwingt useQuery om de data opnieuw op te halen bij de API
     await refetch();
   };
 
@@ -55,9 +52,11 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
     <AuthContext.Provider
       value={{
         user,
-        isLoading,
-        isAuthenticated: !!user,
-        refreshUser, // 3. Geef de functie mee aan de context
+        // Het is pas klaar als Identity Server én jouw User API klaar zijn
+        isLoading: auth.isLoading || isLoading,
+        // Pas geauthenticeerd als beide systemen groen licht geven
+        isAuthenticated: auth.isAuthenticated && !!user,
+        refreshUser,
       }}
     >
       {children}

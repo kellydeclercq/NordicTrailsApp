@@ -15,6 +15,7 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
   //payment hook
   const { initiatePayment, isInitiatingPayment, isVerifyingPayment } =
     usePayment();
+    
 
   const downloadPdfMutation = useMutation({
     mutationFn: async () => {

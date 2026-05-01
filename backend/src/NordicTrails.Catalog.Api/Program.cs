@@ -8,6 +8,8 @@ using NordicTrails.Catalog.Api;
 using NordicTrails.Catalog.Persistence;
 using NordicTrails.Catalog.Persistence.Options;
 using Stripe;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +49,29 @@ builder.Services.AddCors(options =>
         });
 });
 
+
+// slot op de Catalog API (voor de React frontend)
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options => 
+    {
+        //TODO in appsettingq/keyvaulkt zetten
+        options.Authority = "https://localhost:5001"; 
+        options.TokenValidationParameters.ValidateAudience = false; 
+    });
+
+// regels voor de Catalog API
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("CatalogReadPolicy", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.RequireClaim("scope", "catalog.api.read"); 
+    })
+    .AddPolicy("CatalogWritePolicy", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.RequireClaim("scope", "catalog.api.write"); 
+    });
+
 builder.Services.AddScoped<ITrailService, TrailService>();
 builder.Services.AddScoped<IBlobTrailRepository, BlobBlobTrailRepository>();
 builder.Services.AddScoped<ISqlTrailRepository, SqlTrailRepository>();
@@ -69,6 +94,7 @@ else
 app.UseRouting();
 app.UseCors("AllowFrontend"); //TODO
 
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

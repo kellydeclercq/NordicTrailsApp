@@ -1,20 +1,17 @@
 import { Link, useNavigate } from "react-router";
 import mountainspng from "../assets/mountains.jpg"; 
+import {useAuth} from "react-oidc-context"; 
 
 const LoginPage = () => {
   const navigate = useNavigate();
+   const {signinRedirect } = useAuth();
  
   const handleRegisterClick = () => {
     navigate("/register"); //TODO LATER: Vervang dit door de daadwerkelijke registratiepagina zodra die klaar is
   }
 
   const handleLoginClick = () => {
-    // TODO LATER: Vervang de onderstaande code door: signinRedirect()
-
-    // Voor nu (om de flow te testen zonder backend):
-    // We doen alsof we inloggen en sturen je terug naar de homepagina
-    alert("Straks word je hier doorgestuurd naar Identity Server!");
-    navigate("/");
+    signinRedirect(); // Start OIDC
   };
 
   return (

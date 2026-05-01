@@ -1,4 +1,6 @@
-﻿using Duende.IdentityServer.Models;
+﻿using Duende.IdentityServer;
+using Duende.IdentityServer.Models;
+using IdentityModel;
 
 namespace NordicTrails.IdentityServer;
 
@@ -9,44 +11,63 @@ public static class Config
         {
             new IdentityResources.OpenId(),
             new IdentityResources.Profile(),
+            new IdentityResource(
+                name: "roles",
+                userClaims: new[] { JwtClaimTypes.Role }
+            )
         };
 
     public static IEnumerable<ApiScope> ApiScopes =>
         new ApiScope[]
         {
-            new ApiScope("scope1"),
-            new ApiScope("scope2"),
+            new ApiScope("community.api.read", "Leesrechten op de Community API"),
+            new ApiScope("community.api.write", "Schrijfrechten op de Community API"),
+            new ApiScope("catalog.api.read", "Leesrechten op de Catalog API"),
+            new ApiScope("catalog.api.write", "Schrijfrechten op de Catalog API")
         };
+    
+    static string url = "http://localhost:5173";
+    //TODO eruit halen + beveiligen
 
     public static IEnumerable<Client> Clients =>
         new Client[]
         {
-            // m2m client credentials flow client
+            // Catalog roept Community aan
             new Client
             {
-                ClientId = "m2m.client",
-                ClientName = "Client Credentials Client",
-
-                AllowedGrantTypes = GrantTypes.ClientCredentials,
-                ClientSecrets = { new Secret("511536EF-F270-4058-80CA-1C89C192F69A".Sha256()) },
-
-                AllowedScopes = { "scope1" }
+                ClientId = "catalog-api-client",
+                ClientName = "Catalog Backend API",
+                // login
+                AllowedGrantTypes = GrantTypes.ClientCredentials, 
+                //TODO verplaats naar keyvault/keys
+                ClientSecrets = { new Secret("CatalogGeheim2026!".Sha256()) },
+                AllowedScopes = { "community.api.read" } 
             },
 
-            // interactive client using code flow + pkce
+            
+            // Web/UI Client
             new Client
             {
-                ClientId = "interactive",
-                ClientSecrets = { new Secret("49C1A7E1-0C79-4A89-A3D6-A37998FB86B0".Sha256()) },
-
-                AllowedGrantTypes = GrantTypes.Code,
-
-                RedirectUris = { "https://localhost:44300/signin-oidc" },
-                FrontChannelLogoutUri = "https://localhost:44300/signout-oidc",
-                PostLogoutRedirectUris = { "https://localhost:44300/signout-callback-oidc" },
-
-                AllowOfflineAccess = true,
-                AllowedScopes = { "openid", "profile", "scope2" }
-            },
+                ClientId = "webapp-client",
+                ClientName = "Nordic Trails Web App",
+                // Code flow is vereist voor interactieve applicaties waar een mens inlogt
+                AllowedGrantTypes = GrantTypes.Code, 
+                ClientSecrets = { new Secret("NordicTrailsWebSecret".Sha256()) },
+                
+                // app mag inloggen, rollen zien, en connectie met beide api's hebben 
+                AllowedScopes = {
+                    IdentityServerConstants.StandardScopes.OpenId,
+                    IdentityServerConstants.StandardScopes.Profile,
+                    "roles",
+                    "catalog.api.read",
+                    "catalog.api.write",
+                    "community.api.write"
+                },
+                
+               //TODO checken
+                RedirectUris = { url + "/" }, 
+                PostLogoutRedirectUris = { url+"/login" }, 
+                AllowedCorsOrigins = { url }
+            }
         };
 }

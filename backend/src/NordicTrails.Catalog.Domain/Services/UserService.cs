@@ -1,17 +1,24 @@
+using System.Data;
+using NordicTrails.Catalog.Domain.Interfaces_pers;
 using NordicTrails.Catalog.Domain.Interfaces;
 using NordicTrails.Catalog.Domain.Model;
 
 namespace NordicTrails.Catalog.Domain.Services;
 
-public class UserService: IUserService
+public class UserService(IUserRepository repo): IUserService
 {
-    public async Task<UserProfile?> GetUserById(string userId)
+    public Task UpgradeToPremiumAsync(string userId)
     {
         throw new NotImplementedException();
     }
 
-    public Task UpgradeToPremiumAsync(string userId)
+    public Task<UserProfile?> GetUserByIdAsync(string userId)
     {
-        throw new NotImplementedException();
+       return repo.GetUserByIdAsync( userId);
+    }
+
+    public Task<UserProfile?> CreateUserAsync(UserProfile userProfile)
+    {
+        return repo.CreateUserAsync(userProfile);
     }
 }

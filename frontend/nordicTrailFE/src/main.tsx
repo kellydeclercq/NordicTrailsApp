@@ -16,6 +16,7 @@ import CampingSpotCreatingPage from './pages/CampingSpotCreatingPage.tsx';
 import CampingSpotDetailPage from './pages/CampingSpotDetailPage.tsx';
 import SavedTrailsProvider from './contexts/SavedTrailsContext.tsx';
 import AuthProvider from './contexts/AuthContext.tsx';
+import { AuthProvider as OidcProvider } from "react-oidc-context";
 
 const browserRouter = createBrowserRouter([
   {
@@ -70,15 +71,30 @@ const browserRouter = createBrowserRouter([
 
 const queryClient = new QueryClient();
 
+//TODO verplaatsen naar .env of config file
+const oidcSettings = {
+  authority: "https://localhost:5001",
+  client_id: "webapp-client",
+  client_secret: "NordicTrailsWebSecret",
+  redirect_uri: "http://localhost:5173/",
+  post_logout_redirect_uri: "http://localhost:5173/login",
+  response_type: "code",
+  scope:
+    "openid profile roles catalog.api.read catalog.api.write community.api.write",
+  monitorSession: true,
+};
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <SavedTrailsProvider>
-          <RouterProvider router={browserRouter} />
-        </SavedTrailsProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <OidcProvider {...oidcSettings}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <SavedTrailsProvider>
+            <RouterProvider router={browserRouter} />
+          </SavedTrailsProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </OidcProvider>
   </StrictMode>,
 );
 

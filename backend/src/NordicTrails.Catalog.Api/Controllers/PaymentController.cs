@@ -76,6 +76,7 @@ public class PaymentController(IUserService userService) : ControllerBase
             // verificatie dat het stripe is
             var signatureHeader = Request.Headers["Stripe-Signature"];
             var stripeEvent = EventUtility.ConstructEvent(json, signatureHeader, endpointSecret);
+            
 
             // controleer wat voor soort event het is
             if (stripeEvent.Type == "checkout.session.completed")
@@ -86,16 +87,22 @@ public class PaymentController(IUserService userService) : ControllerBase
                 var userId = session.Metadata["UserId"];
 
                 //TODO: ZET DE STATUS VAN DE GEBRUIKER OM IN JE DATABASE
-                await userService.UpgradeToPremiumAsync(userId);
+                //await userService.UpgradeToPremiumAsync(userId);
 
-                Console.WriteLine($"✅ Payment succeeded for User: {userId}");
+                Console.WriteLine($"Payment succeeded for User: {userId}");
             }
+         
 
             return Ok();
         }
         catch (StripeException e)
         {
             Console.WriteLine($"Webhook Error: {e.Message}");
+            return BadRequest();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Webhook Error (general): {ex.Message}"); 
             return BadRequest();
         }
     }

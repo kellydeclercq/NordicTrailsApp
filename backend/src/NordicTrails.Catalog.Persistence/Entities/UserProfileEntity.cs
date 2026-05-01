@@ -9,7 +9,9 @@ public class UserProfileEntity
     [Key]
     public required string Id { get; set; } // PK,  uit Identity Server 
     public required string DisplayName { get; set; } 
-    public required string DisplayRole { get; set; }
+    public required string Email { get; set; }
+    public required bool IsPayingMember { get; set; }
+    public required bool IsAdmin { get; set; }
 
     [InverseProperty("SavedByUsers")] 
     public List<TrailEntity> SavedTrails { get; set; } = [];

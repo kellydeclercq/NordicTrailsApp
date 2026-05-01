@@ -4,6 +4,7 @@ import { getTrailCoordinates } from "../utils/gpxHelper";
 import placeHolderbg from "../assets/placeholderBg.jpg";
 import type { Trail } from "../types";
 
+
 export const useTrailDetails = (trailId: string | undefined) => {
 
   const {

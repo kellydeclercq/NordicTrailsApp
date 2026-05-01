@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NordicTrails.Comunity.Contracts;
 using NordicTrails.Comunity.Domain.Interfaces;
@@ -8,6 +9,7 @@ namespace NordicTrails.Comunity.Api.Controller;
 [Route("reviews")]
 public class ReviewController(IReviewService service): ControllerBase
 {
+    [Authorize(Policy = "CommunityWritePolicy")]
     [HttpPost("trails/{trailId}")]
     public async Task<IActionResult> CreateTrailReview([FromBody] ReviewRequestContract review,  int trailId)
     {
@@ -16,6 +18,7 @@ public class ReviewController(IReviewService service): ControllerBase
         return BadRequest("Failed to add review.");     
     }
 
+    [Authorize(Policy = "CommunityReadPolicy")]
     [HttpGet("trails/{trailId}")]
     public async Task<IActionResult> GetAllTrailReviewsByTrailIdAsync(int trailId)
     {
