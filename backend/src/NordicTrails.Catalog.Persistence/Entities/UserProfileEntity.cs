@@ -11,7 +11,7 @@ public class UserProfileEntity
     public required string DisplayName { get; set; } 
     public required string Email { get; set; }
     public required bool IsPayingMember { get; set; }
-    public required bool IsAdmin { get; set; }
+ 
 
     [InverseProperty("SavedByUsers")] 
     public List<TrailEntity> SavedTrails { get; set; } = [];

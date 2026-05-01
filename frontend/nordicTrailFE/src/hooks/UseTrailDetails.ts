@@ -3,9 +3,11 @@ import { trailAxios } from "../api/trailApi";
 import { getTrailCoordinates } from "../utils/gpxHelper";
 import placeHolderbg from "../assets/placeholderBg.jpg";
 import type { Trail } from "../types";
+import { useAuth } from "react-oidc-context";
 
 
 export const useTrailDetails = (trailId: string | undefined) => {
+const auth = useAuth();
 
   const {
     data: trailData,
@@ -14,8 +16,12 @@ export const useTrailDetails = (trailId: string | undefined) => {
     isLoading: isTrailLoading,
   } = useQuery({
     queryKey: ["trails", trailId],
-    queryFn: () => trailAxios.get<Trail>(`/trails/${trailId}`),
-    enabled: !!trailId,
+    queryFn: () => trailAxios.get<Trail>(`/trails/${trailId}`,{
+    headers: {
+        Authorization: `Bearer ${auth.user?.access_token}`
+      }
+    }),
+    enabled: !!trailId && !!auth.isAuthenticated, //wacht met fetchen tot we een trailId hebben en de gebruiker is geauthenticeerd (race conditions voorkomen)
   });
 
   const trail = trailData?.data;

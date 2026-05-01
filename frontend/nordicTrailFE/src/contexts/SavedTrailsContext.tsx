@@ -17,10 +17,9 @@ export const SavedTrailsContext = createContext<SavedProps | null>(null);
 const SavedTrailsProvider = ({ children }: PropsWithChildren) => {
   const queryClient = useQueryClient();
 
-  //TODO  Hardcoded UserID voor testen (later uit AuthContext halen)
   const {user} = useAuthorization();
   const userId = user?.id;
-  console.log("User ID in SavedTrailsProvider:", userId); // Debugging log
+
 
   const QUERY_KEY = ["savedTrails", userId];
 

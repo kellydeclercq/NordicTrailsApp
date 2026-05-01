@@ -3,29 +3,45 @@ import { useQuery } from "@tanstack/react-query";
 import type { AuthContextProps, UserProfile } from "../types/Authorization";
 import { useAuth } from "react-oidc-context";
 import { trailAxios } from "../api/trailApi";
+import { reviewAxios } from "../api/communityApi";
+import type { InternalAxiosRequestConfig } from "axios";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextProps | null>(null);
 
-//TODO backend aanspreken voor userprofile
 const AuthProvider = ({ children }: PropsWithChildren) => {
- 
-  //IS
   const auth = useAuth();
   const userId = auth.user?.profile.sub;
 
+  // Interceptor injecteert het token op het moment van de request zelf
+  // geen setState, geen race condition
   useEffect(() => {
-    if (auth.user?.access_token) {
-      // ingelogd: zet de standaard header 
-      trailAxios.defaults.headers.common["Authorization"] =
-        `Bearer ${auth.user.access_token}`;
-    } else {
-      // uitloggen: verwijder de header weer voor de veiligheid
-      delete trailAxios.defaults.headers.common["Authorization"];
-    }
+    const addToken = (
+      config: InternalAxiosRequestConfig
+    ) => {
+      if (auth.user?.access_token) {
+        config.headers.Authorization = `Bearer ${auth.user.access_token}`;
+      }
+      return config;
+    };
+
+    const trailId = trailAxios.interceptors.request.use(addToken);
+    const reviewId = reviewAxios.interceptors.request.use(addToken);
+
+    return () => {
+      trailAxios.interceptors.request.eject(trailId);
+      reviewAxios.interceptors.request.eject(reviewId);
+    };
   }, [auth.user?.access_token]);
 
+  const tokenRoles = auth.user?.profile?.role;
+  const isAdmin = Array.isArray(tokenRoles)
+    ? tokenRoles.includes("admin")
+    : tokenRoles === "admin";  
 
+    console.log("Is Admin:", isAdmin);
+    console.log("User name iodc:", auth.user?.profile?.name);
+   
   const {
     data: user,
     isLoading,
@@ -33,28 +49,26 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
   } = useQuery({
     queryKey: ["userProfile", userId],
     queryFn: async () => {
-      // Extra check
       if (!auth.user?.access_token) throw new Error("No access token found");
-
-      const response = await trailAxios.get<UserProfile>(`/user/${userId}/profile`);
-      return response.data;
-      
+      const response = await trailAxios.get<UserProfile>(
+        `/user/${userId}/profile`,
+      );
+      return { ...response.data, isAdmin };
     },
-    // Query alleen uitvoeren als we ingelogd zijn via IS en een userId hebben
     enabled: !!userId && auth.isAuthenticated,
   });
-
+ console.log("User name backend:", auth.user?.profile?.preferred_username);
   const refreshUser = async () => {
     await refetch();
   };
+
+  if (auth.isLoading) return null;
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        // Het is pas klaar als Identity Server én jouw User API klaar zijn
         isLoading: auth.isLoading || isLoading,
-        // Pas geauthenticeerd als beide systemen groen licht geven
         isAuthenticated: auth.isAuthenticated && !!user,
         refreshUser,
       }}

@@ -15,10 +15,12 @@ public class UserService(IUserRepository repo): IUserService
     public Task<UserProfile?> GetUserByIdAsync(string userId)
     {
        return repo.GetUserByIdAsync( userId);
+       //TODO mappen naar contract
     }
 
     public Task<UserProfile?> CreateUserAsync(UserProfile userProfile)
     {
         return repo.CreateUserAsync(userProfile);
+        //TODO mappen naar contract
     }
 }

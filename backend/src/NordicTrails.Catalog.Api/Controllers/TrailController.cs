@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text.Json;
 using Duende.IdentityModel.Client;
 using Microsoft.AspNetCore.Authorization;
@@ -116,9 +117,22 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return Ok(result);
     }
 
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpDelete("{trailId}")]
     public async Task<IActionResult> DeleteTrail(int trailId)
     {
+        var trail = await trailService.GetTrailByIdAsync(trailId);
+        if (trail == null) return NotFound($"Trail with ID {trailId} could not be found.");
+        
+        var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        bool isOwner = trail.CreatedByUserId == currentUserId;
+        bool isAdmin = User.IsInRole("admin"); //TODO is dit niet beter om al te checken voor het binnenkomt of kan dit niet anders?
+        
+        if (!isOwner && !isAdmin)
+        {
+            return Forbid(); 
+        }
+        
         var result = await trailService.DeleteTrail(trailId);
         if (!result) return NotFound($"Trail with ID {trailId} could not be found or deleted.");
         return NoContent();

@@ -1,6 +1,6 @@
 export interface UserProfile {
   id: string; // IdentityServer ID's zijn strings (GUIDs)
-  userName: string;
+  displayName: string;
   email: string;
   phoneNumber: string;
   payingMember: boolean;

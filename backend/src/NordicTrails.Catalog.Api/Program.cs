@@ -57,6 +57,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         //TODO in appsettingq/keyvaulkt zetten
         options.Authority = "https://localhost:5001"; 
         options.TokenValidationParameters.ValidateAudience = false; 
+        options.TokenValidationParameters.RoleClaimType = "role";
     });
 
 // regels voor de Catalog API
