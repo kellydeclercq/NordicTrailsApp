@@ -13,11 +13,11 @@ export const usePayment = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const paymentStatus = searchParams.get("payment");
-  const isVerifying = paymentStatus === "success" && user?.payingMember !== true;
+  const isVerifying = paymentStatus === "success" && user?.isPayingMember !== true;
 
   // Polling  
   useEffect(() => {
-    if (paymentStatus === "success" && user?.payingMember === true) {
+    if (paymentStatus === "success" && user?.isPayingMember === true) {
       searchParams.delete("payment");
       setSearchParams(searchParams, { replace: true });
       return;
@@ -42,7 +42,7 @@ export const usePayment = () => {
         clearTimeout(timeout);
       };
     }
-  }, [paymentStatus, user?.payingMember, isVerifying, refreshUser, searchParams, setSearchParams]);
+  }, [paymentStatus, user?.isPayingMember, isVerifying, refreshUser, searchParams, setSearchParams]);
 
   // mutation  
   const payWithStripeMutation = useMutation({

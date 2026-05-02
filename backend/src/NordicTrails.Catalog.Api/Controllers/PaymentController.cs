@@ -24,6 +24,7 @@ public class PaymentController(IUserService userService, IConfiguration configur
     }
 
    
+    //TODO meot dit hier?
     [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost("{userId}/create-session")]
     public async Task<IActionResult> CreateStripeSessionAsync(string userId, [FromBody] CreateSessionRequest request)
@@ -93,7 +94,7 @@ public class PaymentController(IUserService userService, IConfiguration configur
     {
         //TODO dit is tijdelijke zolang ik local host ben. Eens ik deploy zal dit niet meer werken.
         //dan heb ik vaste endpointSecret die ik dan best in secrets steek
-        string endpointSecret = configuration["Stripe:SecretKey"];
+        string endpointSecret = configuration["Stripe:WebhookSecret"];
         
         
         // Lees de body van het verzoek van stripe 
@@ -123,7 +124,7 @@ public class PaymentController(IUserService userService, IConfiguration configur
                 Console.WriteLine($"Payment succeeded for User: {userId}");
             }
             
-            return Ok(result);
+            return Ok();
         }
         catch (StripeException e)
         {

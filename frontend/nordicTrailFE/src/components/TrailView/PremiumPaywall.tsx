@@ -57,7 +57,7 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
   });
 
   const HandlePremiumClick = () => {
-    if (!user || user.payingMember !== true) {
+    if (!user || !user.isPayingMember) {
       initiatePayment(); 
       return;
     }
@@ -87,7 +87,7 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
           <CiLock />
         </div>
 
-        {user?.payingMember === true ? (
+        {user?.isPayingMember ? (
           <>
             <h3 className="text-white font-bold mb-2">
               You have access! Click to download PDF.

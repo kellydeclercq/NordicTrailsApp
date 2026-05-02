@@ -11,7 +11,7 @@ public class ExportController(IExportService exportService, IUserService userSer
 {
     
  
-   [Authorize(Policy = "CatalogReadPolicy")]
+   //[Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet("gpx/{fileName}")]
     public async Task<IActionResult> GetGpxFileAsync(string fileName)
     {

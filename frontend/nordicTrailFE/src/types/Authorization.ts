@@ -3,7 +3,7 @@ export interface UserProfile {
   displayName: string;
   email: string;
   phoneNumber: string;
-  payingMember: boolean;
+  isPayingMember: boolean;
   isAdmin: boolean;
 }
 

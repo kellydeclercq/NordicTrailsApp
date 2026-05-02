@@ -6,6 +6,7 @@ import { trailAxios } from "../api/trailApi";
 import { reviewAxios } from "../api/communityApi";
 import type { InternalAxiosRequestConfig } from "axios";
 
+
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextProps | null>(null);
 
@@ -40,7 +41,8 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
     : tokenRoles === "admin";  
 
     console.log("Is Admin:", isAdmin);
-    console.log("User name iodc:", auth.user?.profile?.name);
+    
+    
    
   const {
     data: user,
@@ -58,6 +60,8 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
     enabled: !!userId && auth.isAuthenticated,
   });
  console.log("User name backend:", auth.user?.profile?.preferred_username);
+ console.log("User roles from token:", user?.isPayingMember);
+
   const refreshUser = async () => {
     await refetch();
   };
