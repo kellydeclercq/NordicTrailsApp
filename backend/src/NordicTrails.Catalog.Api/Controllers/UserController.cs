@@ -11,6 +11,7 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("user")]
 public class UserController(ITrailService trailService, IUserService userService) : ControllerBase
 {
+    //TODO testen met en zonder authenticatie
     [HttpPost("saved-trails")]
     public async Task<IActionResult> SaveTrailAsUser([FromBody] SaveTrailRequest request)
     {
@@ -19,7 +20,7 @@ public class UserController(ITrailService trailService, IUserService userService
         return Ok();
     }
 
-
+    //TODO testen met en zonder authenticatie
     [HttpGet("{userId}/saved-trails")]
     public async Task<IActionResult> GetUserSavedTrails([FromRoute] string userId)
     {
@@ -36,6 +37,7 @@ public class UserController(ITrailService trailService, IUserService userService
 
     }
 
+    //TODO testen met en zonder authenticatie
     [HttpDelete("{userId}/saved-trails/{trailId}")]
     public async Task<IActionResult> RemoveSavedTrail([FromRoute] string userId, [FromRoute] int trailId)
     {
@@ -44,6 +46,7 @@ public class UserController(ITrailService trailService, IUserService userService
         return Ok();
     }
 
+    //TODO testen met en zonder authenticatie
     [HttpGet("{userId}/profile")]
     public async Task<IActionResult> GetUserProfile(string userId)
     {

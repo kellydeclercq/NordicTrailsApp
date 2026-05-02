@@ -1,19 +1,26 @@
-import React, { useEffect } from "react";
-// We hebben Navigate niet meer nodig voor de OIDC flow, want OIDC regelt de redirect
 import { useAuth } from "react-oidc-context";
+import { Navigate, useLocation } from "react-router-dom";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isLoading, isAuthenticated, activeNavigator, signinRedirect } =
-    useAuth();
+  const { isLoading, activeNavigator, isAuthenticated } = useAuth();
+  const location = useLocation();
 
-  useEffect(() => {
-    //NIET aan het laden, NIET ingelogd zijn, Identity Server redirect
-    if (!isLoading && !isAuthenticated && !activeNavigator) {
-      console.log("Niet ingelogd! Doorsturen naar Identity Server...");
-      signinRedirect();
-    }
-  }, [isLoading, isAuthenticated, activeNavigator, signinRedirect]);
+  // checking state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center">
+        <div className="text-[#a0f0a0] font-bold animate-pulse text-xl">
+          Loading...
+        </div>
+      </div>
+    );
+  }
 
+  // not authenticated, redirect to login page
+  if (!isAuthenticated) {
+    // state is used to remember where the user wanted to go, after login we can redirect them back 
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
 
   if (isLoading || activeNavigator) {
     return (
@@ -25,12 +32,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  // Als we niet ingelogd zijn, return we even niks 
-  if (!isAuthenticated) {
-    return null;
-  }
-
-  //ingelogd
+  //authenticated
   return <>{children}</>;
 };
 

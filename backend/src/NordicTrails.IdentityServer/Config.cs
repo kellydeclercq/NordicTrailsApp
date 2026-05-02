@@ -27,8 +27,7 @@ public static class Config
             //hier roles toevoegen omdat anders deze niet werden mee verzonden in de token
         };
     
-    static string url = "http://localhost:5173";
-    //TODO eruit halen + beveiligen
+    
 
     public static IEnumerable<Client> Clients =>
         new Client[]
@@ -66,10 +65,11 @@ public static class Config
                     "community.api.write"
                 },
                 
+                //TODO eruit halen + beveiligen
                //TODO checken
-                RedirectUris = { url + "/" }, 
-                PostLogoutRedirectUris = { url+"/login" }, 
-                AllowedCorsOrigins = { url }
+               RedirectUris = { "http://localhost:5173", "http://localhost:5173/" }, 
+               PostLogoutRedirectUris = { "http://localhost:5173/login", "http://localhost:5173" }, 
+               AllowedCorsOrigins = { "http://localhost:5173" }
             }
         };
 }

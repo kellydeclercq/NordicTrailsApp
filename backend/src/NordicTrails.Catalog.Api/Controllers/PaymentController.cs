@@ -10,6 +10,8 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("[controller]")]
 public class PaymentController(IUserService userService) : ControllerBase
 {
+    //TODO authorization toepassen!
+    
     //TODO tijdelijk hier later naar contracts
     public class CreateSessionRequest
     {

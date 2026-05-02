@@ -7,6 +7,9 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("export")]
 public class ExportController(ITrailService trailService, IExportService exportService): ControllerBase
 {
+    
+    //TODO authorization toepassen!
+    
     [HttpGet("gpx/{fileName}")]
     public async Task<IActionResult> GetGpxFileAsync(string fileName)
     {

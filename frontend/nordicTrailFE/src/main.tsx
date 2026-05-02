@@ -76,7 +76,7 @@ const oidcSettings = {
   authority: "https://localhost:5001",
   client_id: "webapp-client",
   client_secret: "NordicTrailsWebSecret",
-  redirect_uri: "http://localhost:5173/",
+  redirect_uri: "http://localhost:5173",
   post_logout_redirect_uri: "http://localhost:5173/login",
   response_type: "code",
   scope:

@@ -8,6 +8,8 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("campingspots")]
 public class CampingSpotController(ITrailService trailService) : ControllerBase
 {
+    //TODO authorization toepassen!
+    
     [HttpPost("{campingSpotId}/pictures")]
     public async Task<IActionResult> UploadPicturesToCampingspot(int campingSpotId, [FromForm] List<IFormFile> pictures)
     {
