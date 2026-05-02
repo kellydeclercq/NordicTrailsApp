@@ -6,4 +6,5 @@ public interface IUserRepository
 {
     Task<UserProfile?> GetUserByIdAsync(string userId);
     Task<UserProfile?> CreateUserAsync(UserProfile userProfile);
+    Task<UserProfile?> UpgradeToPremiumAsync(string userId);
 }

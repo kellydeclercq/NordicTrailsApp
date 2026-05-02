@@ -7,9 +7,9 @@ namespace NordicTrails.Catalog.Domain.Services;
 
 public class UserService(IUserRepository repo): IUserService
 {
-    public Task UpgradeToPremiumAsync(string userId)
+    public async Task<UserProfile?> UpgradeToPremiumAsync(string userId)
     {
-        throw new NotImplementedException();
+        return await repo.UpgradeToPremiumAsync(userId);
     }
 
     public Task<UserProfile?> GetUserByIdAsync(string userId)

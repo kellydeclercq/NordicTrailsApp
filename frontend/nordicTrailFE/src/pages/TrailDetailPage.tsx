@@ -80,7 +80,6 @@ const TrailDetailPage = () => {
       </div>
 
       <div className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
         <div className="lg:col-span-2 space-y-8">
           <TrailStats
             distance={trail.distanceInKm}
@@ -132,7 +131,6 @@ const TrailDetailPage = () => {
           </div>
         </div>
 
-       
         <div className="lg:col-span-1 space-y-8">
           <TrailSidebar
             campingSpots={trail.campingSpots}
@@ -140,21 +138,7 @@ const TrailDetailPage = () => {
             trailId={trail.trailId}
           />
         </div>
-
-        
         <div className="lg:col-span-3 flex flex-col sm:flex-row gap-4 justify-center mt-8">
-          {(user?.id == trail.createdByUserId || user?.isAdmin == true) && (
-            <button
-              className={`bg-red-600 font-medium transition-colors duration-300 py-3 px-8 rounded-full text-center text-white shadow-lg hover:shadow-red-700/30 active:scale-95 flex-1 max-w-sm ${
-                isDeleting ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-              onClick={() => handleDeleteClick(trail.trailId)}
-              disabled={isDeleting}
-            >
-              {isDeleting ? "Deleting..." : "Delete trail"}
-            </button>
-          )}
-
           <button
             className="bg-green-600 font-medium transition-colors duration-300 py-3 px-8 rounded-full text-center text-white shadow-lg hover:shadow-green-700/30 active:scale-95 flex-1 max-w-sm"
             onClick={() => toggleSaved(trail)}
@@ -170,7 +154,19 @@ const TrailDetailPage = () => {
                 <span>Save trail!</span>
               </div>
             )}
+
           </button>
+          {(user?.id == trail.createdByUserId || user?.isAdmin == true) && (
+            <button
+              className={`bg-red-600 font-medium transition-colors duration-300 py-3 px-8 rounded-full text-center text-white shadow-lg hover:shadow-red-700/30 active:scale-95 flex-1 max-w-sm ${
+                isDeleting ? "opacity-50 cursor-not-allowed" : ""
+              }`}
+              onClick={() => handleDeleteClick(trail.trailId)}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete trail"}
+            </button>
+          )}
         </div>
       </div>
     </div>

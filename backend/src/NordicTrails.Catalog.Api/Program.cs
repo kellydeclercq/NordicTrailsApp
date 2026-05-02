@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
+//TODO config in options steken!
 StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
 
 builder.Services.AddHttpClient(); 
@@ -24,6 +25,7 @@ builder.Services.AddControllers()
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
 
+//TODO ophalen connectionstring in options steken!
 builder.Services.AddDbContext<TrailDbContext>(options =>
 {
     string connectionSQL = builder.Configuration.GetSection("SqlConfiguration:ConnectionString").Value;
@@ -91,6 +93,14 @@ else
 {
     app.UseExceptionHandler("/error");
 }
+
+//Staat toe dat de request body meerdere keren veilig gelezen kan worden (
+//voor Stripe Webhook: gaf soms errors
+app.Use(async (context, next) =>
+{
+    context.Request.EnableBuffering();
+    await next();
+});
 
 app.UseRouting();
 app.UseCors("AllowFrontend"); //TODO

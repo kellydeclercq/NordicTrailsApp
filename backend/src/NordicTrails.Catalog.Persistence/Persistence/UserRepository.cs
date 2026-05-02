@@ -20,4 +20,15 @@ public class UserRepository(TrailDbContext dbContext): IUserRepository
         dbContext.SaveChanges();
         return user.Entity.AsModel();
     }
+
+    public async Task<UserProfile?> UpgradeToPremiumAsync(string userId)
+    {
+        var user = await dbContext.UserProfiles.Where(x => x.Id == userId).FirstOrDefaultAsync();
+        if (user == null) return null;
+
+        user.IsPayingMember = true;
+        await dbContext.SaveChangesAsync();
+        
+        return user.AsModel();
+    }
 }

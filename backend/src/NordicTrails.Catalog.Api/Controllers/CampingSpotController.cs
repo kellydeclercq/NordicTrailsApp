@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Interfaces;
@@ -8,8 +9,8 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("campingspots")]
 public class CampingSpotController(ITrailService trailService) : ControllerBase
 {
-    //TODO authorization toepassen!
     
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost("{campingSpotId}/pictures")]
     public async Task<IActionResult> UploadPicturesToCampingspot(int campingSpotId, [FromForm] List<IFormFile> pictures)
     {
@@ -18,7 +19,8 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
         return Ok(result);
     }
 
-    // URL wordt nu: DELETE /campingspots/5
+    
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpDelete("{campingSpotId}")]
     public async Task<IActionResult> DeleteCampingspot(int campingSpotId)
     {
@@ -27,6 +29,7 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPut("{campingSpotId}")]
     public async Task<IActionResult> UpdateCampingspot(int campingSpotId, [FromBody] CampingSpotUpdateRequestContract request)
     {
@@ -35,6 +38,7 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
         return Ok(result);
     }
 
+    [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet("{campingSpotId}")]
     public async Task<IActionResult> GetCampingSpotById(int campingSpotId)
     {

@@ -4,7 +4,7 @@ namespace NordicTrails.Catalog.Domain.Interfaces;
 
 public interface IUserService
 {
-    Task UpgradeToPremiumAsync(string userId);
+    Task<UserProfile?> UpgradeToPremiumAsync(string userId);
     Task<UserProfile?> GetUserByIdAsync(string userId);
     Task<UserProfile?> CreateUserAsync(UserProfile userProfile);
 }

@@ -36,8 +36,10 @@ public class ExportService(ISqlTrailRepository repo, IBlobTrailRepository blobRe
         {
             return null; //TODO beter afhandelen?
         }
-        
-        
-       
+    }
+    
+    public async Task<byte[]?> GetTrailGpxFileAsync(string fileName)
+    {
+        return await blobRepo.ReadBlobAsync(fileName, "gpx");
     }
 }

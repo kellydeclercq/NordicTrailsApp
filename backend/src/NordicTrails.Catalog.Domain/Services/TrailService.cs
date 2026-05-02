@@ -38,10 +38,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return trail?.MapToResponseContract();
     }
 
-    public async Task<byte[]?> GetTrailGpxFileAsync(string fileName)
-    {
-        return await blobTrailRepo.ReadBlobAsync(fileName, "gpx");
-    }
+   
 
     public async Task<CampingSpotResponseContract?> CreateCampingSpot(int trailId, CampingSpotRequestContract request)
     {

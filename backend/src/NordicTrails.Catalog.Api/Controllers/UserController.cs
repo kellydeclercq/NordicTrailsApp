@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Interfaces;
@@ -11,7 +12,9 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("user")]
 public class UserController(ITrailService trailService, IUserService userService) : ControllerBase
 {
-    //TODO testen met en zonder authenticatie
+
+    
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost("saved-trails")]
     public async Task<IActionResult> SaveTrailAsUser([FromBody] SaveTrailRequest request)
     {
@@ -20,7 +23,8 @@ public class UserController(ITrailService trailService, IUserService userService
         return Ok();
     }
 
-    //TODO testen met en zonder authenticatie
+
+    [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet("{userId}/saved-trails")]
     public async Task<IActionResult> GetUserSavedTrails([FromRoute] string userId)
     {
@@ -37,7 +41,7 @@ public class UserController(ITrailService trailService, IUserService userService
 
     }
 
-    //TODO testen met en zonder authenticatie
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpDelete("{userId}/saved-trails/{trailId}")]
     public async Task<IActionResult> RemoveSavedTrail([FromRoute] string userId, [FromRoute] int trailId)
     {
@@ -46,7 +50,9 @@ public class UserController(ITrailService trailService, IUserService userService
         return Ok();
     }
 
-    //TODO testen met en zonder authenticatie
+
+    
+    [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet("{userId}/profile")]
     public async Task<IActionResult> GetUserProfile(string userId)
     {
@@ -67,7 +73,7 @@ public class UserController(ITrailService trailService, IUserService userService
 
         if (userProfile == null)
         {
-            // Zeerst de Microsoft string, als die leeg is, check de ruwe OIDC string
+            // eerst de Microsoft string, als die leeg is, check de ruwe OIDC string
             var email = User.FindFirst(ClaimTypes.Email)?.Value
                         ?? User.FindFirst("email")?.Value
                         ?? "geen-email@gevonden.com";

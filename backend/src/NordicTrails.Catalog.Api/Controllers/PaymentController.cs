@@ -1,6 +1,10 @@
 using System.ComponentModel.DataAnnotations;
+using System.Configuration;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NordicTrails.Catalog.Domain.Interfaces;
+using NordicTrails.Catalog.Domain.Model;
 using Stripe;
 using Stripe.Checkout;
 
@@ -8,9 +12,10 @@ namespace NordicTrails.Catalog.Api.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class PaymentController(IUserService userService) : ControllerBase
+public class PaymentController(IUserService userService, IConfiguration configuration) : ControllerBase
 {
-    //TODO authorization toepassen!
+   
+    
     
     //TODO tijdelijk hier later naar contracts
     public class CreateSessionRequest
@@ -18,11 +23,26 @@ public class PaymentController(IUserService userService) : ControllerBase
         [Required] public string ReturnUrl { get; set; }
     }
 
-    // 2. Aangepast: we verwachten nu alleen de userId in de route, en de URL's in de body
+   
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost("{userId}/create-session")]
     public async Task<IActionResult> CreateStripeSessionAsync(string userId, [FromBody] CreateSessionRequest request)
     {
-        long priceInCents = 250;
+        var user = await userService.GetUserByIdAsync(userId);
+        if (user == null) return NotFound("User not found.");
+        if (user.IsPayingMember)
+        {
+            return BadRequest("User is already paying member");
+        }
+        
+        var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (userId != currentUserId)
+        {
+            return Unauthorized("Not authorized to start session for user.");
+        }
+        
+        
+        long priceInCents = 250; //TODO eruit halen of?
 
         var options = new SessionCreateOptions
         {
@@ -49,7 +69,7 @@ public class PaymentController(IUserService userService) : ControllerBase
                 { "UserId", userId }
             },
 
-            // 🚀 GEBRUIK DE URL VANUIT DE FRONTEND (en plak de param erachter)
+            // URL frontend + param erachter
             SuccessUrl = request.ReturnUrl + "?payment=success",
             CancelUrl = request.ReturnUrl + "?payment=cancelled",
         };
@@ -61,15 +81,21 @@ public class PaymentController(IUserService userService) : ControllerBase
     }
 
 
-    private const string endpointSecret = "whsec_1961ec53bfd6a521a8673bb937c803da5c56dd196e8ea1cef67baaac6aa378bc";
-    //TODO dit is tijdelijke zolang ik local host ben. Eens ik deploy zal dit niet meer werken.
-    //dan heb ik vaste endpointSecret die ik dan best in secrets steek
+    
+    
+    
+    
     //TODO later dus in stripe mijn effectieve backend adres toevoegen als endpoint
     //Dit doe ik via https://dashboard.stripe.com/acct_1TNbkxEDNfl3yvga/test/workbench/webhooks
-
+    
     [HttpPost("webhook")]
     public async Task<IActionResult> StripeWebhook()
     {
+        //TODO dit is tijdelijke zolang ik local host ben. Eens ik deploy zal dit niet meer werken.
+        //dan heb ik vaste endpointSecret die ik dan best in secrets steek
+        string endpointSecret = configuration["Stripe:SecretKey"];
+        
+        
         // Lees de body van het verzoek van stripe 
         var json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
 
@@ -77,9 +103,11 @@ public class PaymentController(IUserService userService) : ControllerBase
         {
             // verificatie dat het stripe is
             var signatureHeader = Request.Headers["Stripe-Signature"];
+            //beveuiliging zit hier door handtekening van stripe
             var stripeEvent = EventUtility.ConstructEvent(json, signatureHeader, endpointSecret);
-            
 
+            UserProfile? result = null;
+            
             // controleer wat voor soort event het is
             if (stripeEvent.Type == "checkout.session.completed")
             {
@@ -88,14 +116,14 @@ public class PaymentController(IUserService userService) : ControllerBase
                 // userId op die na create-session in metadata zit
                 var userId = session.Metadata["UserId"];
 
-                //TODO: ZET DE STATUS VAN DE GEBRUIKER OM IN JE DATABASE
-                //await userService.UpgradeToPremiumAsync(userId);
+          
+                result = await userService.UpgradeToPremiumAsync(userId);
+                if (result == null ) return BadRequest("User not found. Membership not changed.");
 
                 Console.WriteLine($"Payment succeeded for User: {userId}");
             }
-         
-
-            return Ok();
+            
+            return Ok(result);
         }
         catch (StripeException e)
         {

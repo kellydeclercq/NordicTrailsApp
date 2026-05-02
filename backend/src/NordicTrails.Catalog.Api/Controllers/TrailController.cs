@@ -16,7 +16,7 @@ namespace NordicTrails.Catalog.Api.Controllers;
 public class TrailController(ITrailService trailService, IHttpClientFactory clientFactory, IOptions<CommunityApiOptions> communityOptions) : ControllerBase
 {
     //TODO authorization toepassen!
-    
+    [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet]
     public async Task<IActionResult> GetAllTrails([FromQuery] int page = 1, [FromQuery] int pageSize = 8, [FromQuery] string? search = null)
     {
@@ -25,9 +25,11 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return Ok(trailList);
     }
     
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost]
     public async Task<IActionResult> CreateTrail([FromForm] TrailRequestContract request)
     {
+        //TODO change zo identity server defines who created the trail
         if (request.GpxFile == null || request.GpxFile.Length == 0) return BadRequest("A GPX file is required.");
         if (request.Pictures == null || !request.Pictures.Any()) return BadRequest("No Pictures were added.");
         
@@ -90,7 +92,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
     }
 
    
-    
+    //[Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet("photos/{fileName}")]
     public async Task<IActionResult> GetPhotoBytesAsync(string fileName)
     {
@@ -98,7 +100,8 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return File(picture, "image/jpeg");
         //TODO nog fiksen dat enkel jpg binnen kan komen (voor nu)
     }
-
+    
+    //[Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost("{trailID}/campingspots")]
     public async Task<IActionResult> CreateCampingspotAsync(int trailId, [FromForm] CampingSpotRequestContract request)
     {
@@ -109,6 +112,8 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
     
     //TODO method for adding campingSpot based on id of the campingspot (when campingspot is used multiple times)
 
+   
+    //[Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost("{trailID}/pictures")]
     public async Task<IActionResult> UploadPicturesToTrail(int trailId, [FromForm] List<IFormFile> pictures)
     {
@@ -138,6 +143,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return NoContent();
     }
 
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPut("{trId}")]
     public async Task<IActionResult> UpdateTrail(int trId, [FromBody] TrailUpdateRequestContract request) 
     {

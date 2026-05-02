@@ -1,5 +1,6 @@
 import axios from "axios";
 
+
 interface TrailCoords {
   lat: number;
   lon: number;
