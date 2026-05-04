@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { trailAxios } from "../api/trailApi";
-import { getTrailCoordinates } from "../utils/gpxHelper";
 import placeHolderbg from "../assets/placeholderBg.jpg";
 import type { Trail } from "../types";
 import { useAuth } from "react-oidc-context";
@@ -27,11 +26,11 @@ const auth = useAuth();
   const trail = trailData?.data;
 
   
-  const { data: coords, isLoading: isCoordsLoading } = useQuery({
-    queryKey: ["gpx-coords", trail?.gpxBlobName],
-    queryFn: () => getTrailCoordinates(trail!.gpxBlobName!),
-    enabled: !!trail?.gpxBlobName,
-  });
+  // const { data: coords, isLoading: isCoordsLoading } = useQuery({
+  //   queryKey: ["gpx-coords", trail?.gpxBlobName],
+  //   queryFn: () => getTrailCoordinates(trail!.gpxBlobName!),
+  //   enabled: !!trail?.gpxBlobName,
+  // });
 
  
   
@@ -57,8 +56,7 @@ const auth = useAuth();
 
   return {
     trail,
-    coords,
-    isLoading: isTrailLoading || isCoordsLoading,
+    isLoading: isTrailLoading ,
     isError,
     error,
     headerImageUrl,

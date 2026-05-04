@@ -1,3 +1,5 @@
+import type { Daily } from "./weather";
+
 export type DifficultyLevel = "Easy" | "Moderate" | "Hard" | "Extreme";
 export type CampingType = "Tent" | "Camper" | "Both";
 
@@ -17,6 +19,8 @@ export interface Trail {
   campingSpots: CampingSpot[]; 
 
   reviews: ReviewData[];
+
+  weatherStats?: Daily;
 }
 
 export interface CampingSpot {

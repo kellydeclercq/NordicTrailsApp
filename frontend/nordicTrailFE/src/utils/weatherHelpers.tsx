@@ -11,7 +11,7 @@ import {
   WiCloudy,
 } from "react-icons/wi";
 
-// Zet 'export' voor de functie zodat andere bestanden deze kunnen gebruiken
+
 export const getWeatherDetails = (
   code: number,
 ): { icon: React.ReactNode; label: string } => {

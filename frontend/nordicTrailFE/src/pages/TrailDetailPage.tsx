@@ -28,7 +28,6 @@ const TrailDetailPage = () => {
 
   const {
     trail,
-    coords,
     isLoading,
     isError,
     error,
@@ -62,6 +61,7 @@ const TrailDetailPage = () => {
   }
 
 
+console.log("Trail details:", trail);
   return (
     <div className="min-h-screen bg-[#0a0f1a] pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16]">
       {/* HEADER */}
@@ -89,8 +89,9 @@ const TrailDetailPage = () => {
             gpxBlobName={trail.gpxBlobName}
           />
 
-          {coords ? (
-            <WeatherComponent latitude={coords.lat} longitude={coords.lon} />
+         
+          {trail.weatherStats ? (
+            <WeatherComponent weather={trail.weatherStats} />
           ) : (
             <div className="bg-[#111827] border border-slate-800 rounded-2xl p-6 flex justify-center h-48 items-center">
               <span className="text-slate-500 animate-pulse text-sm">
@@ -154,7 +155,6 @@ const TrailDetailPage = () => {
                 <span>Save trail!</span>
               </div>
             )}
-
           </button>
           {(user?.id == trail.createdByUserId || user?.isAdmin == true) && (
             <button

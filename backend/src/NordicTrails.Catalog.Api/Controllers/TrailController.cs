@@ -16,7 +16,7 @@ namespace NordicTrails.Catalog.Api.Controllers;
 public class TrailController(ITrailService trailService, IHttpClientFactory clientFactory, IOptions<CommunityApiOptions> communityOptions) : ControllerBase
 {
     //TODO authorization toepassen!
-    [Authorize(Policy = "CatalogReadPolicy")]
+    //[Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet]
     public async Task<IActionResult> GetAllTrails([FromQuery] int page = 1, [FromQuery] int pageSize = 8, [FromQuery] string? search = null)
     {

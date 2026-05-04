@@ -7,6 +7,7 @@ interface TrailCoords {
 }
 
 //TODO fucntie behouden hier maar lon en lat doorsturen in Trail naar backend
+//TODO deze fucntie dus wel maar 1x laten aanroepen, bij het aanmaken van een trail
 export const getTrailCoordinates = async (
   gpxBlobName: string,
 ): Promise<TrailCoords | null> => {
