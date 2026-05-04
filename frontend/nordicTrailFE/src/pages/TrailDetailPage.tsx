@@ -3,7 +3,7 @@ import { useState } from "react";
 import { BiSolidUpArrow, BiSolidDownArrow } from "react-icons/bi";
 import { IoMdAddCircleOutline, IoMdCheckmarkCircle } from "react-icons/io";
 import ImageGallery from "react-image-gallery";
-import "../../node_modules/react-image-gallery/build/image-gallery.css";
+import "../../node_modules/react-image-gallery/styles/image-gallery.css";
 
 import TrailStats from "../components/TrailView/TrailStats";
 import TrailSidebar from "../components/TrailView/TrailSidebar";

@@ -7,7 +7,13 @@
 # .Net
 **/bin
 **/obj
+*AppSettings.development.json
+*appsettings.development.json
+*appsettings.Development.json
+*Appsettings.Development.json
 # React
 **/build
 **/dist
 **/out
+# react 
+*.env
