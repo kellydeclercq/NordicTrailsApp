@@ -1,4 +1,5 @@
 using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Domain.ExternalApis;
 using NordicTrails.Catalog.Domain.Model;
 using NordicTrails.Shared.Enum;
 namespace NordicTrails.Catalog.Domain.Mapping;
@@ -16,12 +17,13 @@ public static class TrailMapping
             Difficulty = request.Difficulty,
             CreatedByUserId = request.CreatedByUserId,
             CreatedAt = request.CreatedAt,
+            Latitude = request.Latitude,
+            Longitude = request.Longitude,
         };
     } 
     
     public static TrailResponseContract MapToResponseContract(this Trail model)
     {
-        if (model == null) return null;
         return new TrailResponseContract
         {
             TrailId = model.TrailId,
@@ -35,6 +37,20 @@ public static class TrailMapping
             CreatedAt = model.CreatedAt,
             CampingSpots = model.CampingSpots.Select(cp => cp.AsContract()).ToList()
         };
+    }
+
+    public static WeatherStatsReponseContract AsResponseContract(this WeatherStats weather)
+    {
+        return new WeatherStatsReponseContract()
+        {
+            Time = weather.Daily.Time,
+            WeatherCodes = weather.Daily.WeatherCodes,
+            Temperature_2m_max =  weather.Daily.Temperature_2m_max,
+            Temperature_2m_min = weather.Daily.Temperature_2m_min,
+        };
+
+
+
     }
 
     public static CampingSpotResponseContract  AsContract(this CampingSpot request)

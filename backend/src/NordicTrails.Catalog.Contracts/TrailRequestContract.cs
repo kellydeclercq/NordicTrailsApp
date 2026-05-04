@@ -15,6 +15,11 @@ public class TrailRequestContract
     [Range(0.01, double.MaxValue)]
     public required double DistanceInKm { get; set; }
     public required DifficultyLevel Difficulty { get; set; }
+    
+    //coordinates
+    public decimal Latitude { get; set; }
+    public decimal Longitude { get; set; }
+    //TODO make sure frontend gives these in contract
 
     // Azure BLOB link to gpx file
     public required IFormFile GpxFile { get; set; }

@@ -40,10 +40,11 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return CreatedAtAction(nameof(GetTrailById), new { id = result.TrailId}, result);
     }
 
-    [Authorize(Policy = "CatalogReadPolicy")]
+   // [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet("{id}")]
     public async Task<IActionResult> GetTrailById(int id) //TODO testen
     {
+        //TRAIL + WEATHER
         var trail = await trailService.GetTrailByIdAsync(id);
         if (trail == null) return NotFound("Trail not found.");
         
@@ -56,6 +57,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         List<ReviewDto>? reviews = new();
 
+        //REVIEWS
         try 
         {
             // Haal Identity Server Discovery Document op

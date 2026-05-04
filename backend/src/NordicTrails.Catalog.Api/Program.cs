@@ -10,6 +10,7 @@ using NordicTrails.Catalog.Persistence.Options;
 using Stripe;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using NordicTrails.Catalog.Infrastructure.ExternalApis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
 
 builder.Services.AddHttpClient(); 
+builder.Services.AddHttpClient<IExternalApiService, ExternalApiService>();
 // builder.Services.AddProblemDetails();
 
 builder.Services.AddControllers()

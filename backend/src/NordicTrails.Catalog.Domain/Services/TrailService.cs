@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Http;
 using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Interfaces;
@@ -7,7 +8,7 @@ using NordicTrails.Catalog.Domain.Interfaces_pers;
 using NordicTrails.Catalog.Domain.Model;
 namespace NordicTrails.Catalog.Domain.Services;
 
-public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepository sqlTrailRepo) : ITrailService
+public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepository sqlTrailRepo, IExternalApiService apiService) : ITrailService
 {
     public async Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request)
     {
@@ -35,7 +36,16 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
     public async Task<TrailResponseContract?> GetTrailByIdAsync(int id)
     {
         var trail = await sqlTrailRepo.GetTrailByIdAsync(id);
-        return trail?.MapToResponseContract();
+        if (trail == null) return null;
+        var trailResponse = trail.MapToResponseContract();
+
+        var weather = await apiService.GetWeatherStats(trail.Latitude, trail.Longitude);
+        if (weather == null) return trailResponse;
+        
+        var weatherResponse = weather.AsResponseContract();
+        trailResponse.WeatherStats = weatherResponse;
+        
+        return trailResponse;
     }
 
    

@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\NordicTrails.Catalog.Contracts\NordicTrails.Catalog.Contracts.csproj" />
     <ProjectReference Include="..\NordicTrails.Catalog.Domain\NordicTrails.Catalog.Domain.csproj" />
+    <ProjectReference Include="..\NordicTrails.Catalog.Infrastructure\NordicTrails.Catalog.Infrastructure.csproj" />
     <ProjectReference Include="..\NordicTrails.Catalog.Persistence\NordicTrails.Catalog.Persistence.csproj" />
   </ItemGroup>
 

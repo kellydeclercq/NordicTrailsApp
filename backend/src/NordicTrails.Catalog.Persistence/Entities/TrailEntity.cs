@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 using NordicTrails.Catalog.Domain.Model;
 using NordicTrails.Shared.Enum;
 
@@ -15,6 +16,14 @@ public class TrailEntity
     public DifficultyLevel Difficulty { get; set; } // int in db!!!
 
     public string GpxBlobName { get; set; } = string.Empty;
+    
+    //Coordinates
+    [Required]
+    [Precision(9, 6)]
+    public decimal Latitude { get; set; }
+    [Required]
+    [Precision(9, 6)]
+    public decimal  Longitude { get; set; }
     
     //  JSON array in Azure SQL?
     public List<string> PicturesBlobNames { get; set; } = []; 

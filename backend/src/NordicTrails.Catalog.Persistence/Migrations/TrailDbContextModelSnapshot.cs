@@ -116,6 +116,14 @@ namespace NordicTrails.Catalog.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("Latitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<decimal>("Longitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
+
                     b.PrimitiveCollection<string>("PicturesBlobNames")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

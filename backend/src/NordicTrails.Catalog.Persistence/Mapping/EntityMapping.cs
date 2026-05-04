@@ -17,7 +17,9 @@ public static class EntityMapping
             GpxBlobName = trail.GpxBlobName,
             PicturesBlobNames = trail.PicturesBlobNames,
             CreatedAt = trail.CreatedAt,
-            CreatedByUserId = trail.CreatedByUserId
+            CreatedByUserId = trail.CreatedByUserId,
+            Latitude =  trail.Latitude,
+            Longitude =  trail.Longitude,
             
         };
     }
@@ -35,6 +37,8 @@ public static class EntityMapping
             PicturesBlobNames = trail.PicturesBlobNames,
             CreatedByUserId = trail.CreatedByUser?.Id,
             CreatedAt = trail.CreatedAt,
+            Latitude = trail.Latitude,
+            Longitude = trail.Longitude,
             CampingSpots = trail.CampingSpots.Select(cp => cp.AsModel()).ToList()
         };
     }

@@ -28,5 +28,8 @@ public class TrailResponseContract
     public List<ReviewDto>  Reviews { get; set; }
 
     public ICollection<CampingSpotResponseContract> CampingSpots { get; set; } = [];
+    
+    //weatherr
+    public WeatherStatsReponseContract? WeatherStats { get; set; }
 
 }
