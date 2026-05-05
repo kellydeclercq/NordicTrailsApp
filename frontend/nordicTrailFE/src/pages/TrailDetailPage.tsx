@@ -91,7 +91,7 @@ console.log("Trail details:", trail);
 
          
           {trail.weatherStats ? (
-            <WeatherComponent weather={trail.weatherStats} />
+            <WeatherComponent weather={trail.weatherStats} location={trail.startingPointLocation} />
           ) : (
             <div className="bg-[#111827] border border-slate-800 rounded-2xl p-6 flex justify-center h-48 items-center">
               <span className="text-slate-500 animate-pulse text-sm">

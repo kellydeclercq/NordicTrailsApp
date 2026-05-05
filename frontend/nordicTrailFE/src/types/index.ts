@@ -21,6 +21,7 @@ export interface Trail {
   reviews: ReviewData[];
 
   weatherStats?: Daily;
+   startingPointLocation: string
 }
 
 export interface CampingSpot {
@@ -42,6 +43,7 @@ export interface CampingSpot {
 
   createdByUserId: string | null;
   createdAt: string; 
+ 
 }
 
 export interface ReviewData {

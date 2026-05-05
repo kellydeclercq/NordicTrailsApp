@@ -1,46 +1,47 @@
-import axios from "axios";
+import type { TrailCoords } from "../types/uploadRoute";
 
 
-interface TrailCoords {
-  lat: number;
-  lon: number;
-}
-
-//TODO fucntie behouden hier maar lon en lat doorsturen in Trail naar backend
-//TODO deze fucntie dus wel maar 1x laten aanroepen, bij het aanmaken van een trail
 export const getTrailCoordinates = async (
-  gpxBlobName: string,
+  gpxFile: File,
 ): Promise<TrailCoords | null> => {
   try {
-    const response = await axios.get(
-      `http://localhost:5175/export/gpx/${gpxBlobName}`,
-      {
-        responseType: "text",
-      },
-    );
+    const text = await gpxFile.text();
 
     const parser = new DOMParser();
-    const xmlDoc = parser.parseFromString(response.data, "text/xml");
+    const xmlDoc = parser.parseFromString(text, "text/xml");
 
-    // We zoeken eerst naar een trackpoint, en erna een waypoint
-    const firstPoint =
-      xmlDoc.querySelector("trkpt") || xmlDoc.querySelector("wpt");
-
-    if (firstPoint) {
-      const lat = firstPoint.getAttribute("lat");
-      const lon = firstPoint.getAttribute("lon");
-
-      if (lat && lon) {
-        return {
-          lat: parseFloat(lat),
-          lon: parseFloat(lon),
-        };
-      }
+    // DOMParser signals malformed XML via a <parsererror> element
+    if (xmlDoc.querySelector("parsererror")) {
+      return null;
     }
 
-    return null;
-  } catch (error) {
-    console.error("Fout bij het parsen van GPX coördinaten:", error);
+    const firstPoint =
+      xmlDoc.querySelector("trkpt") ?? xmlDoc.querySelector("wpt");
+
+    if (!firstPoint) {
+      return null;
+    }
+
+    const latRaw = firstPoint.getAttribute("lat");
+    const lonRaw = firstPoint.getAttribute("lon");
+
+    if (!latRaw || !lonRaw) {
+      return null;
+    }
+
+    const lat = parseFloat(latRaw);
+    const lon = parseFloat(lonRaw);
+
+    if (isNaN(lat) || isNaN(lon)) {
+      return null;
+    }
+    if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+      return null; // coordinate values out of range
+    }
+
+    return { lat, lon };
+  } catch {
+    // gpxFile.text() can throw on read failure
     return null;
   }
 };

@@ -12,6 +12,8 @@ export interface TrailFormValues {
   gpxFile: File | null;
   pictures: File[];
   CreatedByUserID: string;
+  latitude: number | null;  
+  longitude: number | null; 
 }
 
 export interface FormSectionProps {
@@ -27,3 +29,8 @@ export const TrailSchema = Yup.object().shape({
   difficulty: Yup.string().required("Difficulty is required"),
   gpxFile: Yup.mixed().required("GPX file is required"),
 });
+
+export interface TrailCoords {
+  lat: number;
+  lon: number;
+}

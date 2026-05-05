@@ -1,3 +1,4 @@
+using System.Globalization;
 using NordicTrails.Catalog.Domain.Interfaces;
 using NordicTrails.Catalog.Domain.Interfaces_pers;
 using NordicTrails.Catalog.Domain.Services;
@@ -10,9 +11,12 @@ using NordicTrails.Catalog.Persistence.Options;
 using Stripe;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Localization;
 using NordicTrails.Catalog.Infrastructure.ExternalApis;
 
 var builder = WebApplication.CreateBuilder(args);
+
+
 
 //TODO config in options steken!
 StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
@@ -95,6 +99,15 @@ else
 {
     app.UseExceptionHandler("/error");
 }
+
+//middleware zodat notatie van coordinates correct binnekomt
+var cultureInfo = new CultureInfo("en-US");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(cultureInfo),
+    SupportedCultures = new[] { cultureInfo },
+    SupportedUICultures = new[] { cultureInfo }
+});
 
 //Staat toe dat de request body meerdere keren veilig gelezen kan worden (
 //voor Stripe Webhook: gaf soms errors

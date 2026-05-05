@@ -9,9 +9,14 @@ import type { Daily } from "../../types/weather";
 //TODO: backend returns location name directly (maybe add to trail model? or make separate endpoint?)
 //TODO: Than use env variable for backend url
 //TODO: no template literal in axios call! 
+interface weatherProps
+{
+  weather: Daily,
+  location: string
+}
 
 
-const WeatherComponent= ({weather}: {weather : Daily}) => {
+const WeatherComponent= ({weather, location}: weatherProps) => {
   const { time, weatherCodes: weathercodes, temperature_2m_max, temperature_2m_min } = weather;
   const daysToDisplay = [0, 1, 2];
 
@@ -21,7 +26,7 @@ const WeatherComponent= ({weather}: {weather : Daily}) => {
     <div className="bg-[#111827] border border-slate-800 rounded-2xl p-6 shadow-xl">
       <h3 className="text-white font-bold mb-4 flex items-center gap-2">
         <WiDayCloudy className="text-3xl text-[#a0f0a0]" />
-        <span>Forecast for TODO </span>
+        <span>Forecast for {location} </span>
       </h3>
 
       <div className="grid grid-cols-3 gap-4">
