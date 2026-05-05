@@ -35,7 +35,8 @@ public static class TrailMapping
             PicturesBlobNames = model.PicturesBlobNames,
             CreatedByUserId = model.CreatedByUserId,
             CreatedAt = model.CreatedAt,
-            CampingSpots = model.CampingSpots.Select(cp => cp.AsContract()).ToList()
+            CampingSpots = model.CampingSpots.Select(cp => cp.AsContract()).ToList(),
+            StartingPointLocation = model.StartingPointLocation,
         };
     }
 

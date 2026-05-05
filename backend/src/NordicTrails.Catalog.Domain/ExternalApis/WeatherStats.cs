@@ -12,11 +12,11 @@ public class WeatherStats
 public class DailyStats
 {
     [JsonPropertyName("time")]
-    public string[] Time { get; set; }
+    public required string[] Time { get; set; }
     [JsonPropertyName("weathercode")]
-    public int[] WeatherCodes { get; set; }
+    public required int[] WeatherCodes { get; set; }
     [JsonPropertyName("temperature_2m_max")]
-    public double[] Temperature_2m_max { get; set; }
+    public required double[] Temperature_2m_max { get; set; }
     [JsonPropertyName("temperature_2m_min")]
-    public double[] Temperature_2m_min { get; set; }
+    public required double[] Temperature_2m_min { get; set; }
 }

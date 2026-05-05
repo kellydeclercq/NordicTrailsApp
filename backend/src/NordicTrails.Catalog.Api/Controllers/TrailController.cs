@@ -25,13 +25,13 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return Ok(trailList);
     }
     
-    [Authorize(Policy = "CatalogWritePolicy")]
+    //[Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost]
     public async Task<IActionResult> CreateTrail([FromForm] TrailRequestContract request)
     {
         //TODO change zo identity server defines who created the trail
-        if (request.GpxFile == null || request.GpxFile.Length == 0) return BadRequest("A GPX file is required.");
-        if (request.Pictures == null || !request.Pictures.Any()) return BadRequest("No Pictures were added.");
+        if (request.GpxFile.Length == 0) return BadRequest("A GPX file is required.");
+        if (!request.Pictures.Any()) return BadRequest("No Pictures were added.");
         
         var result = await trailService.CreateTrailAsync(request);
 

@@ -24,7 +24,7 @@ public class TrailRequestContract
     // Azure BLOB link to gpx file
     public required IFormFile GpxFile { get; set; }
 
-    public List<IFormFile>? Pictures {get; set;}
+    public required List<IFormFile> Pictures {get; set;}
 
     // IDENTITY SERVER LINK
     public required string CreatedByUserId { get; set; } = string.Empty;

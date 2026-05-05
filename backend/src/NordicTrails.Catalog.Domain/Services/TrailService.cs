@@ -26,6 +26,14 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         var trailModel = request.MapToModel();
         trailModel.GpxBlobName = uniqueId;
         trailModel.PicturesBlobNames = picturesIds;
+        
+        //GetAccurateLocation with api
+        var location = await apiService.GetAccurateLocationByCoordinates(request.Latitude, request.Longitude);
+        if (location == null) Console.Write("Location api down or something else happened."); 
+        //TODO naar cosmos of andere logging doen? Voor dev om dingen op te vangen
+        //TODO Terugdraaien creation of trail? 
+        
+        trailModel.StartingPointLocation =  location;
 
         //upload to sql db
         var result = await sqlTrailRepo.CreateTrailAsync(trailModel); 
@@ -160,7 +168,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return await sqlTrailRepo.DeleteSavedTrailFromUserAsync(trailId, userId);
     }
 
-    private async Task<List<string>?> WritePicturesToBlob(List<IFormFile>? pictures)
+    private async Task<List<string>> WritePicturesToBlob(List<IFormFile>? pictures)
     {
         try
         {
@@ -174,7 +182,8 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         }
         catch (Exception e)
         {
-            return null;
+            return [];
+            //TODO write to cosmos if something went wrong or block the creation of file?
         }
 
     }

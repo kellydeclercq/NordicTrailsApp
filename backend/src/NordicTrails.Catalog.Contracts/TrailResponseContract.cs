@@ -12,6 +12,7 @@ public class TrailResponseContract
     public string ShortDescription { get; set; } = string.Empty;
     public double DistanceInKm { get; set; }
     public DifficultyLevel Difficulty { get; set; }
+    public string StartingPointLocation { get; set; }
 
     //  BLOB 
     public string? GpxBlobName { get; set; }
@@ -19,7 +20,7 @@ public class TrailResponseContract
     public List<string> PicturesBlobNames { get; set; }
 
     // identity server
-    public string CreatedByUserId { get; set; } = string.Empty;
+    public string? CreatedByUserId { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     

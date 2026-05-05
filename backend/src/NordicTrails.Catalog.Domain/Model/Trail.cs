@@ -13,6 +13,8 @@ public class Trail
     public double DistanceInKm { get; set; }
     public DifficultyLevel Difficulty { get; set; }
     
+    public string StartingPointLocation { get; set; }
+    
     //coordinates
     public decimal Longitude { get; init; } 
     public decimal Latitude { get; init; }

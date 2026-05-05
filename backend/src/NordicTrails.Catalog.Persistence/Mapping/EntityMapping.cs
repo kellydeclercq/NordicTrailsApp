@@ -20,6 +20,7 @@ public static class EntityMapping
             CreatedByUserId = trail.CreatedByUserId,
             Latitude =  trail.Latitude,
             Longitude =  trail.Longitude,
+            StartingPointLocation = trail.StartingPointLocation
             
         };
     }
@@ -39,7 +40,8 @@ public static class EntityMapping
             CreatedAt = trail.CreatedAt,
             Latitude = trail.Latitude,
             Longitude = trail.Longitude,
-            CampingSpots = trail.CampingSpots.Select(cp => cp.AsModel()).ToList()
+            CampingSpots = trail.CampingSpots.Select(cp => cp.AsModel()).ToList(),
+            StartingPointLocation = trail.StartingPointLocation
         };
     }
 

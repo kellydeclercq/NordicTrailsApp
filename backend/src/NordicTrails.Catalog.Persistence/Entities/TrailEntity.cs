@@ -16,6 +16,10 @@ public class TrailEntity
     public DifficultyLevel Difficulty { get; set; } // int in db!!!
 
     public string GpxBlobName { get; set; } = string.Empty;
+
+    [Required]
+    [MinLength(3), MaxLength(170)]
+    public string StartingPointLocation { get; set; }
     
     //Coordinates
     [Required]
