@@ -11,7 +11,6 @@ export interface TrailFormValues {
   difficulty: DifficultyType;
   gpxFile: File | null;
   pictures: File[];
-  CreatedByUserID: string;
   latitude: number | null;  
   longitude: number | null; 
 }

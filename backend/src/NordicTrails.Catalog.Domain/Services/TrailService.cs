@@ -10,7 +10,7 @@ namespace NordicTrails.Catalog.Domain.Services;
 
 public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepository sqlTrailRepo, IExternalApiService apiService) : ITrailService
 {
-    public async Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request)
+    public async Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request, string? currentUserId)
     {
         await using var fileBytes = request.GpxFile.OpenReadStream(); 
         string gpxFileName = request.GpxFile.FileName;
@@ -26,6 +26,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         var trailModel = request.MapToModel();
         trailModel.GpxBlobName = uniqueId;
         trailModel.PicturesBlobNames = picturesIds;
+        trailModel.CreatedByUserId = currentUserId;
         
         //GetAccurateLocation with api
         var location = await apiService.GetAccurateLocationByCoordinates(request.Latitude, request.Longitude);

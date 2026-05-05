@@ -15,7 +15,6 @@ public static class TrailMapping
             ShortDescription = request.ShortDescription,
             DistanceInKm = request.DistanceInKm,
             Difficulty = request.Difficulty,
-            CreatedByUserId = request.CreatedByUserId,
             CreatedAt = request.CreatedAt,
             Latitude = request.Latitude,
             Longitude = request.Longitude,

@@ -33,7 +33,9 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         if (request.GpxFile.Length == 0) return BadRequest("A GPX file is required.");
         if (!request.Pictures.Any()) return BadRequest("No Pictures were added.");
         
-        var result = await trailService.CreateTrailAsync(request);
+        var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        
+        var result = await trailService.CreateTrailAsync(request, currentUserId);
 
         if (result == null) return BadRequest("Uploading Trail was not succesfull.");
         

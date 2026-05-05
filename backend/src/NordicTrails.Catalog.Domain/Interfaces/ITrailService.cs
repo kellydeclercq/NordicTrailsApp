@@ -5,7 +5,7 @@ namespace NordicTrails.Catalog.Domain.Interfaces;
 
 public interface ITrailService
 {
-    Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request);
+    Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request, string? currentUserId);
     Task<TrailResponseContract?> GetTrailByIdAsync(int id);
     Task<CampingSpotResponseContract?> CreateCampingSpot(int trailId, CampingSpotRequestContract request);
     Task<byte[]> GetBlobPictureAsync(string fileName);

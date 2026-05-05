@@ -24,11 +24,8 @@ public class TrailRequestContract
     // Azure BLOB link to gpx file
     public required IFormFile GpxFile { get; set; }
 
-    public required List<IFormFile> Pictures {get; set;}
-
-    // IDENTITY SERVER LINK
-    public required string CreatedByUserId { get; set; } = string.Empty;
-    //TODO op te lossen later met identity server, nu even string. Anders niet veilig omdat iedereen user zomaar kan meegeven.
+    public required List<IFormFile> Pictures {get; set;} //TODO jpg afdwingen?
+    
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

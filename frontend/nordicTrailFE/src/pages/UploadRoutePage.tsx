@@ -9,14 +9,13 @@ import BasicInfoSection from "../components/UploadTrail/BasicInfoSection";
 import PhotoUploadSection from "../components/UploadTrail/PhotoUploadSection";
 import GpxUploadSection from "../components/UploadTrail/GpxUploadSection";
 import backgroundJPG from "../assets/backgroundUpload.jpg";
-import { useAuthorization } from "../hooks/UseAuthorization";
+
 
 
 //TODO 400 bad request opvangen!
 
 
 const UploadRoutePage = () => {
-  const { user } = useAuthorization();
   const navigate = useNavigate();
   const [gpxCoords, setGpxCoords] = useState<TrailCoords | null>(null);
   const [gpxCoordsError, setGpxCoordsError] = useState(false);
@@ -29,7 +28,6 @@ const UploadRoutePage = () => {
       difficulty: "Easy",
       gpxFile: null,
       pictures: [],
-      CreatedByUserID: "",
       latitude: null,
       longitude: null,
     },
@@ -40,7 +38,6 @@ const UploadRoutePage = () => {
       formData.append("ShortDescription", values.shortDescription);
       formData.append("DistanceInKm", values.distanceInKm.toString());
       formData.append("Difficulty", values.difficulty);
-      formData.append("CreatedByUserID", user!.id);
 
       if (values.gpxFile) formData.append("GpxFile", values.gpxFile);
       if (values.latitude !== null)
