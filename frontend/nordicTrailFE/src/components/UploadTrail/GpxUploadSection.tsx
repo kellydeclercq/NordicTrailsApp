@@ -1,16 +1,17 @@
-import { HiOutlineMap } from "react-icons/hi";
-import { HiExclamationCircle } from "react-icons/hi";
+import { HiOutlineMap, HiExclamationCircle } from "react-icons/hi";
 import type { FormSectionProps, TrailCoords } from "../../types/uploadRoute";
 
 interface GpxUploadSectionProps extends FormSectionProps {
   gpxCoords: TrailCoords | null;
   gpxCoordsError: boolean;
+  onFileChange: (file: File | null) => Promise<void>;
 }
 
 const GpxUploadSection = ({
   formik,
   gpxCoords,
   gpxCoordsError,
+  onFileChange,
 }: GpxUploadSectionProps) => {
   return (
     <section className="bg-[#1a1d23] p-6 rounded-xl border border-gray-800 text-center flex-1">
@@ -24,9 +25,7 @@ const GpxUploadSection = ({
         id="gpx-input"
         className="hidden"
         accept=".gpx"
-        onChange={(e) =>
-          formik.setFieldValue("gpxFile", e.target.files?.[0] ?? null)
-        }
+        onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
       />
       <label htmlFor="gpx-input" className="cursor-pointer block">
         <div className="bg-[#242930] p-8 rounded-xl border border-gray-700 hover:border-emerald-600 transition-all">

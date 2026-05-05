@@ -1,24 +1,52 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useFormik } from "formik";
 import { HiOutlineLightningBolt } from "react-icons/hi";
 import { useNavigate } from "react-router";
-import { type TrailCoords, type TrailFormValues, TrailSchema } from "../types/uploadRoute";
+import { useMutation } from "@tanstack/react-query";
+import { AxiosError } from "axios";
+import {
+  type TrailCoords,
+  type TrailFormValues,
+  TrailSchema,
+} from "../types/uploadRoute";
 import { trailAxios } from "../api/trailApi";
-import { getTrailCoordinates} from "../utils/gpxHelper";
+import { getTrailCoordinates } from "../utils/gpxHelper";
 import BasicInfoSection from "../components/UploadTrail/BasicInfoSection";
 import PhotoUploadSection from "../components/UploadTrail/PhotoUploadSection";
 import GpxUploadSection from "../components/UploadTrail/GpxUploadSection";
 import backgroundJPG from "../assets/backgroundUpload.jpg";
 
-
-
-//TODO 400 bad request opvangen!
-
+type GpxState =
+  | { status: "idle" }
+  | { status: "error" }
+  | { status: "success"; coords: TrailCoords };
 
 const UploadRoutePage = () => {
   const navigate = useNavigate();
-  const [gpxCoords, setGpxCoords] = useState<TrailCoords | null>(null);
-  const [gpxCoordsError, setGpxCoordsError] = useState(false);
+  const [gpxState, setGpxState] = useState<GpxState>({ status: "idle" });
+
+  const uploadTrailMutation = useMutation({
+    mutationFn: async (formData: FormData) => {
+      const response = await trailAxios.post("trails", formData);
+      return response.data;
+    },
+    onSuccess: (data) => {
+      const newTrailId: number = data.id ?? data.trailId;
+      navigate(`/trails/${newTrailId}`);
+    },
+    onError: (error: AxiosError) => {
+      console.error("Error uploading trail:", error);
+      if (error.response?.status === 400) {
+        alert(
+          "Oops! The entered data is not valid (400 Bad Request). Check if all fields and the GPX file are correct.",
+        );
+      } else {
+        alert(
+          "Something went wrong while uploading the route. Please try again later.",
+        );
+      }
+    },
+  });
 
   const formik = useFormik<TrailFormValues>({
     initialValues: {
@@ -32,7 +60,7 @@ const UploadRoutePage = () => {
       longitude: null,
     },
     validationSchema: TrailSchema,
-    onSubmit: async (values, { setSubmitting }) => {
+    onSubmit: (values, { setSubmitting }) => {
       const formData = new FormData();
       formData.append("Title", values.title);
       formData.append("ShortDescription", values.shortDescription);
@@ -46,48 +74,34 @@ const UploadRoutePage = () => {
         formData.append("Longitude", values.longitude.toString());
       values.pictures.forEach((pic) => formData.append("Pictures", pic));
 
-      try {
-        const response = await trailAxios.post("trails", formData);
-        const newTrailId: number = response.data.id ?? response.data.trailId;
-        navigate(`/trails/${newTrailId}`);
-      } catch (error) {
-        console.error("Error uploading trail:", error);
-        alert("Something went wrong while uploading.");
-      } finally {
-        setSubmitting(false);
-      }
+      uploadTrailMutation.mutate(formData, {
+        onSettled: () => setSubmitting(false),
+      });
     },
   });
 
-  const {
-    setFieldValue,
-    values: { gpxFile },
-  } = formik;
+  const handleGpxFileChange = async (file: File | null) => {
+    formik.setFieldValue("gpxFile", file);
 
-  useEffect(() => {
-
-    if (!gpxFile) {
-      setGpxCoords(null);
-      setGpxCoordsError(false);
-      setFieldValue("latitude", null);
-      setFieldValue("longitude", null);
+    if (!file) {
+      setGpxState({ status: "idle" });
+      formik.setFieldValue("latitude", null);
+      formik.setFieldValue("longitude", null);
       return;
     }
 
-    getTrailCoordinates(gpxFile).then((coords: TrailCoords | null) => {
-      if (!coords) {
-        setGpxCoords(null);
-        setGpxCoordsError(true);
-        setFieldValue("latitude", null);
-        setFieldValue("longitude", null);
-      } else {
-        setGpxCoords(coords);
-        setGpxCoordsError(false);
-        setFieldValue("latitude", coords.lat);
-        setFieldValue("longitude", coords.lon);
-      }
-    });
-  }, [gpxFile, setFieldValue]);
+    const coords = await getTrailCoordinates(file);
+
+    if (!coords) {
+      setGpxState({ status: "error" });
+      formik.setFieldValue("latitude", null);
+      formik.setFieldValue("longitude", null);
+    } else {
+      setGpxState({ status: "success", coords });
+      formik.setFieldValue("latitude", coords.lat);
+      formik.setFieldValue("longitude", coords.lon);
+    }
+  };
 
   return (
     <div
@@ -119,17 +133,24 @@ const UploadRoutePage = () => {
           <div className="space-y-6">
             <GpxUploadSection
               formik={formik}
-              gpxCoords={gpxCoords}
-              gpxCoordsError={gpxCoordsError}
+              gpxCoords={gpxState.status === "success" ? gpxState.coords : null}
+              gpxCoordsError={gpxState.status === "error"}
+              onFileChange={handleGpxFileChange}
             />
 
             <button
               type="submit"
-              disabled={formik.isSubmitting || gpxCoordsError}
+              disabled={
+                formik.isSubmitting ||
+                gpxState.status === "error" ||
+                uploadTrailMutation.isPending
+              }
               className="w-full bg-linear-to-r from-emerald-700 to-emerald-900 hover:from-emerald-600 hover:to-emerald-800 py-4 rounded-xl font-bold flex items-center justify-center gap-2 active:scale-95 transition-all shadow-lg shadow-emerald-900/30 disabled:opacity-50"
             >
               <HiOutlineLightningBolt />
-              {formik.isSubmitting ? "Loading..." : "Add Trail"}
+              {formik.isSubmitting || uploadTrailMutation.isPending
+                ? "Loading..."
+                : "Add Trail"}
             </button>
           </div>
         </form>

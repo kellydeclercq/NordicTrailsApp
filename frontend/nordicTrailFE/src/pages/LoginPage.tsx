@@ -1,14 +1,17 @@
-import { Link, useNavigate } from "react-router";
-import mountainspng from "../assets/mountains.jpg"; 
-import {useAuth} from "react-oidc-context"; 
+import { Link } from "react-router";
+import mountainspng from "../assets/mountains.jpg";
+import { useAuth } from "react-oidc-context";
 
 const LoginPage = () => {
-  const navigate = useNavigate();
-   const {signinRedirect } = useAuth();
- 
+  const { signinRedirect } = useAuth();
+
   const handleRegisterClick = () => {
-    navigate("/register"); //TODO LATER: Vervang dit door de daadwerkelijke registratiepagina zodra die klaar is
-  }
+    // OIDC, via param oidc knows creating user is asked
+    // when user signs in for the first time catalog will add user to database with basic rights
+    signinRedirect({ extraQueryParams: { prompt: "create" } });
+    //TODO doesnt work check out!
+  
+  };
 
   const handleLoginClick = () => {
     signinRedirect(); // Start OIDC
@@ -41,7 +44,6 @@ const LoginPage = () => {
         </div>
 
         <div className="flex flex-col gap-4 w-full">
-          {/*TODO Identity server login button */}
           <button
             onClick={handleLoginClick}
             className="w-full py-4 px-6 bg-transparent border-2 border-emerald-500 text-emerald-500 hover:bg-emerald-500/10 font-bold rounded-xl transition-all active:scale-95 flex items-center justify-center gap-3"

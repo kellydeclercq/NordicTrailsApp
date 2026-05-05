@@ -1,5 +1,5 @@
 import Axios from "axios";
 
 export const reviewAxios = Axios.create({
-    baseURL: "http://localhost:5295", //TODO in appsettings zetten
+    baseURL: import.meta.env.VITE_REVIEW_API_URL, 
 })

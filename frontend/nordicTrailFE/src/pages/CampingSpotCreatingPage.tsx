@@ -37,7 +37,7 @@ const CampingSpotCreatingPage = () => {
       formData.append("Longitude", values.longitude.toString());
       formData.append("CampingType", values.campingType);
 
-      // TODO: Auth context integreren
+      // TODO: Auth context integreren via backend!!!
       formData.append("CreatedByUserId", "user-123");
 
       // optionele string velden (alleen toevoegen als ze zijn ingevuld)

@@ -71,13 +71,12 @@ const browserRouter = createBrowserRouter([
 
 const queryClient = new QueryClient();
 
-//TODO verplaatsen naar .env of config file
 const oidcSettings = {
-  authority: "https://localhost:5001",
-  client_id: "webapp-client",
-  client_secret: "NordicTrailsWebSecret",
-  redirect_uri: "http://localhost:5173/",
-  post_logout_redirect_uri: "http://localhost:5173/login",
+  authority: import.meta.env.VITE_OIDC_AUTHORITY,
+  client_id: import.meta.env.VITE_OIDC_CLIENT_ID,
+  client_secret: import.meta.env.VITE_OIDC_CLIENT_SECRET, 
+  redirect_uri: import.meta.env.VITE_OIDC_REDIRECT_URI,
+  post_logout_redirect_uri: import.meta.env.VITE_OIDC_POST_LOGOUT_REDIRECT_URI,
   response_type: "code",
   scope:
     "openid profile roles catalog.api.read catalog.api.write community.api.write",

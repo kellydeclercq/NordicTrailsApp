@@ -3,12 +3,7 @@ import { WiDayCloudy } from "react-icons/wi";
 import { getWeatherDetails, getDayLabel } from "../../utils/weatherHelpers";
 import type { Daily } from "../../types/weather";
 
-//TODO: redirect via backend!
-//TODO: make sure backen gets correct coordinates, maybe add to trail model? (or calculate in backend on the fly?)
-//TODO: backend returns the weather data directly   (maybe add to trail model? or make separate endpoint?)
-//TODO: backend returns location name directly (maybe add to trail model? or make separate endpoint?)
-//TODO: Than use env variable for backend url
-//TODO: no template literal in axios call! 
+
 interface weatherProps
 {
   weather: Daily,

@@ -77,7 +77,7 @@ const AccountPage = () => {
               Saved Trails
             </button>
 
-            {!user.payingMember ? (
+            {!user.isPayingMember ? (
               <button
                 onClick={() => navigate("/membership")} // Pas pad aan naar je echte checkout/stripe pagina
                 className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-amber-950 py-2 px-5 rounded-full transition-all font-bold shadow-lg shadow-amber-900/20"
