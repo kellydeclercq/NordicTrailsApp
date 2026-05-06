@@ -1,7 +1,7 @@
 import { useAuth } from "react-oidc-context";
-import { useContext } from "react";
+
 import { useNavigate } from "react-router-dom";
-import { AuthContext } from "../contexts/AuthContext"; // Pas het pad aan naar jouw werkelijke locatie
+
 import {
   FaSignOutAlt,
   FaBookmark,
@@ -11,20 +11,23 @@ import {
   FaCampground,
   FaCheckCircle,
 } from "react-icons/fa";
+import { checkHasRole } from "../types/Authorization";
+
+
 
 const AccountPage = () => {
-  const { signoutRedirect } = useAuth();
+  const { signoutRedirect, isLoading, user,  } = useAuth();
   const navigate = useNavigate();
 
-  // Haal de ingelogde user uit jouw super-context!
-  const authContext = useContext(AuthContext);
+  const profile = user?.profile;
+
 
   const signOut = () => {
     signoutRedirect();
   };
 
   // 1. Laadscherm (als React Query nog bezig is het profiel op te halen)
-  if (authContext?.isLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center">
         <div className="text-[#a0f0a0] font-bold animate-pulse text-xl">
@@ -34,8 +37,7 @@ const AccountPage = () => {
     );
   }
 
-  
-  const user = authContext?.user;
+
   if (!user) {
     return (
       <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center text-white">
@@ -47,7 +49,6 @@ const AccountPage = () => {
   console.log("User object in AccountPage:", user);
 
   return (
-
     <div className="min-h-screen bg-[#0a0f1a] text-slate-300 pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16]">
       {/* --- HEADER & TOP KNOPPEN --- */}
       <div className="bg-[#111827] border-b border-slate-800 shadow-lg">
@@ -58,9 +59,9 @@ const AccountPage = () => {
             </div>
             <div>
               <h1 className="text-3xl font-extrabold text-white tracking-tight">
-                Welcome, {user.displayName}!
+                Welcome!
               </h1>
-              {user.isAdmin && (
+              {checkHasRole(profile, "admin") && (
                 <span className="inline-block mt-1 bg-red-900/50 text-red-400 text-xs font-bold px-2 py-1 rounded border border-red-700">
                   ADMINISTRATOR
                 </span>
@@ -77,7 +78,8 @@ const AccountPage = () => {
               Saved Trails
             </button>
 
-            {!user.isPayingMember ? (
+            {/*TODO call naar backend voor alles? paying member en phone number, ... */}
+            { user ? (
               <button
                 onClick={() => navigate("/membership")} // Pas pad aan naar je echte checkout/stripe pagina
                 className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-amber-950 py-2 px-5 rounded-full transition-all font-bold shadow-lg shadow-amber-900/20"
@@ -118,7 +120,7 @@ const AccountPage = () => {
                   Email
                 </p>
                 <p className="text-lg font-medium text-slate-200">
-                  {user.email}
+                  {}
                 </p>
               </div>
 
@@ -127,11 +129,9 @@ const AccountPage = () => {
                   Phone
                 </p>
                 <p className="text-lg font-medium text-slate-200">
-                  {user.phoneNumber || "No phone number added"}
+                  {"No phone number added"}
                 </p>
               </div>
-
-              
             </div>
           </div>
         </div>
@@ -184,7 +184,6 @@ const AccountPage = () => {
         </div>
       </div>
     </div>
-        
   );
 };
 

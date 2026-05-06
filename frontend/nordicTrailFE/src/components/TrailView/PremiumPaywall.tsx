@@ -1,19 +1,19 @@
 import { CiLock } from "react-icons/ci";
-import { useAuthorization } from "../../hooks/UseAuthorization";
 import { trailAxios } from "../../api/trailApi";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { usePayment } from "../../hooks/UsePayment"; // <-- Importeer je nieuwe hook
+import { useAuth } from "react-oidc-context";
 
 interface PremiumPaywallProps {
   trailId: number;
 }
 
 const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
-  const { user } = useAuthorization();
+  const { user } = useAuth();
 
   //payment hook
-  const { initiatePayment, isInitiatingPayment, isVerifyingPayment } =
+  const { initiatePayment, isInitiatingPayment} =
     usePayment();
     
 
@@ -56,26 +56,17 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
     },
   });
 
+  //TODO ophalen uit backend of hook die dit aangeeft
   const HandlePremiumClick = () => {
-    if (!user || !user.isPayingMember) {
-      initiatePayment(); 
-      return;
-    }
-    downloadPdfMutation.mutate();
+    // if (!user || !user.isPayingMember) {
+    //   initiatePayment(); 
+    //   return;
+    // }
+    // downloadPdfMutation.mutate();
   };
 
   return (
     <div className="relative mt-8 rounded-2xl overflow-hidden border border-slate-800 w-full group">
-      
-      {isVerifyingPayment && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/90 rounded-2xl backdrop-blur-sm">
-          <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-          <p className="text-emerald-500 font-bold animate-pulse">
-            Verifying your payment, please wait...
-          </p>
-        </div>
-      )}
-
       <img
         src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=800&auto=format&fit=crop"
         alt="Map View"
@@ -87,7 +78,8 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
           <CiLock />
         </div>
 
-        {user?.isPayingMember ? (
+{/*TODO user.Payingmember uit database ophalen */}
+        {user ? (
           <>
             <h3 className="text-white font-bold mb-2">
               You have access! Click to download PDF.

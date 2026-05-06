@@ -2,7 +2,7 @@ import { createContext, type PropsWithChildren } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { trailAxios } from "../api/trailApi";
 import type { Trail } from "../types";
-import { useAuthorization } from "../hooks/UseAuthorization";
+import { useAuth } from "react-oidc-context";
 
 interface SavedProps {
   savedTrails: Trail[];
@@ -14,42 +14,52 @@ interface SavedProps {
 // eslint-disable-next-line react-refresh/only-export-components
 export const SavedTrailsContext = createContext<SavedProps | null>(null);
 
+
 const SavedTrailsProvider = ({ children }: PropsWithChildren) => {
   const queryClient = useQueryClient();
 
-  const {user} = useAuthorization();
-  const userId = user?.id;
-
+  const { user } = useAuth();
+  const userId = user?.profile?.sub;
+  const token = user?.access_token; 
 
   const QUERY_KEY = ["savedTrails", userId];
 
   // GET
-  const { data: savedTrails = [], isLoading } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: QUERY_KEY,
-    queryFn: async () => {
-      const response = await trailAxios.get<Trail[]>(
-        `user/${userId}/saved-trails`,
-      );
-      return response.data;
-    },
-    enabled: !!userId, //pas doen als de userId beschikbaar is, anders krijg je een foutmelding omdat je een request doet met een undefined userId
+    // FIX: async toegevoegd en token veilig meegestuurd
+    queryFn: async () =>
+      await trailAxios.get<Trail[]>(`user/${userId}/saved-trails`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }),
+    enabled: !!userId && !!token, // Zeker weten dat beide er zijn voordat we fetchen
   });
 
-  // POST best altijd parameters in de body (REST)
+  // FIX: Voorkom de "undefined" crash als de data nog aan het laden is
+  const savedTrails = data?.data || [];
+
+  // POST
   const addMutation = useMutation({
-    mutationFn: (trailId: number) =>
-      trailAxios.post("user/saved-trails", { userId, trailId }),
+    // FIX: async toegevoegd en Authorization header meegegeven
+    mutationFn: async (trailId: number) =>
+      await trailAxios.post(
+        "user/saved-trails",
+        { userId, trailId },
+        { headers: { Authorization: `Bearer ${token}` } },
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
     },
   });
 
   // DELETE
-  // Je krijgt gewoon een ok terug: als lijst veranderd is, is de cache verouderd en moet dus de cache geupdate worden
-  //zonder invalidateQueries zou verwidjerde item op scherm blijven tot we pagina refreshen
   const deleteMutation = useMutation({
-    mutationFn: (trailId: number) =>
-      trailAxios.delete(`user/${userId}/saved-trails/${trailId}`),
+    mutationFn: async (trailId: number) =>
+      await trailAxios.delete(`user/${userId}/saved-trails/${trailId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
     },

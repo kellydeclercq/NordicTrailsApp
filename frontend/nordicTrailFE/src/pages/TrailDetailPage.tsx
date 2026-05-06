@@ -9,10 +9,11 @@ import TrailStats from "../components/TrailView/TrailStats";
 import TrailSidebar from "../components/TrailView/TrailSidebar";
 import WeatherComponent from "../components/TrailView/WeatherComponent";
 
-import { useAuthorization } from "../hooks/UseAuthorization";
 import { useSavedTrails } from "../hooks/UseSavedTrails";
 import { useDeleteTrail } from "../hooks/UseDeleteTrail";
 import { useTrailDetails } from "../hooks/UseTrailDetails"; 
+import { useAuth } from "react-oidc-context";
+import { checkHasRole } from "../types/Authorization";
 
 const TrailDetailPage = () => {
   const { trailId } = useParams();
@@ -20,7 +21,7 @@ const TrailDetailPage = () => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Auth & Actie hooks
-  const { user } = useAuthorization();
+  const { user } = useAuth();
   const { isSaved, toggleSaved } = useSavedTrails();
   const { handleDeleteClick, isDeleting } = useDeleteTrail();
 
@@ -156,7 +157,7 @@ console.log("Trail details:", trail);
               </div>
             )}
           </button>
-          {(user?.id == trail.createdByUserId || user?.isAdmin == true) && (
+          {(user?.profile?.sub == trail.createdByUserId || checkHasRole(user?.profile, "admin")) && (
             <button
               className={`bg-red-600 font-medium transition-colors duration-300 py-3 px-8 rounded-full text-center text-white shadow-lg hover:shadow-red-700/30 active:scale-95 flex-1 max-w-sm ${
                 isDeleting ? "opacity-50 cursor-not-allowed" : ""

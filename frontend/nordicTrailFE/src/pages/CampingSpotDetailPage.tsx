@@ -1,10 +1,10 @@
 import { useParams } from 'react-router'
-import { useAuthorization } from '../hooks/UseAuthorization';
+
 
 
 const CampingSpotDetailPage = () => {
     const {campingSpotId} = useParams();
-    const {user} = useAuthorization();
+
 
     //TODO get campingspot by id
 

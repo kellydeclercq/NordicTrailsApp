@@ -15,7 +15,6 @@ import TrailDetailPage from './pages/TrailDetailPage.tsx';
 import CampingSpotCreatingPage from './pages/CampingSpotCreatingPage.tsx';
 import CampingSpotDetailPage from './pages/CampingSpotDetailPage.tsx';
 import SavedTrailsProvider from './contexts/SavedTrailsContext.tsx';
-import AuthProvider from './contexts/AuthContext.tsx';
 import { AuthProvider as OidcProvider } from "react-oidc-context";
 
 const browserRouter = createBrowserRouter([
@@ -71,7 +70,6 @@ const browserRouter = createBrowserRouter([
 
 const queryClient = new QueryClient();
 
-console.log("client secret: " + import.meta.env.OIDC_CLIENT_SECRET);
 
 const oidcSettings = {
   authority: import.meta.env.VITE_OIDC_AUTHORITY,
@@ -90,11 +88,9 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <OidcProvider {...oidcSettings}>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
           <SavedTrailsProvider>
             <RouterProvider router={browserRouter} />
           </SavedTrailsProvider>
-        </AuthProvider>
       </QueryClientProvider>
     </OidcProvider>
   </StrictMode>,
