@@ -8,9 +8,13 @@ public class UserProfileEntity
 {
     [Key]
     public required string Id { get; set; } // PK,  uit Identity Server 
-    public required string DisplayName { get; set; } 
-    public required string Email { get; set; }
+    
+    [MaxLength(50), MinLength(3)] //TODO afdwingen frontend
+    public string? DisplayName { get; set; } 
     public required bool IsPayingMember { get; set; }
+    
+    [MaxLength(15), MinLength(5)] //depending on country but whatever in this case
+    public string? PhoneNumber { get; set; }
  
 
     [InverseProperty("SavedByUsers")] 

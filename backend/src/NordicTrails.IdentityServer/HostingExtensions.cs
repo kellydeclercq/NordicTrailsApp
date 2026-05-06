@@ -35,6 +35,7 @@ internal static class HostingExtensions
             .AddInMemoryApiScopes(Config.ApiScopes)
             .AddInMemoryClients(Config.Clients)
             .AddAspNetIdentity<ApplicationUser>();
+            
         
         builder.Services.AddAuthentication()
             .AddGoogle(options =>

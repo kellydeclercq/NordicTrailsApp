@@ -73,26 +73,33 @@ public class UserController(ITrailService trailService, IUserService userService
 
         if (userProfile == null)
         {
-            // eerst de Microsoft string, als die leeg is, check de ruwe OIDC string
-            var email = User.FindFirst(ClaimTypes.Email)?.Value
-                        ?? User.FindFirst("email")?.Value
-                        ?? "geen-email@gevonden.com";
-
-            var name = User.FindFirst(ClaimTypes.Name)?.Value
-                       ?? User.FindFirst("name")?.Value
-                       ?? $"Traveller_{Guid.NewGuid().ToString().Substring(0, 8)}";
-
+           //fallback in case IS fails and it doesnt add a user (normally not possible!!)
             userProfile = new UserProfile
             {
                 Id = userId,
-                DisplayName = name,
-                Email = email,
                 IsPayingMember = false,
             };
 
             await userService.CreateUserAsync(userProfile);
         }
         return Ok(userProfile);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateUser([FromBody] UserCreateRequestContract request ) 
+    {
+        var secret = Request.Headers["X-Internal-Secret"].FirstOrDefault();
+        if (secret != "JouwInternGeheim") //TODO: appsettings halen
+            return Unauthorized();
+        
+        var userProfile = new UserProfile
+        {
+            Id = request.IdentityId,
+            IsPayingMember = false,
+        };
+        var user = await userService.CreateUserAsync(userProfile);
+        if (user == null) return BadRequest("Could not create user in database.");
+        return CreatedAtAction(nameof(GetUserProfile), new { userId = user.Id }, userProfile);
     }
     
 }

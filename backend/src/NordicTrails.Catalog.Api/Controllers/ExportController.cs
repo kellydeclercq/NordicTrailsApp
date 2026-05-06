@@ -42,7 +42,7 @@ public class ExportController(IExportService exportService, IUserService userSer
             
         }
         
-        return Forbid("You are not authorized to generate PDF.");
+        return StatusCode(402, "You are not authorized to generate PDF."); // or Forbid 403?
        
     }
     
