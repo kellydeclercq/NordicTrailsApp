@@ -8,9 +8,7 @@ const LoginPage = () => {
   const handleRegisterClick = () => {
     // OIDC, via param oidc knows creating user is asked
     // when user signs in for the first time catalog will add user to database with basic rights
-    signinRedirect({ extraQueryParams: { prompt: "create" } });
-    //TODO doesnt work check out!
-  
+    signinRedirect({ extraQueryParams: { action: "register" } }); // made own "prompt" since IODC doenst have it
   };
 
   const handleLoginClick = () => {

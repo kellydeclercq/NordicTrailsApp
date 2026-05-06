@@ -94,11 +94,12 @@ public static class EntityMapping
         {
             Id = profile.Id,
             DisplayName = profile.DisplayName,
-            Email = profile.Email,
             IsPayingMember = profile.IsPayingMember,
             CreatedTrails = profile.CreatedTrails.Select(p => p.AsModel()).ToList(),
             CreatedCampingSpots = profile.CreatedCampingSpots.Select(cp => cp.AsModel()).ToList(),
-            savedTrails = profile.SavedTrails.Select(tr => tr.AsModel()).ToList()
+            SavedTrails = profile.SavedTrails.Select(tr => tr.AsModel()).ToList(),
+            PhoneNumber = profile.PhoneNumber
+            
         };
     }
     
@@ -109,11 +110,11 @@ public static class EntityMapping
         {
             Id = profile.Id,
             DisplayName = profile.DisplayName,
-            Email = profile.Email,
             IsPayingMember = profile.IsPayingMember,
             CreatedTrails = profile.CreatedTrails.Select(p => p.AsEntity()).ToList(),
             CreatedCampingSpots = profile.CreatedCampingSpots.Select(cp => cp.AsEntity()).ToList(),
-            SavedTrails = profile.savedTrails.Select(tr => tr.AsEntity()).ToList()
+            SavedTrails = profile.SavedTrails.Select(tr => tr.AsEntity()).ToList(),
+            PhoneNumber = profile.PhoneNumber
         };
     }
 }

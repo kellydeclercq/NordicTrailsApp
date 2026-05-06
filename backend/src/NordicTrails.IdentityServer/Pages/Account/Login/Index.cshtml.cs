@@ -49,6 +49,15 @@ public class Index : PageModel
 
     public async Task<IActionResult> OnGet(string? returnUrl)
     {
+        var context = await _interaction.GetAuthorizationContextAsync(returnUrl);
+
+        // We kijken nu of React de custom 'action' parameter heeft meegestuurd
+        if (context?.Parameters["action"] == "register")
+        {
+            // Stuur direct door naar jouw perfect opgezette Register pagina!
+            return RedirectToPage("/Account/Register/Index", new { returnUrl });
+        }
+        
         await BuildModelAsync(returnUrl);
             
         if (View.IsExternalLoginOnly)

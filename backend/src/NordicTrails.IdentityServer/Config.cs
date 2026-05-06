@@ -22,8 +22,8 @@ public static class Config
         {
             new ApiScope("community.api.read", "Leesrechten Community API"),
             new ApiScope("community.api.write", "Schrijfrechten Community API"),
-            new ApiScope("catalog.api.read", "Leesrechten Catalog API", new[] { JwtClaimTypes.Role, JwtClaimTypes.Name, JwtClaimTypes.Email }),
-            new ApiScope("catalog.api.write", "Schrijfrechten Catalog API", new[] { JwtClaimTypes.Role, JwtClaimTypes.Name, JwtClaimTypes.Email })
+            new ApiScope("catalog.api.read", "Leesrechten Catalog API", new[] { JwtClaimTypes.Role}),
+            new ApiScope("catalog.api.write", "Schrijfrechten Catalog API", new[] { JwtClaimTypes.Role})
             //hier roles toevoegen omdat anders deze niet werden mee verzonden in de token
         };
     
@@ -39,6 +39,7 @@ public static class Config
                 ClientName = "Catalog Backend API",
                 // login
                 AllowedGrantTypes = GrantTypes.ClientCredentials, 
+                
                 //TODO verplaats naar keyvault/keys
                 ClientSecrets = { new Secret("CatalogGeheim2026!".Sha256()) },
                 AllowedScopes = { "community.api.read" } 
