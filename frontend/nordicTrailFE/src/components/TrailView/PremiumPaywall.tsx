@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { usePayment } from "../../hooks/UsePayment"; // <-- Importeer je nieuwe hook
 import { useAuth } from "react-oidc-context";
+import { useUserProfile } from "../../hooks/useUserProfile";
 
 interface PremiumPaywallProps {
   trailId: number;
@@ -11,11 +12,10 @@ interface PremiumPaywallProps {
 
 const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
   const { user } = useAuth();
+  const { data, isLoading } = useUserProfile();
 
   //payment hook
-  const { initiatePayment, isInitiatingPayment} =
-    usePayment();
-    
+  const { initiatePayment, isInitiatingPayment } = usePayment();
 
   const downloadPdfMutation = useMutation({
     mutationFn: async () => {
@@ -56,14 +56,24 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
     },
   });
 
-  //TODO ophalen uit backend of hook die dit aangeeft
+  console.log(data?.isPayingMember);
+
   const HandlePremiumClick = () => {
-    // if (!user || !user.isPayingMember) {
-    //   initiatePayment(); 
-    //   return;
-    // }
-    // downloadPdfMutation.mutate();
+    if (!user || !data?.isPayingMember) {
+      initiatePayment();
+      return;
+    }
+    downloadPdfMutation.mutate();
   };
+
+  //loading state
+  if (isLoading) {
+    return (
+      <div className="relative mt-8 rounded-2xl border border-slate-800 p-8 flex items-center justify-center">
+        <p className="text-slate-400 animate-pulse">Verifying your access...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="relative mt-8 rounded-2xl overflow-hidden border border-slate-800 w-full group">
@@ -78,8 +88,7 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
           <CiLock />
         </div>
 
-{/*TODO user.Payingmember uit database ophalen */}
-        {user ? (
+        {data?.isPayingMember ? (
           <>
             <h3 className="text-white font-bold mb-2">
               You have access! Click to download PDF.
@@ -125,6 +134,6 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
       </div>
     </div>
   );
-};
+};;
 
 export default PremiumPaywall;

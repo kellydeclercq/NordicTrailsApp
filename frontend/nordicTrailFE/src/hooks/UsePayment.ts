@@ -1,7 +1,6 @@
-import { useEffect} from "react";
+import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-// Pas dit pad aan als dat nodig is
 import { trailAxios } from "../api/trailApi"; 
 import { useAuth } from "react-oidc-context";
 
@@ -15,37 +14,34 @@ export const usePayment = () => {
   const { user } = useAuth();
   const userId = user?.profile?.sub;
 
-  // Polling 
-  useEffect(() => {
-    // Start de timer/polling ALLEEN als we net terugkomen van een succesvolle betaling
-    if (paymentStatus === "success") {
-    
-      // TODO: HIER KOMT STRAKS JOUW DB CALL OF `signinSilent()` LOGICA!
-      const timeout = setTimeout(() => {
-        searchParams.delete("payment");
-        setSearchParams(searchParams, { replace: true });
-        alert(
-          "Verification is taking longer than expected. Please refresh the page or check your account status after a few minutes."
-        );
-      }, 10000);
+  const token = user?.access_token;
 
-      // Cleanup als component unmount
-      return () => {
-        clearTimeout(timeout);
-      };
+  // Polling 
+ useEffect(() => {
+    if (paymentStatus === "success") {  
+        // Verwijderd param uit URL: refresht niet opnieuw 
+        setSearchParams(prev => {
+            prev.delete("payment");
+            return prev;
+        });
     }
-  }, [paymentStatus, searchParams, setSearchParams]);
+}, [paymentStatus, setSearchParams]); 
 
   // Mutation
   const payWithStripeMutation = useMutation({
     mutationFn: async () => {
      
-      if (!userId) throw new Error("Gebruiker is niet ingelogd of ID ontbreekt.");
+      if (!userId || !token) throw new Error("Gebruiker is niet ingelogd of ID/Token ontbreekt.");
 
-      const currentUrl = window.location.origin + window.location.pathname;   
+      const currentUrl = window.location.origin + window.location.pathname;     
       const response = await trailAxios.post<PayWithStripeResponse>(
         `/payment/${userId}/create-session`,
-        { ReturnUrl: currentUrl }
+        { ReturnUrl: currentUrl }, 
+        { 
+          headers: { 
+            Authorization: `Bearer ${token}` 
+          } 
+        }
       );
       
       return response.data;
@@ -53,7 +49,7 @@ export const usePayment = () => {
     onSuccess: (data) => {
       const { url } = data;
       if (url) {
-        window.location.href = url; // Redirect naar Stripe Checkout
+        window.location.href = url;
       } else {
         console.error("Geen URL ontvangen van de backend.");
       }
@@ -64,7 +60,6 @@ export const usePayment = () => {
     },
   });
 
-  // Return object is nu volledig foutvrij
   return {
     initiatePayment: payWithStripeMutation.mutate,
     isInitiatingPayment: payWithStripeMutation.isPending,
