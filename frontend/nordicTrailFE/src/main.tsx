@@ -71,6 +71,8 @@ const browserRouter = createBrowserRouter([
 
 const queryClient = new QueryClient();
 
+console.log("client secret: " + import.meta.env.OIDC_CLIENT_SECRET);
+
 const oidcSettings = {
   authority: import.meta.env.VITE_OIDC_AUTHORITY,
   client_id: import.meta.env.VITE_OIDC_CLIENT_ID,
@@ -82,6 +84,7 @@ const oidcSettings = {
     "openid profile roles catalog.api.read catalog.api.write community.api.write",
   monitorSession: true,
 };
+
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

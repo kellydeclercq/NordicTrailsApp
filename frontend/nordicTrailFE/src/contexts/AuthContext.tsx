@@ -15,7 +15,8 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
   const userId = auth.user?.profile.sub;
 
   // Interceptor injecteert het token op het moment van de request zelf
-  // geen setState, geen race condition
+  //TODO dit werkt niet zo goed
+  // komt dit door de rerenders?
   useEffect(() => {
     const addToken = (
       config: InternalAxiosRequestConfig
@@ -51,7 +52,7 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
   } = useQuery({
     queryKey: ["userProfile", userId],
     queryFn: async () => {
-      if (!auth.user?.access_token) throw new Error("No access token found");
+      if (!auth.user?.access_token) throw new Error("No access token found"); //TODO necessary?
       const response = await trailAxios.get<UserProfile>(
         `/user/${userId}/profile`,
       );
