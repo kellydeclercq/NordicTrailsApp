@@ -11,6 +11,8 @@
 *appsettings.development.json
 *appsettings.Development.json
 *Appsettings.Development.json
+**/appsettings.Development.json
+**/appsettings.development.json
 # React
 **/build
 **/dist
