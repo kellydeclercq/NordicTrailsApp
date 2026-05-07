@@ -1,4 +1,6 @@
-﻿using NordicTrails.IdentityServer;
+﻿using Microsoft.EntityFrameworkCore;
+using NordicTrails.IdentityServer;
+using NordicTrails.IdentityServer.Data;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -20,15 +22,15 @@ try
     var app = builder
         .ConfigureServices()
         .ConfigurePipeline();
-
-    //TODO this seeding is only for the template to bootstrap the DB and users.
-    // in production you will likely want a different approach.
-    if (args.Contains("/seed"))
+    
+    //dit zorgt ervoor als je wijzigingen aan je databse hebt gebracht en je op andere databse terecht zou komen
+    //dat de migration toch nog eens wordt uitgevoerd
+    //wordt enkel uitgevoerd als migrations in code verschillen van database 
+    using (var scope = app.Services.CreateScope())
     {
-        Log.Information("Seeding database...");
-        SeedData.EnsureSeedData(app);
-        Log.Information("Done seeding database. Exiting.");
-        return;
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        context.Database.Migrate();
+        Log.Information("Database migrations applied successfully.");
     }
 
     app.Run();

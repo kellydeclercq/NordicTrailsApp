@@ -17,13 +17,17 @@ import {
 } from "react-icons/fa";
 import { checkHasRole } from "../types/Authorization";
 import { useUserProfile } from "../hooks/useUserProfile";
-import { ProfileSchema, useUpdateProfileMutation } from "../hooks/useUpdateProfileMutation";
-
+import {
+  ProfileSchema,
+  useUpdateProfileMutation,
+} from "../hooks/useUpdateProfileMutation";
+import { usePayment } from "../hooks/UsePayment";
 
 const AccountPage = () => {
   const { signoutRedirect, user } = useAuth();
   const { data, isLoading } = useUserProfile();
   const navigate = useNavigate();
+  const { initiatePayment, isInitiatingPayment } = usePayment();
 
   const [editingField, setEditingField] = useState<"name" | "phone" | null>(
     null,
@@ -73,7 +77,6 @@ const AccountPage = () => {
 
   return (
     <div className="min-h-screen bg-[#0a0f1a] text-slate-300 pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16]">
-      {/* --- HEADER & TOP KNOPPEN --- */}
       <div className="bg-[#111827] border-b border-slate-800 shadow-lg">
         <div className="max-w-7xl mx-auto p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-4">
@@ -101,13 +104,18 @@ const AccountPage = () => {
               Saved Trails
             </button>
 
-            {user ? (
+            {!data?.isPayingMember ? (
               <button
-                onClick={() => navigate("/membership")}
-                className="flex items-center gap-2 bg-linear-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-amber-950 py-2 px-5 rounded-full transition-all font-bold shadow-lg shadow-amber-900/20"
+                onClick={() => initiatePayment()} 
+                disabled={isInitiatingPayment} 
+                className={`flex items-center gap-2 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-amber-950 py-2 px-5 rounded-full transition-all font-bold shadow-lg shadow-amber-900/20 ${
+                  isInitiatingPayment ? "opacity-70 cursor-not-allowed" : ""
+                }`}
               >
-                <FaCrown />
-                Go Premium
+                <FaCrown
+                  className={isInitiatingPayment ? "animate-spin" : ""}
+                />
+                {isInitiatingPayment ? "Redirecting..." : "Go Premium"}
               </button>
             ) : (
               <div className="flex items-center gap-2 bg-emerald-900/30 text-[#a0f0a0] py-2 px-5 rounded-full border border-emerald-800 font-medium">

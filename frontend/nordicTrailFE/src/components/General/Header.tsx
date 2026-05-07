@@ -31,7 +31,7 @@ const Header = () => {
   };
 
   return (
-    <nav className="fixed top-0 w-full z-50 bg-slate-950 backdrop-blur-xl shadow-xl shadow-black/20 font-['Manrope',sans-serif]">   
+    <nav className="fixed top-0 w-full z-50 bg-slate-950 backdrop-blur-xl shadow-xl shadow-iblack/20 font-['Manrope',sans-serif]">   
       <div className="flex justify-between items-center px-4 md:px-8 h-20 max-w-full">
         <div className="text-2xl font-bold tracking-tighter text-emerald-400">
           <Link to="/" onClick={closeMenu}>

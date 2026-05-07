@@ -10,7 +10,7 @@ namespace NordicTrails.Catalog.Api.Controllers;
 
 [ApiController]
 [Route("user")]
-public class UserController(ITrailService trailService, IUserService userService) : ControllerBase
+public class UserController(ITrailService trailService, IUserService userService, IConfiguration configuration) : ControllerBase
 {
 
     
@@ -84,14 +84,14 @@ public class UserController(ITrailService trailService, IUserService userService
         }
         return Ok(userProfile);
     }
-
-    //TODO hier nodig komt van identity server deze call?
-   // [Authorize]
+    
+    
     [HttpPost]
     public async Task<IActionResult> CreateUser([FromBody] UserCreateRequestContract request ) 
     {
         var secret = Request.Headers["X-Internal-Secret"].FirstOrDefault();
-        if (secret != "JouwInternGeheim") //TODO: appsettings halen
+        var expectedSecret = configuration["SecuritySettings:UserSyncSecret"];
+        if (string.IsNullOrEmpty(secret) || secret != expectedSecret)
             return Unauthorized();
         
         var userProfile = new UserProfile
