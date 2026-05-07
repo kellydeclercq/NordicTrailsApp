@@ -1,6 +1,7 @@
 import { useAuth } from "react-oidc-context";
-
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useFormik } from "formik";
 
 import {
   FaSignOutAlt,
@@ -10,23 +11,48 @@ import {
   FaRoute,
   FaCampground,
   FaCheckCircle,
+  FaPencilAlt,
+  FaTimes,
+  FaSave,
 } from "react-icons/fa";
 import { checkHasRole } from "../types/Authorization";
-
+import { useUserProfile } from "../hooks/useUserProfile";
+import { ProfileSchema, useUpdateProfileMutation } from "../hooks/useUpdateProfileMutation";
 
 
 const AccountPage = () => {
-  const { signoutRedirect, isLoading, user,  } = useAuth();
+  const { signoutRedirect, user } = useAuth();
+  const { data, isLoading } = useUserProfile();
   const navigate = useNavigate();
 
+  const [editingField, setEditingField] = useState<"name" | "phone" | null>(
+    null,
+  );
   const profile = user?.profile;
 
+  const updateProfileMutation = useUpdateProfileMutation(() => {
+    setEditingField(null);
+  });
+
+  const formik = useFormik({
+    enableReinitialize: true,
+    initialValues: {
+      displayName: data?.displayName || "",
+      phoneNumber: data?.phoneNumber || "",
+    },
+    validationSchema: ProfileSchema,
+    onSubmit: (values) => {
+      updateProfileMutation.mutate({
+        displayName: values.displayName,
+        phoneNumber: values.phoneNumber,
+      });
+    },
+  });
 
   const signOut = () => {
     signoutRedirect();
   };
 
-  // 1. Laadscherm (als React Query nog bezig is het profiel op te halen)
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center">
@@ -37,7 +63,6 @@ const AccountPage = () => {
     );
   }
 
-
   if (!user) {
     return (
       <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center text-white">
@@ -45,8 +70,6 @@ const AccountPage = () => {
       </div>
     );
   }
-
-  console.log("User object in AccountPage:", user);
 
   return (
     <div className="min-h-screen bg-[#0a0f1a] text-slate-300 pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16]">
@@ -59,7 +82,7 @@ const AccountPage = () => {
             </div>
             <div>
               <h1 className="text-3xl font-extrabold text-white tracking-tight">
-                Welcome!
+                Welcome {data?.displayName}!
               </h1>
               {checkHasRole(profile, "admin") && (
                 <span className="inline-block mt-1 bg-red-900/50 text-red-400 text-xs font-bold px-2 py-1 rounded border border-red-700">
@@ -78,11 +101,10 @@ const AccountPage = () => {
               Saved Trails
             </button>
 
-            {/*TODO call naar backend voor alles? paying member en phone number, ... */}
-            { user ? (
+            {user ? (
               <button
-                onClick={() => navigate("/membership")} // Pas pad aan naar je echte checkout/stripe pagina
-                className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-amber-950 py-2 px-5 rounded-full transition-all font-bold shadow-lg shadow-amber-900/20"
+                onClick={() => navigate("/membership")}
+                className="flex items-center gap-2 bg-linear-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-amber-950 py-2 px-5 rounded-full transition-all font-bold shadow-lg shadow-amber-900/20"
               >
                 <FaCrown />
                 Go Premium
@@ -105,40 +127,135 @@ const AccountPage = () => {
         </div>
       </div>
 
-      {/* --- HOOFD CONTENT GRID --- */}
       <div className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8 mt-4">
-        {/* LINKER KOLOM: Profiel Informatie */}
+        {/* Profiel  */}
         <div className="lg:col-span-1 space-y-6">
           <div className="bg-black/20 border border-slate-800 rounded-2xl p-6 shadow-xl">
             <h2 className="text-xl font-bold text-white mb-6 border-b border-slate-700 pb-2">
               Profile Details
             </h2>
 
-            <div className="space-y-4">
+            <form onSubmit={formik.handleSubmit} className="space-y-6">
               <div>
-                <p className="text-sm text-slate-500 uppercase font-semibold tracking-wider">
-                  Email
+                <p className="text-sm text-slate-500 uppercase font-semibold tracking-wider mb-1">
+                  Username
                 </p>
-                <p className="text-lg font-medium text-slate-200">
-                  {}
-                </p>
+                <div className="flex items-center gap-3">
+                  {editingField === "name" ? (
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          {...formik.getFieldProps("displayName")}
+                          className="bg-slate-800 text-white border border-emerald-500 rounded px-3 py-1 w-full focus:outline-hidden"
+                          autoFocus
+                        />
+                        <button
+                          type="submit"
+                          disabled={
+                            updateProfileMutation.isPending || !formik.isValid
+                          }
+                          className="text-emerald-400 hover:text-emerald-300 p-2 bg-emerald-900/30 rounded"
+                        >
+                          <FaSave />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            formik.resetForm();
+                            setEditingField(null);
+                          }}
+                          className="text-red-400 hover:text-red-300 p-2 bg-red-900/30 rounded"
+                        >
+                          <FaTimes />
+                        </button>
+                      </div>
+                      {formik.touched.displayName &&
+                      formik.errors.displayName ? (
+                        <div className="text-red-500 text-xs mt-1">
+                          {formik.errors.displayName as string}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-lg font-medium text-slate-200">
+                        {data?.displayName || "Choose username"}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setEditingField("name")}
+                        className="text-slate-400 hover:text-emerald-400 p-2"
+                      >
+                        <FaPencilAlt />
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
 
               <div>
-                <p className="text-sm text-slate-500 uppercase font-semibold tracking-wider">
+                <p className="text-sm text-slate-500 uppercase font-semibold tracking-wider mb-1">
                   Phone
                 </p>
-                <p className="text-lg font-medium text-slate-200">
-                  {"No phone number added"}
-                </p>
+                <div className="flex items-center gap-3">
+                  {editingField === "phone" ? (
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          {...formik.getFieldProps("phoneNumber")}
+                          className="bg-slate-800 text-white border border-emerald-500 rounded px-3 py-1 w-full focus:outline-hidden"
+                          autoFocus
+                        />
+                        <button
+                          type="submit"
+                          disabled={
+                            updateProfileMutation.isPending || !formik.isValid
+                          }
+                          className="text-emerald-400 hover:text-emerald-300 p-2 bg-emerald-900/30 rounded"
+                        >
+                          <FaSave />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            formik.resetForm();
+                            setEditingField(null);
+                          }}
+                          className="text-red-400 hover:text-red-300 p-2 bg-red-900/30 rounded"
+                        >
+                          <FaTimes />
+                        </button>
+                      </div>
+                      {formik.touched.phoneNumber &&
+                      formik.errors.phoneNumber ? (
+                        <div className="text-red-500 text-xs mt-1">
+                          {formik.errors.phoneNumber as string}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-lg font-medium text-slate-200">
+                        {data?.phoneNumber || "No phone number added"}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setEditingField("phone")}
+                        className="text-slate-400 hover:text-emerald-400 p-2"
+                      >
+                        <FaPencilAlt />
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
-            </div>
+            </form>
           </div>
         </div>
 
-        {/* RECHTER KOLOM: Gemaakte Content */}
         <div className="lg:col-span-2 space-y-8">
-          {/* SECTIE: Mijn Trails */}
           <div className="bg-black/20 border border-slate-800 rounded-2xl p-6 shadow-xl">
             <div className="flex items-center gap-3 mb-6 border-b border-slate-700 pb-2">
               <FaRoute className="text-2xl text-[#a0f0a0]" />
@@ -147,7 +264,6 @@ const AccountPage = () => {
               </h2>
             </div>
 
-            {/* TODO: Vervang dit door een map() over de data van je trail API */}
             <div className="bg-[#111827] border border-slate-700/50 border-dashed rounded-xl p-8 text-center flex flex-col items-center justify-center">
               <p className="text-slate-400 mb-4">
                 You haven't created any trails yet.
@@ -161,7 +277,6 @@ const AccountPage = () => {
             </div>
           </div>
 
-          {/* SECTIE: Mijn Campspots */}
           <div className="bg-black/20 border border-slate-800 rounded-2xl p-6 shadow-xl">
             <div className="flex items-center gap-3 mb-6 border-b border-slate-700 pb-2">
               <FaCampground className="text-2xl text-amber-400" />
@@ -170,11 +285,10 @@ const AccountPage = () => {
               </h2>
             </div>
 
-            {/* TODO: Vervang dit door een map() over de data van je campspot API */}
             <div className="bg-[#111827] border border-slate-700/50 border-dashed rounded-xl p-8 text-center flex flex-col items-center justify-center">
               <p className="text-slate-400 mb-4">No campspots added yet.</p>
               <button
-                onClick={() => navigate("/create-campspot")} // Verander pad indien nodig
+                onClick={() => navigate("/create-campspot")}
                 className="bg-amber-600 hover:bg-amber-500 text-white font-medium py-2 px-6 rounded-full transition-colors"
               >
                 Add a campspot

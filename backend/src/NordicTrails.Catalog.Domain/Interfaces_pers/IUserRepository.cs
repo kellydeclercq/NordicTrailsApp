@@ -1,3 +1,4 @@
+using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Model;
 
 namespace NordicTrails.Catalog.Domain.Interfaces_pers;
@@ -7,4 +8,5 @@ public interface IUserRepository
     Task<UserProfile?> GetUserByIdAsync(string userId);
     Task<UserProfile?> CreateUserAsync(UserProfile userProfile);
     Task<UserProfile?> UpgradeToPremiumAsync(string userId);
+    Task<bool> UpdateUserInfoAsync(UpdateProfileDto dto, string userId);
 }

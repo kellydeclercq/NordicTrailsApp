@@ -1,4 +1,5 @@
 using System.Data;
+using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Domain.Interfaces_pers;
 using NordicTrails.Catalog.Domain.Interfaces;
 using NordicTrails.Catalog.Domain.Model;
@@ -12,15 +13,20 @@ public class UserService(IUserRepository repo): IUserService
         return await repo.UpgradeToPremiumAsync(userId);
     }
 
-    public Task<UserProfile?> GetUserByIdAsync(string userId)
+    public async Task<UserProfile?> GetUserByIdAsync(string userId)
     {
-       return repo.GetUserByIdAsync( userId);
+       return await repo.GetUserByIdAsync( userId);
        //TODO mappen naar contract
     }
 
-    public Task<UserProfile?> CreateUserAsync(UserProfile userProfile)
+    public async Task<UserProfile?> CreateUserAsync(UserProfile userProfile)
     {
-        return repo.CreateUserAsync(userProfile);
+        return await repo.CreateUserAsync(userProfile);
         //TODO mappen naar contract
+    }
+
+    public async Task UpdateUserInfoAsync(UpdateProfileDto dto, string userId)
+    {
+        await repo.UpdateUserInfoAsync(dto, userId);
     }
 }

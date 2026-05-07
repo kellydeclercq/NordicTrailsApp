@@ -10,7 +10,7 @@ import TrailSidebar from "../components/TrailView/TrailSidebar";
 import WeatherComponent from "../components/TrailView/WeatherComponent";
 
 import { useSavedTrails } from "../hooks/UseSavedTrails";
-import { useDeleteTrail } from "../hooks/UseDeleteTrail";
+import { useDeleteTrail } from "../hooks/useDeleteTrail";
 import { useTrailDetails } from "../hooks/UseTrailDetails"; 
 import { useAuth } from "react-oidc-context";
 import { checkHasRole } from "../types/Authorization";

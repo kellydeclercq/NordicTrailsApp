@@ -85,6 +85,8 @@ public class UserController(ITrailService trailService, IUserService userService
         return Ok(userProfile);
     }
 
+    //TODO hier nodig komt van identity server deze call?
+   // [Authorize]
     [HttpPost]
     public async Task<IActionResult> CreateUser([FromBody] UserCreateRequestContract request ) 
     {
@@ -102,4 +104,20 @@ public class UserController(ITrailService trailService, IUserService userService
         return CreatedAtAction(nameof(GetUserProfile), new { userId = user.Id }, userProfile);
     }
     
+    [Authorize(Policy = "CatalogWritePolicy")]
+    [HttpPatch("profile")] // Zorg dat de route klopt met je frontend
+    public async Task<IActionResult> UpdateUserInfo([FromBody] UpdateProfileDto dto)
+    {
+        // Haal het ID op van de ingelogde gebruiker uit het JWT token
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (userId == null) return Unauthorized();
+        
+        var user = await userService.GetUserByIdAsync(userId);
+        if (user == null) return NotFound("User not found.");
+        
+        await userService.UpdateUserInfoAsync(dto, userId);
+    
+        return Ok(new { message = "Profile update succes!" });
+    }
+
 }
