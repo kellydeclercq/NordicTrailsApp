@@ -18,17 +18,20 @@ public class IndexModel : PageModel
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IIdentityServerInteractionService _interaction;
     private readonly IHttpClientFactory _clientFactory;
+    private readonly IConfiguration _configuration;
 
     public IndexModel(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         IIdentityServerInteractionService interaction,
-        IHttpClientFactory clientFactory)
+        IHttpClientFactory clientFactory,
+        IConfiguration configuration)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _interaction = interaction;
         _clientFactory = clientFactory;
+        _configuration = configuration;
     }
 
     [BindProperty]
@@ -76,15 +79,15 @@ public class IndexModel : PageModel
             if (result.Succeeded)
             {
                 var httpClient = _clientFactory.CreateClient();
-    
-                var baseUrl = "http://localhost:5175"; //TODO Catalog URL appsettings
+                var baseUrl = _configuration["CatalogApiOptions:BaseUrl"]; 
+                var internalSecret = _configuration["CatalogApiOptions:InternalSecret"];
     
                 bool catalogSuccess;
                 try
                 {
                     // Geen token nodig — interne call van Identity Server naar Catalog
-                    // gedeelde secret header toe als beveiliging
-                    httpClient.DefaultRequestHeaders.Add("X-Internal-Secret", "JouwInternGeheim");
+                    // gedeelde secret header toe als beveiliging via de configuratie variabele
+                    httpClient.DefaultRequestHeaders.Add("X-Internal-Secret", internalSecret);
         
                     var response = await httpClient.PostAsJsonAsync(
                         $"{baseUrl}/user",

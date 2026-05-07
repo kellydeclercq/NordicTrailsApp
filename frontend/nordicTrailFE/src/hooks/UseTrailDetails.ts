@@ -25,23 +25,18 @@ const auth = useAuth();
 
   const trail = trailData?.data;
 
-  
-  // const { data: coords, isLoading: isCoordsLoading } = useQuery({
-  //   queryKey: ["gpx-coords", trail?.gpxBlobName],
-  //   queryFn: () => getTrailCoordinates(trail!.gpxBlobName!),
-  //   enabled: !!trail?.gpxBlobName,
-  // });
 
- 
+
+ const url = import.meta.env.VITE_TRAIL_API_URL
   
   const headerImageUrl =
     trail?.picturesBlobNames?.length && trail.picturesBlobNames.length > 0
-      ? `http://localhost:5175/trails/photos/${trail.picturesBlobNames[0]}`
+      ? `${url}/trails/photos/${trail.picturesBlobNames[0]}`
       : placeHolderbg;
 
   const galleryImages =
     trail?.picturesBlobNames?.map((blobName) => {
-      const photoUrl = `http://localhost:5175/trails/photos/${blobName}`;
+      const photoUrl = `${url}/trails/photos/${blobName}`;
       return {
         original: photoUrl,
         thumbnail: photoUrl,

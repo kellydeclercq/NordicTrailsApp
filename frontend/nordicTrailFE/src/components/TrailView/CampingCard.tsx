@@ -1,15 +1,17 @@
 import React from "react";
-import type { CampingSpot } from "../types";
 import { NavLink } from "react-router";
+import type { CampingSpot } from "../../types";
 
 interface CampingCardProps {
   camping: CampingSpot;
 }
 
+const url = import.meta.env.VITE_TRAIL_API_URL
+
 const CampingCard = ({ camping }: CampingCardProps) => {
   const imageUrl =
     camping.photoIds?.length > 0
-      ? `http://localhost:5175/trails/photos/${camping.photoIds[0]}`
+      ? `${url}/trails/photos/${camping.photoIds[0]}`
       : "https://via.placeholder.com/150/111827/a0f0a0?text=No+Image";
 
   return (

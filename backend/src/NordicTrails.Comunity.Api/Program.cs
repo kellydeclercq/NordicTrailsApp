@@ -11,7 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 builder.Services.Configure<CosmosDbOptions>(
-    builder.Configuration.GetSection(nameof(CosmosDbOptions)) //TODO checken of het werkt met nameof
+    builder.Configuration.GetSection(nameof(CosmosDbOptions)) 
 );
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IReviewRepository, CosmosReviewRepository>();
@@ -20,8 +20,7 @@ builder.Services.AddScoped<IReviewRepository, CosmosReviewRepository>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options => 
     {
-        //TODO uithalen en in keyvault
-        options.Authority = "https://localhost:5001"; 
+        options.Authority = builder.Configuration["IdentityOptions:Authority"]; 
         options.TokenValidationParameters.ValidateAudience = false; 
     });
 //check
@@ -37,12 +36,14 @@ builder.Services.AddAuthorizationBuilder()
         policy.RequireClaim("scope", "community.api.write");
     });
 
+var allowedOrigins = builder.Configuration.GetSection("FrontendOptions:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend",
         policy =>
         {
-            policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+            policy.WithOrigins(allowedOrigins)
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         });

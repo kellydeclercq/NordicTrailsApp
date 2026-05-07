@@ -17,11 +17,14 @@ import CampingSpotDetailPage from './pages/CampingSpotDetailPage.tsx';
 import SavedTrailsProvider from './contexts/SavedTrailsContext.tsx';
 import { AuthProvider as OidcProvider } from "react-oidc-context";
 
+//savedtrailsprovider in rpotectetroute, andeers calls naar BE zonder deftige jwt token
 const browserRouter = createBrowserRouter([
   {
     element: (
       <ProtectedRoute>
-        <RootLayout />
+        <SavedTrailsProvider>
+          <RootLayout />
+        </SavedTrailsProvider>
       </ProtectedRoute>
     ),
     children: [
@@ -51,20 +54,17 @@ const browserRouter = createBrowserRouter([
       },
       {
         path: "trails/:trailId/campingspots/create",
-        element:<CampingSpotCreatingPage/>
+        element: <CampingSpotCreatingPage />,
       },
       {
         path: "/campings/:campingSpotId",
-        element: <CampingSpotDetailPage/>
-      }
+        element: <CampingSpotDetailPage />,
+      },
     ],
   },
   {
     path: "/login",
     element: <LoginPage />,
-  },
-  {
-    path: "/auth", //TODO
   },
 ]);
 
@@ -87,10 +87,8 @@ const oidcSettings = {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <OidcProvider {...oidcSettings}>
-      <QueryClientProvider client={queryClient}>
-          <SavedTrailsProvider>
-            <RouterProvider router={browserRouter} />
-          </SavedTrailsProvider>
+      <QueryClientProvider client={queryClient}>        
+            <RouterProvider router={browserRouter} />        
       </QueryClientProvider>
     </OidcProvider>
   </StrictMode>,

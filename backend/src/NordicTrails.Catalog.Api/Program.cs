@@ -23,7 +23,7 @@ StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
 
 builder.Services.AddHttpClient(); 
 builder.Services.AddHttpClient<IExternalApiService, ExternalApiService>();
-// builder.Services.AddProblemDetails();
+
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -46,12 +46,13 @@ builder.Services.Configure<CommunityApiOptions>(
 builder.Services.Configure<BlobOptions>(
     builder.Configuration.GetSection("BlobConfiguration")); 
 
+var allowedOrigins = builder.Configuration.GetSection("FrontendOptions:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend",
         policy =>
         {
-            policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+            policy.WithOrigins(allowedOrigins) 
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         });
@@ -62,8 +63,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options => 
     {
-        //TODO in appsettingq/keyvaulkt zetten
-        options.Authority = "https://localhost:5001"; 
+        options.Authority = builder.Configuration["IdentityOptions:Authority"]; 
         options.TokenValidationParameters.ValidateAudience = false; 
         options.TokenValidationParameters.RoleClaimType = "role";
     });

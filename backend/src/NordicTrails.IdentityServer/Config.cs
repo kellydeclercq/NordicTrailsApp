@@ -1,6 +1,7 @@
 ﻿using Duende.IdentityServer;
 using Duende.IdentityServer.Models;
 using IdentityModel;
+using Microsoft.Extensions.Configuration; // Voeg deze toe
 
 namespace NordicTrails.IdentityServer;
 
@@ -24,39 +25,36 @@ public static class Config
             new ApiScope("community.api.write", "Schrijfrechten Community API"),
             new ApiScope("catalog.api.read", "Leesrechten Catalog API", new[] { JwtClaimTypes.Role}),
             new ApiScope("catalog.api.write", "Schrijfrechten Catalog API", new[] { JwtClaimTypes.Role})
-            //hier roles toevoegen omdat anders deze niet werden mee verzonden in de token
         };
     
-    
 
-    public static IEnumerable<Client> Clients =>
-        new Client[]
+    public static IEnumerable<Client> GetClients(IConfiguration config)
+    {
+        var webAppBaseUrl = config["IdentitySettings:WebAppBaseUrl"];
+        Console.WriteLine($"--- DEBUG CORS URL: {webAppBaseUrl} ---");
+
+        return new Client[]
         {
-            // Catalog roept Community aan
             new Client
             {
                 ClientId = "catalog-api-client",
                 ClientName = "Catalog Backend API",
-                // login
                 AllowedGrantTypes = GrantTypes.ClientCredentials, 
                 
-                //TODO verplaats naar keyvault/keys
-                ClientSecrets = { new Secret("CatalogGeheim2026!".Sha256()) },
+                // Lees secret uit config en hash het
+                ClientSecrets = { new Secret(config["IdentitySettings:CatalogApiSecret"].Sha256()) },
                 AllowedScopes = { "community.api.read" } 
             },
 
-            
-            // Web/UI Client
             new Client
             {
                 ClientId = "webapp-client",
                 ClientName = "Nordic Trails Web App",
-                // Code flow is vereist voor interactieve applicaties waar een mens inlogt
                 AllowedGrantTypes = GrantTypes.Code, 
                 AlwaysIncludeUserClaimsInIdToken = true,
-                ClientSecrets = { new Secret("NordicTrailsWebSecret".Sha256()) },
                 
-                // app mag inloggen, rollen zien, en connectie met beide api's hebben 
+                ClientSecrets = { new Secret(config["IdentitySettings:WebAppSecret"].Sha256()) },
+                
                 AllowedScopes = {
                     IdentityServerConstants.StandardScopes.OpenId,
                     IdentityServerConstants.StandardScopes.Profile,
@@ -66,11 +64,10 @@ public static class Config
                     "community.api.write"
                 },
                 
-                //TODO eruit halen + beveiligen
-               //TODO checken
-               RedirectUris = { "http://localhost:5173", "http://localhost:5173/" }, 
-               PostLogoutRedirectUris = { "http://localhost:5173/login", "http://localhost:5173" }, 
-               AllowedCorsOrigins = { "http://localhost:5173" }
+               RedirectUris = { webAppBaseUrl, $"{webAppBaseUrl}/" }, 
+               PostLogoutRedirectUris = { $"{webAppBaseUrl}/login", webAppBaseUrl }, 
+               AllowedCorsOrigins = { webAppBaseUrl }
             }
         };
+    }
 }

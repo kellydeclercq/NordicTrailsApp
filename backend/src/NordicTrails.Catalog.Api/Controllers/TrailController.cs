@@ -13,7 +13,7 @@ namespace NordicTrails.Catalog.Api.Controllers;
 
 [ApiController]
 [Route("trails")]
-public class TrailController(ITrailService trailService, IHttpClientFactory clientFactory, IOptions<CommunityApiOptions> communityOptions) : ControllerBase
+public class TrailController(ITrailService trailService, IHttpClientFactory clientFactory, IOptions<CommunityApiOptions> communityOptions, IConfiguration configuration) : ControllerBase
 {
     //TODO authorization toepassen!
     //[Authorize(Policy = "CatalogReadPolicy")]
@@ -63,8 +63,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         try 
         {
             // Haal Identity Server Discovery Document op
-            //TODO eruit halen en ophalen uit appsettings/keyvault later
-            var isUrl = "https://localhost:5001"; 
+            var isUrl = configuration["IdentityOptions:Authority"];
             var disco = await httpClient.GetDiscoveryDocumentAsync(isUrl);
             if (disco.IsError) throw new Exception(disco.Error);
             
@@ -72,7 +71,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
             {
                 Address = disco.TokenEndpoint,
                 ClientId = "catalog-api-client",
-                ClientSecret = "CatalogGeheim2026!", //TODO KeyVault of AppSettings!
+                ClientSecret = configuration["IdentitySettings:CatalogApiSecret"], 
                 Scope = "community.api.read"
             });
             if (tokenResponse.IsError) throw new Exception(tokenResponse.Error);
