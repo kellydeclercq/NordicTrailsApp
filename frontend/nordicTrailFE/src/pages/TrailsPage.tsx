@@ -7,7 +7,7 @@ const TrailsPage = () => {
   // zoekopdracht die naar de backend gaat
   const [activeSearch, setActiveSearch] = useState("");
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch: React.SubmitEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault(); // voorkomt herlading bij enter
     setActiveSearch(searchInput); // Activeer de zoekopdracht
   };
