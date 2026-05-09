@@ -1,9 +1,11 @@
 # MacOS
 **/.DS_Store
+
 # IDEs
 **/.idea
 **/.vs
 **/.vscode
+
 # .Net
 **/bin
 **/obj
@@ -13,9 +15,13 @@
 *Appsettings.Development.json
 **/appsettings.Development.json
 **/appsettings.development.json
-# React
+
+# React & Node
+**/node_modules
 **/build
 **/dist
 **/out
-# react 
-*.env
+
+# Environment Variabelen
+*.env*
+!.env.production
