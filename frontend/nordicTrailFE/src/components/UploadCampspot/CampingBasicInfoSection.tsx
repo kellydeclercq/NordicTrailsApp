@@ -1,8 +1,8 @@
 import { HiOutlineInformationCircle } from "react-icons/hi";
 import {
-  campingTypes,
   type CampingFormSectionProps,
 } from "../../types/campingSpot";
+import { campingTypes } from "../../types/index";
 
 const CampingBasicInfoSection = ({ formik }: CampingFormSectionProps) => {
   return (

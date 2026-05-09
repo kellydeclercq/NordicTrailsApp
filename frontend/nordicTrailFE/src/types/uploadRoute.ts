@@ -1,14 +1,14 @@
 import type { FormikProps } from "formik";
 import * as Yup from "yup";
+import type { DifficultyLevel } from ".";
 
-export const difficultyValues = ["Easy", "Moderate", "Hard", "Extreme"] as const; //TODO out of frontend and get from backend! + nu is die readonly door const
-export type DifficultyType = typeof difficultyValues[number];
+
 
 export interface TrailFormValues {
   title: string;
   shortDescription: string;
   distanceInKm: number | "";
-  difficulty: DifficultyType;
+  difficulty: DifficultyLevel;
   gpxFile: File | null;
   pictures: File[];
   latitude: number | null;  

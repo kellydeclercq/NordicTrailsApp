@@ -1,6 +1,7 @@
 import { type FormikProps } from "formik";
 import { HiOutlineInformationCircle } from "react-icons/hi";
-import { difficultyValues, type TrailFormValues } from "../../types/uploadRoute";
+import {type TrailFormValues } from "../../types/uploadRoute";
+import { difficultyValues } from "../../types/index";
 
 interface FormSectionProps {
   formik: FormikProps<TrailFormValues>;
@@ -16,7 +17,7 @@ const BasicInfoSection = ({ formik }: FormSectionProps) => {
       </div>
 
       <div className="space-y-4">
-        {/* Title */}
+      
         <div>
           <label className="block text-sm text-gray-400 mb-1">
             Title of the trail
@@ -37,7 +38,7 @@ const BasicInfoSection = ({ formik }: FormSectionProps) => {
           )}
         </div>
 
-        {/* Description */}
+       
         <div>
           <label className="block text-sm text-gray-400 mb-1">
             Description

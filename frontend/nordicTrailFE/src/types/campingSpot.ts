@@ -1,8 +1,8 @@
 import * as Yup from "yup";
+import type { FormikProps } from "formik";
+import type { CampingType } from ".";
 
-// Mock van je C# Enum
-export const campingTypes = ["Tent", "Camper", "Both"] as const;
-export type CampingType = typeof campingTypes[number];
+
 
 export interface CampingSpotFormValues {
   name: string;
@@ -37,7 +37,7 @@ export const CampingSpotSchema = Yup.object().shape({
   campingType: Yup.string().required("Camping type is required"), //TODO checken met backend
 });
 
-import type { FormikProps } from "formik";
+
 
 export interface CampingFormSectionProps {
   formik: FormikProps<CampingSpotFormValues>;

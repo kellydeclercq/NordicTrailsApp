@@ -1,7 +1,11 @@
 import type { Daily } from "./weather";
 
-export type DifficultyLevel = "Easy" | "Moderate" | "Hard" | "Extreme";
-export type CampingType = "Tent" | "Camper" | "Both";
+
+export const difficultyValues = ["Easy", "Moderate", "Hard", "Extreme"] as const;
+export type DifficultyLevel = typeof difficultyValues[number];
+
+export const campingTypes = ["Tent", "Camper", "Both"] as const;
+export type CampingType = typeof campingTypes[number];
 
 export interface Trail {
   trailId: number;
