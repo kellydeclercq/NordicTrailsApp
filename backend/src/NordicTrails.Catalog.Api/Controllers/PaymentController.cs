@@ -92,7 +92,6 @@ public class PaymentController(IUserService userService, IConfiguration configur
     [HttpPost("webhook")]
     public async Task<IActionResult> StripeWebhook()
     {
-        //TODO dit is tijdelijke zolang ik local host ben. Eens ik deploy zal dit niet meer werken.
         //dan heb ik vaste endpointSecret die ik dan best in secrets steek
         string endpointSecret = configuration["Stripe:WebhookSecret"];
         

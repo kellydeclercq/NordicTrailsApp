@@ -74,13 +74,12 @@ const queryClient = new QueryClient();
 const oidcSettings = {
   authority: import.meta.env.VITE_OIDC_AUTHORITY,
   client_id: import.meta.env.VITE_OIDC_CLIENT_ID,
-  client_secret: import.meta.env.VITE_OIDC_CLIENT_SECRET, 
   redirect_uri: import.meta.env.VITE_OIDC_REDIRECT_URI,
   post_logout_redirect_uri: import.meta.env.VITE_OIDC_POST_LOGOUT_REDIRECT_URI,
   response_type: "code",
   scope:
     "openid profile roles catalog.api.read catalog.api.write community.api.write",
-  monitorSession: true,
+  monitorSession: false,
 };
 
 

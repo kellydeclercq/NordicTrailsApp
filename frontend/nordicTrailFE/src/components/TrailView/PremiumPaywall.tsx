@@ -11,8 +11,9 @@ interface PremiumPaywallProps {
 }
 
 const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
-  const { user } = useAuth();
+  const { user, signinRedirect } = useAuth();
   const { data, isLoading } = useUserProfile();
+  const token = user?.access_token;
 
   //payment hook
   const { initiatePayment, isInitiatingPayment } = usePayment();
@@ -21,6 +22,9 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
     mutationFn: async () => {
       const response = await trailAxios.get<Blob>(`/export/${trailId}/pdf`, {
         responseType: "blob",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
       return response.data;
     },
@@ -38,16 +42,21 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
       console.error("Error downloading PDF:", error);
       if (axios.isAxiosError(error) && error.response) {
         const status = error.response.status;
-        if (status === 401 || status === 403) {
-          alert(
-            "Your session has expired or you do not have access to this premium content.",
-          );
-          initiatePayment(); // <-- Aanroep via de hook
-        } else if (status === 404) {
-          alert("Unfortunately, this PDF is no longer available.");
-        } else {
-          alert("Something went wrong on the server. Please try again later.");
-        }
+       if (status === 401) {
+         // 401 Token is ongeldig of verlopen
+         alert("Your session has expired. Please log in again.");
+         signinRedirect();
+       } else if (status === 403) {
+         // 403: Token is geldig, maar gebruiker is geen premium member
+         alert(
+           "You do not have access to this premium content. Redirecting to payment...",
+         );
+         initiatePayment();
+       } else if (status === 404) {
+         alert("Unfortunately, this PDF is no longer available.");
+       } else {
+         alert("Something went wrong on the server. Please try again later.");
+       }
       } else {
         alert(
           "Cannot connect to the server. Please check your internet connection.",
@@ -137,3 +146,4 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
 };;
 
 export default PremiumPaywall;
+

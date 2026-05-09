@@ -1,4 +1,4 @@
-import React from "react";
+
 import { Outlet } from "react-router";
 import Header from "../components/General/Header";
 import Footer from "../components/General/Footer";

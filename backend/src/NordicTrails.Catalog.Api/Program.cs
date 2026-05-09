@@ -4,19 +4,26 @@ using NordicTrails.Catalog.Domain.Interfaces_pers;
 using NordicTrails.Catalog.Domain.Services;
 using NordicTrails.Catalog.Persistence.Persistence;
 using System.Text.Json.Serialization;
+using Azure.Identity;
 using Microsoft.EntityFrameworkCore;
 using NordicTrails.Catalog.Api;
 using NordicTrails.Catalog.Persistence;
 using NordicTrails.Catalog.Persistence.Options;
 using Stripe;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Localization;
 using NordicTrails.Catalog.Infrastructure.ExternalApis;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
+// Koppel Key Vault als we in de productie draaien
+if (builder.Environment.IsProduction())
+{
+    builder.Configuration.AddAzureKeyVault(
+        new Uri("https://nordictrailskeys.vault.azure.net/"), 
+        new DefaultAzureCredential()
+    );
+}
 
 //TODO config in options steken!
 StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];

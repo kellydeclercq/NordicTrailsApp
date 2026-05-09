@@ -50,10 +50,14 @@ public static class Config
             {
                 ClientId = "webapp-client",
                 ClientName = "Nordic Trails Web App",
+                // PKCE
+                RequirePkce = true, 
+                RequireClientSecret = false, 
+                
                 AllowedGrantTypes = GrantTypes.Code, 
                 AlwaysIncludeUserClaimsInIdToken = true,
                 
-                ClientSecrets = { new Secret(config["IdentitySettings:WebAppSecret"].Sha256()) },
+           
                 
                 AllowedScopes = {
                     IdentityServerConstants.StandardScopes.OpenId,

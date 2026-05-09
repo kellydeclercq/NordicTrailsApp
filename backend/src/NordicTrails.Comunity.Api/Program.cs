@@ -1,3 +1,4 @@
+using Azure.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using NordicTrails.Comunity.Domain;
 using NordicTrails.Comunity.Domain.Interfaces;
@@ -7,6 +8,13 @@ using NordicTrails.Comunity.Persistence.options;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (builder.Environment.IsProduction())
+{
+    builder.Configuration.AddAzureKeyVault(
+        new Uri("https://nordictrailskeys.vault.azure.net/"), 
+        new DefaultAzureCredential()
+    );
+}
 
 builder.Services.AddControllers();
 

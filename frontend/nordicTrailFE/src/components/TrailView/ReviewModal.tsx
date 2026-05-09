@@ -1,9 +1,11 @@
-import { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { reviewAxios } from "../../api/communityApi";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import axios from "axios";
+import { useAuth } from "react-oidc-context";
+
+
 
 interface ReviewModalProps {
   isOpen: boolean;
@@ -11,9 +13,36 @@ interface ReviewModalProps {
   trailId: number;
 }
 
+interface ReviewPayload {
+  userDisplayName: string;
+  rating: number;
+  text: string;
+}
+
+
+
 const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
   const queryClient = useQueryClient();
-  const [serverError, setServerError] = useState<string | null>(null);
+ const { user } = useAuth();
+ const token = user?.access_token;
+
+  
+  const submitReviewMutation = useMutation({
+    mutationFn: async (newReview: ReviewPayload) => {
+      return await reviewAxios.post(`/reviews/trails/${trailId}`, newReview, {
+        headers: {
+          Authorization: `Bearer ${token}`, 
+        },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ //direct ophalen van review (cache)
+        queryKey: ["trails", String(trailId)],
+      });
+      formik.resetForm();
+      onClose();
+    },
+  });
 
   const formik = useFormik({
     initialValues: {
@@ -34,36 +63,22 @@ const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
         .min(10, "Review must be at least 10 characters long")
         .max(100, "Review cannot exceed 100 characters"),
     }),
-    onSubmit: async (values, { resetForm }) => {
-      setServerError(null);
-      try {
-        await reviewAxios.post(`/reviews/trails/${trailId}`, {
-          userDisplayName: values.userDisplayName,
-          rating: values.rating,
-          text: values.text,
-        });
-
-        queryClient.invalidateQueries({
-          queryKey: ["trails", String(trailId)],
-        });
-
-        resetForm();
-        onClose();
-      } catch (error) {
-        if (axios.isAxiosError(error) && error.response) {
-
-          setServerError(
-            "Your review could not be submitted. Please try again.",
-          );
-        } else {
-          setServerError(
-            "The server is currently unavailable. Please try again later.",
-          );
-        }
-        console.error("Failed to submit review", error);
-      }
+    onSubmit: (values) => {
+      submitReviewMutation.mutate(values);
     },
   });
+
+  const getErrorMessage = () => {
+    if (!submitReviewMutation.isError) return null;
+
+    const error = submitReviewMutation.error;
+    if (axios.isAxiosError(error) && error.response) {
+      return "Your review could not be submitted. Please try again.";
+    }
+    return "The server is currently unavailable. Please try again later.";
+  };
+
+  const serverError = getErrorMessage();
 
   if (!isOpen) return null;
 
@@ -91,6 +106,7 @@ const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
             <label className="block text-sm font-medium text-slate-300 mb-1">
               Your Name
             </label>
+
             <input
               type="text"
               name="userDisplayName"
@@ -100,6 +116,7 @@ const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
               className={`w-full bg-slate-800 border ${formik.touched.userDisplayName && formik.errors.userDisplayName ? "border-red-500" : "border-slate-600"} rounded-lg p-3 text-white focus:outline-none focus:border-[#a0f0a0]`}
               placeholder="John Doe"
             />
+
             {formik.touched.userDisplayName &&
               formik.errors.userDisplayName && (
                 <p className="text-red-500 text-xs mt-1">
@@ -112,6 +129,7 @@ const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
             <label className="block text-sm font-medium text-slate-300 mb-1">
               Rating (1-5)
             </label>
+
             <input
               type="number"
               name="rating"
@@ -122,6 +140,7 @@ const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
               onBlur={formik.handleBlur}
               className={`w-full bg-slate-800 border ${formik.touched.rating && formik.errors.rating ? "border-red-500" : "border-slate-600"} rounded-lg p-3 text-white focus:outline-none focus:border-[#a0f0a0]`}
             />
+
             {formik.touched.rating && formik.errors.rating && (
               <p className="text-red-500 text-xs mt-1">
                 {formik.errors.rating}
@@ -133,6 +152,7 @@ const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
             <label className="block text-sm font-medium text-slate-300 mb-1">
               Review
             </label>
+
             <textarea
               name="text"
               rows={4}
@@ -142,6 +162,7 @@ const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
               className={`w-full bg-slate-800 border ${formik.touched.text && formik.errors.text ? "border-red-500" : "border-slate-600"} rounded-lg p-3 text-white focus:outline-none focus:border-[#a0f0a0]`}
               placeholder="What did you think of this trail?"
             />
+
             {formik.touched.text && formik.errors.text && (
               <p className="text-red-500 text-xs mt-1">{formik.errors.text}</p>
             )}
@@ -157,10 +178,11 @@ const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
             </button>
             <button
               type="submit"
-              disabled={formik.isSubmitting}
+              disabled={submitReviewMutation.isPending || formik.isValidating}
               className="bg-[#a0f0a0] text-emerald-950 hover:bg-[#8be08b] px-6 py-2 rounded-lg font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {formik.isSubmitting ? "Submitting…" : "Submit Review"}
+
+              {submitReviewMutation.isPending ? "Submitting…" : "Submit Review"}
             </button>
           </div>
         </form>

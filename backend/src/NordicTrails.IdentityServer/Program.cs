@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Azure.Identity;
+using Microsoft.EntityFrameworkCore;
 using NordicTrails.IdentityServer;
 using NordicTrails.IdentityServer.Data;
 using Serilog;
@@ -12,6 +13,15 @@ Log.Information("Starting up");
 try
 {
     var builder = WebApplication.CreateBuilder(args);
+    
+    // Koppel Key Vault als we in de productie draaien
+    if (builder.Environment.IsProduction())
+    {
+        builder.Configuration.AddAzureKeyVault(
+            new Uri("https://nordictrailskeys.vault.azure.net/"), //TODO
+            new DefaultAzureCredential()
+        );
+    }
     
 
     builder.Host.UseSerilog((ctx, lc) => lc
