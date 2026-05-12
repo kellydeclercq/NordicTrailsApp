@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import mountainspng from "../assets/mountains.jpg";
 import { useAuth } from "react-oidc-context";
+import  nordicTrailsLogo  from "../assets/NordicTrails.png";
 
 const LoginPage = () => {
   const { signinRedirect } = useAuth();
@@ -17,24 +18,29 @@ const LoginPage = () => {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat"
+      className="min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat bg-fixed"
       style={{ backgroundImage: `url(${mountainspng})` }}
     >
       <div className="absolute inset-0 bg-neutral-950/60 backdrop-blur-sm z-0"></div>
 
       {/* Login Card */}
       <div className="relative z-10 w-full max-w-md p-8 m-4 bg-[#111316]/80 glass-panel rounded-2xl border border-white/10 shadow-2xl text-center">
-        <div className="mb-8">
-          <Link
-            to="/"
-            className="text-3xl font-extrabold tracking-tighter text-emerald-400 hover:text-emerald-300 transition-colors"
-          >
-            TrailBase
-          </Link>
-          <p className="text-neutral-400 mt-2 font-medium tracking-tight">
-            The perfect base for every adventure.
-          </p>
-        </div>
+      <div className="mb-8">
+        <Link
+          to="/"
+          className="flex justify-center items-center transition-colors"
+        >
+          <img 
+            className="w-48 h-auto" // 'w-50' bestaat standaard niet in Tailwind, w-48 of w-64 wel.
+            src={nordicTrailsLogo} 
+            alt="NordicTrailsLogo" 
+          />
+        </Link>
+        <p className="text-neutral-400 mt-4 font-medium tracking-tight">
+          The perfect base for every adventure.
+        </p>
+      </div>
+
 
         <div className="mb-8 text-xs text-neutral-300">
           Log in via our secure portal to manage your routes, share camping

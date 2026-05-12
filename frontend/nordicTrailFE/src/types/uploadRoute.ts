@@ -20,13 +20,30 @@ export interface FormSectionProps {
 }
 
 export const TrailSchema = Yup.object().shape({
-  title: Yup.string().required("Title is required"),
-  shortDescription: Yup.string().max(500, "Description is too long"),
+  title: Yup.string()
+    .required("Title is required")
+    .min(3, "Title must be at least 3 characters")
+    .max(30, "Title cannot exceed 30 characters"),
+
+  shortDescription: Yup.string()
+    .max(10000, "Description cannot exceed 10000 characters")
+    .required("Description is required"),
+
   distanceInKm: Yup.number()
-    .positive("Distance must be positive")
-    .required("Distance is required"),
-  difficulty: Yup.string().required("Difficulty is required"),
-  gpxFile: Yup.mixed().required("GPX file is required"),
+    .typeError("Distance must be a valid number")
+    .required("Distance is required")
+    .min(0.01, "Distance must be at least 0.01 km"),
+
+  difficulty: Yup.string()
+    .required("Difficulty is required"), 
+
+  gpxFile: Yup.mixed()
+    .required("A GPX file is required"),
+
+  pictures: Yup.array()
+    .of(Yup.mixed()) // Zorgt dat het files accepteert
+    .min(1, "At least one picture is required") 
+    .required("Pictures are required"),
 });
 
 export interface TrailCoords {

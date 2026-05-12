@@ -18,25 +18,51 @@ export interface CampingSpotFormValues {
 }
 
 export const CampingSpotSchema = Yup.object().shape({
-  name: Yup.string().required("Name is required"),
-  description: Yup.string().required("Description is required"),
-  addressStreet: Yup.string().nullable(),
-  addressHouseNumber: Yup.string().nullable(),
-  addressPostalCode: Yup.string().nullable(),
-  telephoneNumberCamping: Yup.string().nullable(),
+  name: Yup.string()
+    .required("A name is required")
+    .min(3, "The name must be at least 3 characters long")
+    .max(40, "The name cannot exceed 40 characters"),
+    
+  description: Yup.string()
+    .required("A description is required")
+    .min(20, "Please provide a more detailed description (min. 20 characters)")
+    .max(1000, "The description cannot exceed 1000 characters"),
+
+  addressStreet: Yup.string()
+    .max(70, "Street name cannot exceed 70 characters")
+    .nullable(),
+
+  addressHouseNumber: Yup.string()
+    .max(10, "House number cannot exceed 10 characters")
+    .nullable(),
+
+  addressPostalCode: Yup.string()
+    .max(10, "Postal code cannot exceed 10 characters")
+    .nullable(),
+
+  telephoneNumberCamping: Yup.string()
+    .max(20, "Telephone number cannot exceed 20 characters")
+    .nullable(),
+
   latitude: Yup.number()
     .typeError("Latitude must be a valid number")
+    .required("Latitude is required")
     .min(-90, "Latitude must be between -90 and 90")
-    .max(90, "Latitude must be between -90 and 90")
-    .required("Latitude is required"),
+    .max(90, "Latitude must be between -90 and 90"),
+
   longitude: Yup.number()
     .typeError("Longitude must be a valid number")
+    .required("Longitude is required")
     .min(-180, "Longitude must be between -180 and 180")
-    .max(180, "Longitude must be between -180 and 180")
-    .required("Longitude is required"),
-  campingType: Yup.string().required("Camping type is required"), //TODO checken met backend
-});
+    .max(180, "Longitude must be between -180 and 180"),
 
+  campingType: Yup.string()
+    .required("Please select a camping type"),
+
+  pictures: Yup.array()
+    .of(Yup.mixed()) // Kan files bevatten
+    .nullable(),
+});
 
 
 export interface CampingFormSectionProps {

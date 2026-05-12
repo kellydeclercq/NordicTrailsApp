@@ -66,7 +66,7 @@ console.log("Trail details:", trail);
   return (
     <div className="min-h-screen bg-[#0a0f1a] pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16]">
       {/* HEADER */}
-      <div className="relative w-full h-[50vh] min-h-75">
+      <div className="relative w-full h-[60vh] min-h-75">
         <img
           src={headerImageUrl}
           alt={trail.title}

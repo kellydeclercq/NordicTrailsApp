@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { use, useState } from "react";
 import { useFormik } from "formik";
 import { HiOutlineLightningBolt } from "react-icons/hi";
 import { useNavigate } from "react-router";
@@ -15,6 +15,7 @@ import BasicInfoSection from "../components/UploadTrail/BasicInfoSection";
 import PhotoUploadSection from "../components/UploadTrail/PhotoUploadSection";
 import GpxUploadSection from "../components/UploadTrail/GpxUploadSection";
 import backgroundJPG from "../assets/backgroundUpload.jpg";
+import { useAuth } from "react-oidc-context";
 
 type GpxState =
   | { status: "idle" }
@@ -23,11 +24,17 @@ type GpxState =
 
 const UploadRoutePage = () => {
   const navigate = useNavigate();
+  const {user} = useAuth();
+  console.log("user id:", user?.access_token)
   const [gpxState, setGpxState] = useState<GpxState>({ status: "idle" });
 
   const uploadTrailMutation = useMutation({
     mutationFn: async (formData: FormData) => {
-      const response = await trailAxios.post("trails", formData);
+      const response = await trailAxios.post("trails", formData, {
+        headers: {
+          Authorization: `Bearer ${user?.access_token}`,
+        },
+      });
       return response.data;
     },
     onSuccess: (data) => {
@@ -47,6 +54,8 @@ const UploadRoutePage = () => {
       }
     },
   });
+
+  //TODO userID
 
   const formik = useFormik<TrailFormValues>({
     initialValues: {
@@ -105,7 +114,7 @@ const UploadRoutePage = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#0f1115] text-white p-8 font-sans bg-cover bg-center bg-no-repeat bg-fixed"
+      className="min-h-screen bg-[#0f1115] text-white p-8 pt-28 font-sans bg-cover bg-center bg-no-repeat bg-fixed"
       style={{
         backgroundImage: `linear-gradient(rgba(15, 17, 21, 0.25), rgba(15, 17, 21, 0.85)), url(${backgroundJPG})`,
       }}

@@ -42,7 +42,7 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
     [HttpGet("{campingSpotId}")]
     public async Task<IActionResult> GetCampingSpotById(int campingSpotId)
     {
-        return Ok();
+        throw new NotImplementedException();
         //TODO
     }
     

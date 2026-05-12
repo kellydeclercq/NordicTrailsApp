@@ -2,6 +2,7 @@ import { useAuth } from "react-oidc-context";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useFormik } from "formik";
+import background from "../assets/backgroundCampingspot.jpg";
 
 import {
   FaSignOutAlt,
@@ -76,11 +77,14 @@ const AccountPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0f1a] text-slate-300 pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16]">
-      <div className="bg-[#111827] border-b border-slate-800 shadow-lg">
-        <div className="max-w-7xl mx-auto p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-6">
+    <div
+      className="min-h-screen bg-[#0a0f1a] text-slate-300 pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16] bg-cover bg-center bg-no-repeat bg-fixed"
+      style={{ backgroundImage: `url(${background})` }}
+    >
+      <div className="border-b pt-28 border-slate-800 shadow-lg bg-slate-950/60">
+        <div className="max-w-7xl mx-auto md:p-7 flex flex-col md:flex-row justify-between items-center">
           <div className="flex items-center gap-4">
-            <div className="bg-emerald-900/50 p-4 rounded-full border border-emerald-700">
+            <div className="bg-emerald-900/50 p-3 rounded-full border border-emerald-700">
               <FaUser className="text-4xl text-[#a0f0a0]" />
             </div>
             <div>
@@ -95,7 +99,7 @@ const AccountPage = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-3 w-full md:w-auto">
+          <div className="flex flex-wrap justify-center gap-3 w-full md:w-auto ">
             <button
               onClick={() => navigate("/saved")}
               className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white py-2 px-5 rounded-full transition-colors font-medium border border-slate-600"
@@ -106,9 +110,9 @@ const AccountPage = () => {
 
             {!data?.isPayingMember ? (
               <button
-                onClick={() => initiatePayment()} 
-                disabled={isInitiatingPayment} 
-                className={`flex items-center gap-2 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-amber-950 py-2 px-5 rounded-full transition-all font-bold shadow-lg shadow-amber-900/20 ${
+                onClick={() => initiatePayment()}
+                disabled={isInitiatingPayment}
+                className={`flex items-center gap-2 bg-linear-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-amber-950 py-2 px-5 rounded-full transition-all font-bold shadow-lg shadow-amber-900/20 ${
                   isInitiatingPayment ? "opacity-70 cursor-not-allowed" : ""
                 }`}
               >
@@ -135,11 +139,11 @@ const AccountPage = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8 mt-4">
+      <div className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8 mt-4 ">
         {/* Profiel  */}
-        <div className="lg:col-span-1 space-y-6">
-          <div className="bg-black/20 border border-slate-800 rounded-2xl p-6 shadow-xl">
-            <h2 className="text-xl font-bold text-white mb-6 border-b border-slate-700 pb-2">
+        <div className="lg:col-span-1 space-y-6  bg-black/80 rounded-2xl">
+          <div className="bg-black/20  rounded-2xl p-6 shadow-xl">
+            <h2 className="text-xl font-bold text-white mb-6 pb-2 border-[#a0f0a0]/50 pt-0.5 border text-center rounded-full">
               Profile Details
             </h2>
 
@@ -263,8 +267,8 @@ const AccountPage = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-2 space-y-8">
-          <div className="bg-black/20 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <div className="lg:col-span-2 space-y-8 ">
+          <div className="bg-slate-950/80  border border-slate-800/80 rounded-2xl p-6 shadow-xl">
             <div className="flex items-center gap-3 mb-6 border-b border-slate-700 pb-2">
               <FaRoute className="text-2xl text-[#a0f0a0]" />
               <h2 className="text-2xl font-bold text-white">
@@ -272,7 +276,7 @@ const AccountPage = () => {
               </h2>
             </div>
 
-            <div className="bg-[#111827] border border-slate-700/50 border-dashed rounded-xl p-8 text-center flex flex-col items-center justify-center">
+            <div className="bg-[#111827]/80 border border-slate-700/50 border-dashed rounded-xl p-8 text-center flex flex-col items-center justify-center">
               <p className="text-slate-400 mb-4">
                 You haven't created any trails yet.
               </p>
@@ -285,7 +289,7 @@ const AccountPage = () => {
             </div>
           </div>
 
-          <div className="bg-black/20 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
             <div className="flex items-center gap-3 mb-6 border-b border-slate-700 pb-2">
               <FaCampground className="text-2xl text-amber-400" />
               <h2 className="text-2xl font-bold text-white">

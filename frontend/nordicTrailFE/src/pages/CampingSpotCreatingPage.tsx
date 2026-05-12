@@ -7,10 +7,13 @@ import CampingBasicInfoSection from "../components/UploadCampspot/CampingBasicIn
 import CampingLocationSection from "../components/UploadCampspot/CampingLocationSection";
 import PhotoUploadSection from "../components/UploadTrail/PhotoUploadSection";
 import background from "../assets/backgroundCampingspot.jpg"
+import { useAuth } from "react-oidc-context";
+
 
 
 const CampingSpotCreatingPage = () => {
   const navigate = useNavigate();
+  const {user} = useAuth();
   const {trailId} = useParams();
     console.log(trailId);
   const formik = useFormik<CampingSpotFormValues>({
@@ -37,9 +40,6 @@ const CampingSpotCreatingPage = () => {
       formData.append("Longitude", values.longitude.toString());
       formData.append("CampingType", values.campingType);
 
-      // TODO: Auth context integreren via backend!!!
-      formData.append("CreatedByUserId", "user-123");
-
       // optionele string velden (alleen toevoegen als ze zijn ingevuld)
       if (values.addressStreet)
         formData.append("AddressStreet", values.addressStreet);
@@ -62,6 +62,9 @@ const CampingSpotCreatingPage = () => {
         const response = await trailAxios.post<CampingSpotResponse>(
           `trails/${trailId}/campingspots`,
           formData,
+          {headers: {
+          Authorization: `Bearer ${user?.access_token}`,
+        }},
         );
 
         const newCampingId = response.data.campingSpotId;
@@ -82,7 +85,7 @@ const CampingSpotCreatingPage = () => {
   
   return (
     <div
-      className="min-h-screen bg-[#0f1115] text-white p-8 font-sans bg-cover bg-center bg-no-repeat bg-fixed"
+      className=" pt-28 min-h-screen bg-[#0f1115] text-white p-8 font-sans bg-cover bg-center bg-no-repeat bg-fixed"
       style={{
         backgroundImage: `linear-gradient(rgba(15, 17, 21, 0.55), rgba(15, 17, 21, 0.85)), url(${background})`,
       }}

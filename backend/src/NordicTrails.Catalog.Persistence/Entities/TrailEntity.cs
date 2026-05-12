@@ -10,26 +10,39 @@ public class TrailEntity
     [Key]
     public int TrailId { get; set; } // PK 
 
-    public string Title { get; set; } = string.Empty;
-    public string ShortDescription { get; set; } = string.Empty;
-    public double DistanceInKm { get; set; }
-    public DifficultyLevel Difficulty { get; set; } // int in db!!!
+    [Required]
+    [MaxLength(30)]
+    [MinLength(3)]
+    public required string Title { get; set; }
 
-    public string GpxBlobName { get; set; } = string.Empty;
+    [MaxLength(10000)]
+    [Required]
+    public required string ShortDescription { get; set; } 
+
+    [Range(0.01, double.MaxValue)]
+    [Required]
+    public double DistanceInKm { get; set; }
+    
+    [Required]
+    public DifficultyLevel Difficulty { get; set; } 
+
+    public required string GpxBlobName { get; set; }
 
     [Required]
-    [MinLength(3), MaxLength(170)]
+    [MaxLength(170)]
+    [MinLength(3)]
     public string StartingPointLocation { get; set; }
     
-    //Coordinates
     [Required]
+    [Range(-90, 90)] 
     [Precision(9, 6)]
     public decimal Latitude { get; set; }
-    [Required]
-    [Precision(9, 6)]
-    public decimal  Longitude { get; set; }
     
-    //  JSON array in Azure SQL?
+    [Required]
+    [Range(-180, 180)]
+    [Precision(9, 6)]
+    public decimal Longitude { get; set; }
+    
     public List<string> PicturesBlobNames { get; set; } = []; 
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

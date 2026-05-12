@@ -25,7 +25,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return Ok(trailList);
     }
     
-    //[Authorize(Policy = "CatalogWritePolicy")]
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost]
     public async Task<IActionResult> CreateTrail([FromForm] TrailRequestContract request)
     {
@@ -34,6 +34,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         if (!request.Pictures.Any()) return BadRequest("No Pictures were added.");
         
         var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (currentUserId == null)  return  BadRequest("User not found.");
         
         var result = await trailService.CreateTrailAsync(request, currentUserId);
 
@@ -94,8 +95,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return Ok(trail);
     }
 
-   
-    //[Authorize(Policy = "CatalogReadPolicy")]
+    
     [HttpGet("photos/{fileName}")]
     public async Task<IActionResult> GetPhotoBytesAsync(string fileName)
     {
@@ -104,10 +104,14 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         //TODO nog fiksen dat enkel jpg binnen kan komen (voor nu)
     }
     
-    //[Authorize(Policy = "CatalogWritePolicy")]
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost("{trailID}/campingspots")]
     public async Task<IActionResult> CreateCampingspotAsync(int trailId, [FromForm] CampingSpotRequestContract request)
     {
+        var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if(currentUserId == null) return  BadRequest("User not found.");
+        request.CreatedByUserId = currentUserId;
+        
         var result = await trailService.CreateCampingSpot(trailId, request);
         if (result == null) return BadRequest($"Uploading Campingspot was not succesfull or trail with trailid {trailId} could not be found.");
         return Ok(result);
