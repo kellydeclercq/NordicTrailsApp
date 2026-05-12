@@ -5,6 +5,7 @@ import { AiOutlineDownload } from "react-icons/ai";
 import StatCard from "./StatCard";
 import { useAuth } from "react-oidc-context";
 import { trailAxios } from "../../api/trailApi";
+import { AxiosError } from "axios";
 
 
 
@@ -25,16 +26,17 @@ const TrailStats = ({
 }: TrailStatsProps) => {
   const { user } = useAuth();
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const handleDownload = async () => {
     if (!gpxBlobName) return;
 
     try {
       setIsDownloading(true);
-
+      setDownloadError(null); //reset
       
       const response = await trailAxios.get(`/export/gpx/${gpxBlobName}`, {
-        responseType: "blob", 
+        responseType: "blob" , 
         headers: {
           Authorization: `Bearer ${user?.access_token}`, //TODO dit eventueel later algemeen injecteren (checken bij docent)
         },
@@ -54,12 +56,37 @@ const TrailStats = ({
       //clean up (againnnn)
       link.parentNode?.removeChild(link);
       window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error("Fout tijdens het downloaden van het GPX bestand:", error);
+    } catch (error) 
+    {
+        if (error instanceof AxiosError) {
+        let backendMessage = "An unexpected error occurred.";
+
+        // blob terug, dus pakt axios de error in als blob! 
+        // omzetten naar tekst.
+        if (error.response?.data instanceof Blob) {
+          backendMessage = await error.response.data.text();
+        } else if (typeof error.response?.data === "string") {
+          backendMessage = error.response.data;
+        }
+
+        // per statuscode
+        if (error.response?.status === 402) {        
+          setDownloadError("Payment required! Upgrade your account to download GPX files.");
+        } else if (error.response?.status === 401) {
+          setDownloadError("Your session expired. Please log in again.");
+        } else if (error.response?.status === 404) {
+          setDownloadError("File not found on the server.");
+        } else {
+          setDownloadError(backendMessage);
+        }
+      } else {
+        setDownloadError("Something went wrong while downloading.");
+      }
     } finally {
       setIsDownloading(false);
     }
   };
+
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -99,6 +126,13 @@ const TrailStats = ({
           </span>
         </div>
       )}
+
+      {downloadError && (
+        <div className="bg-red-900/40 border border-red-500 text-red-200 px-4 py-3 rounded-xl text-sm font-medium animate-pulse">
+          {downloadError}
+        </div>
+      )}
+      
     </div>
   );
 };

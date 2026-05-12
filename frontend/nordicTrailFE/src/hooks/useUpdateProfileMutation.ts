@@ -3,18 +3,20 @@ import { useAuth } from "react-oidc-context";
 import * as Yup from "yup";
 import { trailAxios } from "../api/trailApi";
 
-// 1. De YUP Validatie
+
 export const ProfileSchema = Yup.object().shape({
   displayName: Yup.string()
     .min(3, "Username must be at least 3 characters")
     .max(30, "Username is too long")
-    .required("Username is required"),
+    .nullable("Username is required"),
   phoneNumber: Yup.string()
+    .min(5, "Phone number must be at least 5 characters")
+    .max(20, "Phone number can be at max 20 characters")
     .matches(/^\+?[0-9\s\-()]+$/, "Invalid phone number format")
     .nullable(),
 });
 
-// 2. De API Call (Mutation)
+// API Call (Mutation)
 export const useUpdateProfileMutation = (onSuccessCallback: () => void) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -36,7 +38,6 @@ export const useUpdateProfileMutation = (onSuccessCallback: () => void) => {
     },
     onError: (error) => {
       console.error("Error updating profile:", error);
-      alert("Failed to update profile.");
     },
   });
 };

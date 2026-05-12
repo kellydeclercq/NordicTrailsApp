@@ -8,5 +8,5 @@ public interface IUserService
     Task<UserProfile?> UpgradeToPremiumAsync(string userId);
     Task<UserProfile?> GetUserByIdAsync(string userId);
     Task<UserProfile?> CreateUserAsync(UserProfile userProfile);
-    Task UpdateUserInfoAsync(UpdateProfileDto dto, string userId);
+    Task UpdateUserInfoAsync(UpdateProfileRequestContract requestContract, string userId);
 }

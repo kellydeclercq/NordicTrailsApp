@@ -11,7 +11,7 @@ public class ExportController(IExportService exportService, IUserService userSer
 {
     
  
-   //[Authorize(Policy = "CatalogReadPolicy")]
+    [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet("gpx/{fileName}")]
     public async Task<IActionResult> GetGpxFileAsync(string fileName)
     {
@@ -25,24 +25,25 @@ public class ExportController(IExportService exportService, IUserService userSer
     public async Task<IActionResult> ExportTrailPdfAsync(int trailId)
     {
         var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (currentUserId == null) return Forbid("You are not authorized to generate PDF.");
-        //TODO is dit juiste boodscap om te returnen als we userid niet vinden?
+        if (currentUserId == null) return Unauthorized("Login data from token is incomplete"); //als toke wel oke is maar geen (geldige) nameidentifier bevat
         
         bool isAdmin = User.IsInRole("admin");
         var user = await userService.GetUserByIdAsync(currentUserId);
+        
         if (user == null) return NotFound($"User with id {currentUserId} not found.");
         var isPayingMember = user.IsPayingMember;
 
         if (isAdmin || isPayingMember) 
         {
             var pdfBytes = await exportService.GetTrailPdfAsync(trailId);
-            if (pdfBytes == null) return NotFound("Something went wrong while generating PDF");
+            if (pdfBytes == null) return StatusCode(500, "Error: Something went wrong while generating PDF");
+            
             var fileName = $"Trail_{trailId}+{Guid.NewGuid()}.pdf";
             return File(pdfBytes, "application/pdf", fileName); 
             
         }
         
-        return StatusCode(402, "You are not authorized to generate PDF."); // or Forbid 403?
+        return StatusCode(402, "You are not authorized to generate PDF.");
        
     }
     

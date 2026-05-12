@@ -9,11 +9,11 @@ public class UserProfileEntity
     [Key]
     public required string Id { get; set; } // PK,  uit Identity Server 
     
-    [MaxLength(50), MinLength(3)] //TODO afdwingen frontend
+    [MaxLength(30), MinLength(3)] 
     public string? DisplayName { get; set; } 
     public required bool IsPayingMember { get; set; }
     
-    [MaxLength(15), MinLength(5)] //depending on country but whatever in this case
+    [MaxLength(20), MinLength(5)] //depending on country but whatever in this case
     public string? PhoneNumber { get; set; }
  
 
@@ -21,7 +21,6 @@ public class UserProfileEntity
     public List<TrailEntity> SavedTrails { get; set; } = [];
 
     // Navigation properties
-    
     [InverseProperty("CreatedByUser")]
     public ICollection<TrailEntity> CreatedTrails { get; set; } = [];
     public ICollection<CampingSpotEntity> CreatedCampingSpots { get; set; } = [];

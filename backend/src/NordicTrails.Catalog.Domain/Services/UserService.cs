@@ -25,8 +25,9 @@ public class UserService(IUserRepository repo): IUserService
         //TODO mappen naar contract
     }
 
-    public async Task UpdateUserInfoAsync(UpdateProfileDto dto, string userId)
+    public async Task UpdateUserInfoAsync(UpdateProfileRequestContract requestContract, string userId)
     {
-        await repo.UpdateUserInfoAsync(dto, userId);
+        await repo.UpdateUserInfoAsync(requestContract, userId);
+        //TODO mappen naar modelobject? beetje overbodig 
     }
 }

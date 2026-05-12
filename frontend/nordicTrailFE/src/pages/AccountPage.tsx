@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useFormik } from "formik";
 import background from "../assets/backgroundCampingspot.jpg";
+import { AxiosError } from "axios";
 
 import {
   FaSignOutAlt,
@@ -26,7 +27,7 @@ import { usePayment } from "../hooks/UsePayment";
 
 const AccountPage = () => {
   const { signoutRedirect, user } = useAuth();
-  const { data, isLoading } = useUserProfile();
+  const { data, isLoading, isError } = useUserProfile();
   const navigate = useNavigate();
   const { initiatePayment, isInitiatingPayment } = usePayment();
 
@@ -75,6 +76,14 @@ const AccountPage = () => {
       </div>
     );
   }
+
+   if (isError) {
+     return (
+       <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center text-white">
+        "Something went wrong while getting your information."
+       </div>
+     );
+   }
 
   return (
     <div
@@ -146,6 +155,18 @@ const AccountPage = () => {
             <h2 className="text-xl font-bold text-white mb-6 pb-2 border-[#a0f0a0]/50 pt-0.5 border text-center rounded-full">
               Profile Details
             </h2>
+
+            {updateProfileMutation.isError && (
+              <div className="mb-6 p-3 bg-red-900/40 border border-red-500 rounded-xl text-red-200 text-sm flex items-start gap-2">
+                <span className="text-red-500 font-bold mt-0.5">!</span>
+                <p>
+                  {updateProfileMutation.error instanceof AxiosError &&
+                  updateProfileMutation.error.response?.status === 400
+                    ? "Please check your input. One or more values are invalid."
+                    : "Something went wrong while saving your profile."}
+                </p>
+              </div>
+            )}
 
             <form onSubmit={formik.handleSubmit} className="space-y-6">
               <div>

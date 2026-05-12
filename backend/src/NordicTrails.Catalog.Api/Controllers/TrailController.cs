@@ -29,7 +29,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
     [HttpPost]
     public async Task<IActionResult> CreateTrail([FromForm] TrailRequestContract request)
     {
-        //TODO change zo identity server defines who created the trail
+      
         if (request.GpxFile.Length == 0) return BadRequest("A GPX file is required.");
         if (!request.Pictures.Any()) return BadRequest("No Pictures were added.");
         

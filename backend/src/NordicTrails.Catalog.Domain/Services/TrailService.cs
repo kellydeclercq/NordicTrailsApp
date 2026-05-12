@@ -184,7 +184,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         catch (Exception e)
         {
             return [];
-            //TODO write to cosmos if something went wrong or block the creation of file?
+            //TODO write to cosmos if something went wrong or block the creation of file and delete trail?
         }
 
     }

@@ -33,19 +33,19 @@ public class UserRepository(TrailDbContext dbContext): IUserRepository
         return user.AsModel();
     }
 
-    public async Task<bool> UpdateUserInfoAsync(UpdateProfileDto dto, string userId)
+    public async Task<bool> UpdateUserInfoAsync(UpdateProfileRequestContract requestContract, string userId)
     {
         var user =  await dbContext.UserProfiles.Where(x => x.Id == userId).FirstOrDefaultAsync();
         if (user == null) return false;
         
-        if (dto.DisplayName != null) 
+        if (requestContract.DisplayName != null) 
         {
-            user.DisplayName = dto.DisplayName;
+            user.DisplayName = requestContract.DisplayName;
         }
     
-        if (dto.PhoneNumber != null) 
+        if (requestContract.PhoneNumber != null) 
         {
-            user.PhoneNumber = dto.PhoneNumber;
+            user.PhoneNumber = requestContract.PhoneNumber;
         }
         
         await dbContext.SaveChangesAsync();

@@ -2,5 +2,6 @@ namespace NordicTrails.Catalog.Contracts;
 
 public class UserCreateRequestContract
 {
+    // deze wordt enkel gebruikt vanuit identity server, geen chekcs nodig want er zijn al secrets
     public string IdentityId { get; set; }
 }

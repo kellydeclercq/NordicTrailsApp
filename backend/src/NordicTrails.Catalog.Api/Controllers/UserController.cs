@@ -85,7 +85,7 @@ public class UserController(ITrailService trailService, IUserService userService
         return Ok(userProfile);
     }
     
-    
+    //wordt aangeroepen vanuit identity server!
     [HttpPost]
     public async Task<IActionResult> CreateUser([FromBody] UserCreateRequestContract request ) 
     {
@@ -105,19 +105,26 @@ public class UserController(ITrailService trailService, IUserService userService
     }
     
     [Authorize(Policy = "CatalogWritePolicy")]
-    [HttpPatch("profile")] // Zorg dat de route klopt met je frontend
-    public async Task<IActionResult> UpdateUserInfo([FromBody] UpdateProfileDto dto)
+    [HttpPatch("profile")] 
+    public async Task<IActionResult> UpdateUserInfo([FromBody] UpdateProfileRequestContract requestContract)
     {
-        // Haal het ID op van de ingelogde gebruiker uit het JWT token
-        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-        if (userId == null) return Unauthorized();
+        try
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (userId == null) return Unauthorized();
         
-        var user = await userService.GetUserByIdAsync(userId);
-        if (user == null) return NotFound("User not found.");
+            var user = await userService.GetUserByIdAsync(userId);
+            if (user == null) return NotFound("User not found.");
         
-        await userService.UpdateUserInfoAsync(dto, userId);
+            await userService.UpdateUserInfoAsync(requestContract, userId);
     
-        return Ok(new { message = "Profile update succes!" });
+            return Ok(new { message = "Profile update succes!" });
+        }
+        catch (Exception e)
+        {
+           return StatusCode(500, e.Message);
+        }
+       
     }
 
 }
