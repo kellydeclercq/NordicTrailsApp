@@ -12,33 +12,22 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
 {
     public async Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request, string? currentUserId)
     {
-        await using var fileBytes = request.GpxFile.OpenReadStream(); 
-        string gpxFileName = request.GpxFile.FileName;
-        
-        //adding gpx
-        string uniqueId = Guid.NewGuid().ToString() + gpxFileName; 
-        await blobTrailRepo.WriteBlobAsync(fileBytes, uniqueId, "gpx");
-        
-        //adding pictures 
-        //TODO adding check which file it is en convert je jpg if it's other file type: magick?net library?
-        var picturesIds = await WritePicturesToBlob(request.Pictures);
+        string uniqueGpxId = $"{Guid.NewGuid()}{request.GpxFile.FileName}";
+
+        await blobTrailRepo.WriteBlobAsync(request.GpxFile, uniqueGpxId, "gpx");
+
+        List<string> pictureIds = await WritePicturesToBlob(request.Pictures);
+
+        var location = await apiService
+            .GetAccurateLocationByCoordinates(request.Latitude, request.Longitude);
 
         var trailModel = request.MapToModel();
-        trailModel.GpxBlobName = uniqueId;
-        trailModel.PicturesBlobNames = picturesIds;
+        trailModel.GpxBlobName = uniqueGpxId;
+        trailModel.PicturesBlobNames = pictureIds;
         trailModel.CreatedByUserId = currentUserId;
-        
-        //GetAccurateLocation with api
-        var location = await apiService.GetAccurateLocationByCoordinates(request.Latitude, request.Longitude);
-        if (location == null) Console.Write("Location api down or something else happened."); 
-        //TODO naar cosmos of andere logging doen? Voor dev om dingen op te vangen
-        //TODO Terugdraaien creation of trail? 
-        
-        trailModel.StartingPointLocation =  location;
+        trailModel.StartingPointLocation = location ?? "";
 
-        //upload to sql db
-        var result = await sqlTrailRepo.CreateTrailAsync(trailModel); 
-
+        var result = await sqlTrailRepo.CreateTrailAsync(trailModel);
         return result.MapToResponseContract();
     }
 
@@ -173,12 +162,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
     {
         try
         {
-            if (pictures == null) return [];
-            var pictureStreams = new Dictionary<string, Stream>(); //key is fileName
-            foreach (var picture in pictures)
-                pictureStreams.Add(Guid.NewGuid().ToString() + picture.FileName, picture.OpenReadStream());
-
-            var pictureIds = await blobTrailRepo.WriteMultipleBlobsAsync(pictureStreams, "fotos");
+            var pictureIds = await blobTrailRepo.WriteMultipleBlobsAsync(pictures,"fotos");
             return pictureIds;
         }
         catch (Exception e)
