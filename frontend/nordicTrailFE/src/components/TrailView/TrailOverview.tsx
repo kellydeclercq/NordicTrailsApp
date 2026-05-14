@@ -84,6 +84,8 @@ const TrailOverview = ({
                 <SkeletonCard key={`initial-${index}`} />
               ))}
 
+              {/*TODO dit specifiëren met statuscodes!*/}
+
             {!isLoading && isError && (
               <div className="col-span-full p-8 text-center bg-red-950/30 border border-red-900 rounded-2xl">
                 <p className="text-red-400">

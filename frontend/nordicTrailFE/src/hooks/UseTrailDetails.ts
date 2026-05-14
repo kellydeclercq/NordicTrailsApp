@@ -29,16 +29,15 @@ const axiosInstance = useTrailAxios()
     errorMessage = "An unexpected error occurred while loading the trail.";
     
     if (axios.isAxiosError(error)) {
-      statusCode = error.response?.status;
-      
-      if (statusCode === 404) {
-        errorMessage = "Oops! This trail does not exist (anymore).";
-      } 
-      } else if (statusCode === 401 || statusCode === 403) {
-        errorMessage = "You do not have permission to view this trail.";
-      } else if (statusCode && statusCode >= 500) {
-        errorMessage = "Our servers are currently experiencing issues. Please try again later.";
-      } 
+    statusCode = error.response?.status;
+    if (statusCode === 404) {
+      errorMessage = "Oops! This trail does not exist (anymore).";
+    } else if (statusCode === 401 || statusCode === 403) {
+      errorMessage = "You do not have permission to view this trail.";
+    } else if (statusCode && statusCode >= 500) {
+      errorMessage = "Our servers are currently experiencing issues. Please try again later.";
+    }
+}
   }
 
 

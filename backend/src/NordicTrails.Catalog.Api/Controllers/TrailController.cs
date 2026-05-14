@@ -15,7 +15,8 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("trails")]
 public class TrailController(ITrailService trailService, IHttpClientFactory clientFactory, IOptions<CommunityApiOptions> communityOptions, IConfiguration configuration) : ControllerBase
 {
-
+    
+        
     [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet]
     public async Task<IActionResult> GetAllTrails(
@@ -158,11 +159,22 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
     }
 
     [Authorize(Policy = "CatalogWritePolicy")]
-    [HttpPut("{trId}")]
-    public async Task<IActionResult> UpdateTrail(int trId, [FromBody] TrailUpdateRequestContract request) 
+    [HttpPatch]
+    public async Task<IActionResult> UpdateTrail([FromBody] UpdateTrailRequestContract request) 
     {
-        var result =  await trailService.UpdateTrailInformation(trId, request);
-        if (result == null) return NotFound($"Trail with ID {trId} could not be found or updated.");
+        var trail = await trailService.GetTrailByIdAsync(request.TrailId);
+        if (trail == null) return NotFound($"Trail with ID {request.TrailId} could not be found.");
+        var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        bool isOwner = trail.CreatedByUserId == currentUserId;
+        bool isAdmin = User.HasClaim(ClaimTypes.Role, "admin"); 
+        
+        if (!isOwner && !isAdmin)
+        {
+            return Forbid(); 
+        }
+        
+        var result =  await trailService.UpdateTrailInformation(request);
+        if (result == null) return NotFound($"Trail with ID {request.TrailId} could not be found or updated.");
         return Ok(result);
     }
 

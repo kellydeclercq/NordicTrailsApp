@@ -127,9 +127,9 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return (await sqlTrailRepo.GetAllTrailsPaginatedAsync(page, pageSize, searchQuery, minDistance, maxDistance, level))?.Select(tr => tr.MapToResponseContract()).ToList();
     }
 
-    public async Task<TrailResponseContract?> UpdateTrailInformation(int trailId, TrailUpdateRequestContract request)
+    public async Task<TrailResponseContract?> UpdateTrailInformation(UpdateTrailRequestContract request)
     {
-        return (await sqlTrailRepo.UpdateTrail(trailId, request.AsModel()))?.MapToResponseContract();
+        return (await sqlTrailRepo.UpdateTrail(request.AsModel()))?.MapToResponseContract();
     }
 
     public async Task<CampingSpotResponseContract?> UpdateCampingSpotById(int campingSpotId, CampingSpotUpdateRequestContract request)

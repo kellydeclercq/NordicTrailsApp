@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Yup from "yup";
 import { useTrailAxios } from "../api/trailApi";
+import type { AxiosError } from "axios";
 
 
 export const ProfileSchema = Yup.object().shape({
@@ -34,7 +35,7 @@ export const useUpdateProfileMutation = (onSuccessCallback: () => void) => {
       // signaal terug aan de component (sluit de edit velden)
       onSuccessCallback(); 
     },
-    onError: (error) => {
+    onError: (error: AxiosError) => {
       console.error("Error updating profile:", error);
     },
   });

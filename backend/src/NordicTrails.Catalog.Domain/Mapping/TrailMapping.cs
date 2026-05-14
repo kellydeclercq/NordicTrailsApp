@@ -92,13 +92,13 @@ public static class TrailMapping
         };
     }
 
-    public static TrailUpdateModel AsModel(this TrailUpdateRequestContract request)
+    public static TrailUpdateModel AsModel(this UpdateTrailRequestContract request)
     {
         return new TrailUpdateModel
         {
+            TrailId =  request.TrailId,
             Title = request.Title,
-            ShortDescription = request.ShortDescription,
-            DistanceInKm = request.DistanceInKm,
+            ShortDescription = request.Description,
         };
     }
 

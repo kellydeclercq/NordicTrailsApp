@@ -113,7 +113,7 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
     public async Task<List<Trail>?> GetAllTrailsPaginatedAsync(int page, int pageSize, string? searchQuery, double? minDistance, double? maxDistance,
         string? level)
     {
-        int skipAmount = (page - 1) * pageSize;
+        var skipAmount = (page - 1) * pageSize;
         //start query
         var query = dbContext.Trails.AsQueryable();
         
@@ -152,17 +152,14 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
 
     }
 
-    public async Task<Trail?> UpdateTrail(int trailId, TrailUpdateModel request) // not updating the pictures, gpx etc they are not updatable (for now)
+    public async Task<Trail?> UpdateTrail(TrailUpdateModel request) 
     { 
-        var trailEntity = await GetTrailEntityByID(trailId);
+        var trailEntity = await GetTrailEntityByID(request.TrailId);
         if (trailEntity == null) return null;
         
-        //TODO updating more or?
         trailEntity.Title = request.Title;
         trailEntity.ShortDescription = request.ShortDescription;
-        trailEntity.DistanceInKm = request.DistanceInKm;
         
-        //dbContext.Trails.Update(trailEntity); //not necessary since dbContext is tracking the changes!
         var rows =  await dbContext.SaveChangesAsync();
         if (rows > 0) return trailEntity.AsModel();
         return null;

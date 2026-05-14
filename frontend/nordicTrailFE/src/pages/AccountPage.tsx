@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useFormik } from "formik";
 import background from "../assets/backgroundCampingspot.jpg";
-import { AxiosError } from "axios";
+
 
 import {
   FaSignOutAlt,
@@ -39,7 +39,7 @@ const AccountPage = () => {
   });
 
   const formik = useFormik({
-    enableReinitialize: true,
+    enableReinitialize: true, //update na data ontvangst
     initialValues: {
       displayName: data?.displayName || "",
       phoneNumber: data?.phoneNumber || "",
@@ -67,10 +67,17 @@ const AccountPage = () => {
     );
   }
 
-  if (!user) {
+  //normally you wont need this because of protectedroute
+ if (!user) {
     return (
-      <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center text-white">
-        Signed out! Please sign in again.
+      <div className="min-h-screen bg-[#0a0f1a] flex flex-col items-center justify-center text-white space-y-4">
+        <p className="text-xl">Signed out! Please sign in again.</p> 
+        <button 
+          onClick={() => navigate("/login")}
+          className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-6 rounded-full transition-colors"
+        >
+          Go to Login
+        </button>
       </div>
     );
   }
@@ -78,7 +85,7 @@ const AccountPage = () => {
    if (isError) {
      return (
        <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center text-white">
-        "Something went wrong while getting your information."
+        Something went wrong while getting your information.
        </div>
      );
    }
@@ -158,7 +165,7 @@ const AccountPage = () => {
               <div className="mb-6 p-3 bg-red-900/40 border border-red-500 rounded-xl text-red-200 text-sm flex items-start gap-2">
                 <span className="text-red-500 font-bold mt-0.5">!</span>
                 <p>
-                  {updateProfileMutation.error instanceof AxiosError &&
+                  {updateProfileMutation.error &&
                   updateProfileMutation.error.response?.status === 400
                     ? "Please check your input. One or more values are invalid."
                     : "Something went wrong while saving your profile."}
