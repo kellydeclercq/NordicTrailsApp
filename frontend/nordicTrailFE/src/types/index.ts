@@ -7,6 +7,14 @@ export type DifficultyLevel = typeof difficultyValues[number];
 export const campingTypes = ["Tent", "Camper", "Both"] as const;
 export type CampingType = typeof campingTypes[number];
 
+
+export interface TrailFilters {
+  searchQuery?: string;
+  minDistance?: number;
+  maxDistance?: number;
+  level?: DifficultyLevel;
+}
+
 export interface Trail {
   trailId: number;
   title: string;

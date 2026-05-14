@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTrailAxios } from "../../api/trailApi";
-import type { Trail } from "../../types";
+import type { DifficultyLevel, Trail } from "../../types";
 import TrailSmallDetails from "./TrailSmallDetails";
 import SkeletonCard from "../SkeletonCard";
 import { useAuth } from "react-oidc-context";
@@ -8,13 +8,18 @@ import { useAuth } from "react-oidc-context";
 const TrailOverview = ({
   pageLenght,
   viewHeight = 70,
-  searchQuery = "", 
+  searchQuery = "",
+  minDistance,
+  maxDistance,
+  level,
 }: {
   pageLenght: number;
   viewHeight?: number;
-  searchQuery?: string; 
+  searchQuery?: string;
+  minDistance?: number;
+  maxDistance?: number;
+  level?: DifficultyLevel;
 }) => {
-
   const axiosInstance = useTrailAxios();
   const auth = useAuth();
 
@@ -27,13 +32,21 @@ const TrailOverview = ({
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ["trails", pageLenght, searchQuery],
+    queryKey: ["trails", pageLenght, searchQuery, minDistance, maxDistance, level],
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
-      const url = `/trails?page=${pageParam}&pageSize=${pageLenght}${
-        searchQuery ? `&search=${encodeURIComponent(searchQuery)}` : "" //encodeurURI - speciale tekens in de zoekquery correct verwerkt in de URL
-      }`;
-      const response = await axiosInstance.get<Trail[]>(url);
+      const params = new URLSearchParams({
+        page: String(pageParam),
+        pageSize: String(pageLenght),
+          });
+          if (searchQuery) params.set("search", encodeURIComponent(searchQuery));
+          if (minDistance) params.set("minDistance", String(minDistance));
+          if (maxDistance) params.set("maxDistance", String(maxDistance));
+          if (level) params.set("level", level);
+
+       const response = await axiosInstance.get<Trail[]>(
+         `/trails?${params.toString()}`,
+       );
       return response.data;
     },
     getNextPageParam: (lastPage, allPages) => {
@@ -42,10 +55,10 @@ const TrailOverview = ({
       }
       return allPages.length + 1;
     },
-    enabled:!!auth.isAuthenticated, 
+    enabled: !!auth.isAuthenticated,
   });
 
-  const allTrails = data?.pages.flatMap((page) => page) || []; //zoals selectmany in c# maar dan in js, 
+  const allTrails = data?.pages.flatMap((page) => page) || []; //zoals selectmany in c# maar dan in js,
   //  pakken alle pagina's en halen daar de data uit en maken er 1 grote array van
 
   return (

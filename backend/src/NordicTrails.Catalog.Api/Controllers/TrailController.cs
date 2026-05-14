@@ -18,9 +18,16 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
 
     [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet]
-    public async Task<IActionResult> GetAllTrails([FromQuery] int page = 1, [FromQuery] int pageSize = 8, [FromQuery] string? search = null)
+    public async Task<IActionResult> GetAllTrails(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 8,
+        [FromQuery] string? search = null,
+        [FromQuery] double? minDistance = null,
+        [FromQuery] double? maxDistance = null,
+        [FromQuery] string? level = null)
     {
-        var trailList = await trailService.GetAllTrailsPaginated(page, pageSize, search);
+        var trailList = await trailService.GetAllTrailsPaginated(
+            page, pageSize, search, minDistance, maxDistance, level);
         if (trailList == null || trailList.Count < 1) return Ok(new List<Trail>());
         return Ok(trailList);
     }

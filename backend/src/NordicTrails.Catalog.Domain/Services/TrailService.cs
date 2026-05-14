@@ -119,10 +119,12 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         var deletePicturesSuccessful = await blobTrailRepo.DeletePictures(campingspot.PhotoIds, "fotos");
         return deletePicturesSuccessful;
     }
+    
 
-    public async Task<List<TrailResponseContract>?> GetAllTrailsPaginated(int page, int pageSize, string? searchQuery)
+    public async Task<List<TrailResponseContract>?> GetAllTrailsPaginated(int page, int pageSize, string? searchQuery, double? minDistance, double? maxDistance,
+        string? level)
     {
-        return (await sqlTrailRepo.GetAllTrailsPaginatedAsync(page, pageSize, searchQuery))?.Select(tr => tr.MapToResponseContract()).ToList();
+        return (await sqlTrailRepo.GetAllTrailsPaginatedAsync(page, pageSize, searchQuery, minDistance, maxDistance, level))?.Select(tr => tr.MapToResponseContract()).ToList();
     }
 
     public async Task<TrailResponseContract?> UpdateTrailInformation(int trailId, TrailUpdateRequestContract request)

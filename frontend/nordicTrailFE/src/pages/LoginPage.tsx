@@ -1,9 +1,10 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import mountainspng from "../assets/mountains.jpg";
 import { useAuth } from "react-oidc-context";
 import  nordicTrailsLogo  from "../assets/NordicTrails.png";
 
 const LoginPage = () => {
+  const location = useLocation();
   const { signinRedirect } = useAuth();
 
   const handleRegisterClick = () => {
@@ -12,8 +13,11 @@ const LoginPage = () => {
     signinRedirect({ extraQueryParams: { action: "register" } }); // made own "prompt" since IODC doenst have it
   };
 
+  const from: string =
+    location.state?.from?.pathname + (location.state?.from?.search || "") ||"/";
+
   const handleLoginClick = () => {
-    signinRedirect(); // Start OIDC
+    signinRedirect({state: from}); // Start OIDC + waar je vandaan kwam
   };
 
   return (

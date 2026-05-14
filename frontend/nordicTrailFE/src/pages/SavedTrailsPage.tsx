@@ -1,7 +1,7 @@
-import { useSavedTrails } from "../hooks/UseSavedTrails"; // Let op de hoofdletter/kleine letter in jouw pad
 import SkeletonCard from "../components/SkeletonCard";
 import TrailSmallDetails from "../components/TrailView/TrailSmallDetails";
 import background from "../assets/savedTrails.jpg";
+import { useSavedTrails } from "../hooks/UseSavedTrails";
 
 //toggle meot ik niet doorgeven hier want het zit al in de TrailSmallDetails
 const SavedTrailsPage = () => {

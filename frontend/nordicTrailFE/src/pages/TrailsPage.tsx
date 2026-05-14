@@ -1,19 +1,97 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import type React from "react";
 import TrailOverview from "../components/TrailView/TrailOverview";
+import TrailFilterSidebar from "../components/TrailView/TrailFilterSidebar";
 import background from "../assets/backgroundBasic.jpg";
+import { type DifficultyLevel } from "../types";
 
 const TrailsPage = () => {
-  const [searchInput, setSearchInput] = useState("");
-  const [activeSearch, setActiveSearch] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const handleSearch: React.SubmitEventHandler<HTMLFormElement> = (e) => {
-    e.preventDefault();
-    setActiveSearch(searchInput);
+  // Lokale state enkel voor het inputveld — URL wordt pas geüpdatet op submit
+  const [searchInput, setSearchInput] = useState(
+    searchParams.get("search") ?? "",
+  );
+
+  // Filters komen rechtstreeks uit de URL
+  const activeSearch = searchParams.get("search") ?? "";
+
+  const minDistance = searchParams.get("minDistance")
+    ? Number(searchParams.get("minDistance"))
+    : undefined;
+
+  const maxDistance = searchParams.get("maxDistance")
+    ? Number(searchParams.get("maxDistance"))
+    : undefined;
+
+  const activeLevel =
+    (searchParams.get("level") as DifficultyLevel) || undefined;
+
+
+    //setting van de filters
+
+ const handleSearchSubmit = (e: React.SyntheticEvent) => {
+   e.preventDefault();
+   setSearchParams((prev) => {
+     if (searchInput) {
+       prev.set("search", searchInput);
+     } else {
+       prev.delete("search");
+     }
+     return prev;
+   });
+ };
+
+  const handleSearchInputChange = (value: string) => {
+    setSearchInput(value);
+    if (value === "") {
+      setSearchParams((prev) => {
+        prev.delete("search");
+        return prev;
+      });
+    }
   };
 
-  const clearSearch = () => {
+  const handleClearSearch = () => {
     setSearchInput("");
-    setActiveSearch("");
+    setSearchParams((prev) => {
+      prev.delete("search");
+      return prev;
+    });
+  };
+
+  const handleMinDistance = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchParams((prev) => {
+      if (e.target.value) {
+        prev.set("minDistance", e.target.value);
+      } else {
+        prev.delete("minDistance");
+      }
+      return prev;
+    });
+  };
+
+  const handleMaxDistance = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchParams((prev) => {
+      if (e.target.value) {
+        prev.set("maxDistance", e.target.value);
+      } else {
+        prev.delete("maxDistance");
+      }
+      return prev;
+    });
+  };
+
+  const toggleLevel = (level: DifficultyLevel) => {
+    setSearchParams((prev) => {
+      if (prev.get("level") === level) {
+        prev.delete("level");
+      } else {
+        prev.set("level", level);
+      }
+      return prev;
+    });
   };
 
   return (
@@ -23,54 +101,27 @@ const TrailsPage = () => {
     >
       <div className="relative z-10 w-full max-w-400 mx-auto px-4 md:px-6 pt-32 pb-12">
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-10 items-start">
-          <div className="w-full lg:w-1/4 lg:sticky lg:top-32 flex flex-col gap-6 bg-neutral-900/60 backdrop-blur-md p-6 rounded-3xl border border-neutral-800 shadow-xl shrink-0">
-            <div>
-              <h1 className="text-3xl font-extrabold text-white tracking-tight">
-                Explore
-              </h1>
-              <p className="text-neutral-400 mt-2 text-sm">
-                Find your next adventure. Search by trail name, location, or
-                keyword.
-              </p>
-            </div>
-
-            <form
-              onSubmit={handleSearch}
-              className="flex flex-col gap-3 w-full"
-            >
-              <div className="relative w-full">
-                <input
-                  type="text"
-                  placeholder="Search trails..."
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  className="w-full pl-4 pr-10 py-3 bg-neutral-950/50 border border-neutral-700 text-white rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all shadow-inner placeholder-neutral-500"
-                />
-                {searchInput && (
-                  <button
-                    type="button"
-                    onClick={clearSearch}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white font-bold transition-colors"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                className="w-full px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-all shadow-lg"
-              >
-                Zoek
-              </button>
-            </form>
-          </div>
+          <TrailFilterSidebar
+            searchInput={searchInput}
+            minDistance={minDistance}
+            maxDistance={maxDistance}
+            activeLevel={activeLevel}
+            onSearchInputChange={handleSearchInputChange}
+            onSearchSubmit={handleSearchSubmit}
+            onClearSearch={handleClearSearch}
+            onMinDistanceChange={handleMinDistance}
+            onMaxDistanceChange={handleMaxDistance}
+            onToggleLevel={toggleLevel}
+          />
 
           <div className="w-full lg:w-3/4">
             <TrailOverview
               pageLenght={20}
               viewHeight={80}
               searchQuery={activeSearch}
+              minDistance={minDistance}
+              maxDistance={maxDistance}
+              level={activeLevel}
             />
           </div>
         </div>

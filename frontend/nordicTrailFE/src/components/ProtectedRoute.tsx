@@ -20,10 +20,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
  if (!isAuthenticated) {
   console.log(location);
     // state is used to remember where the user wanted to go, after login we can redirect them back
-    // not necessary here since everything is in the protectedroute 
-   // return <Navigate to="/login" state={{ from: location }} replace />; 
-    return <Navigate to="/login" />; 
-    //TODO checken wat het beste is
+   return <Navigate to="/login" state={{ from: location }} replace />; 
   }
 
   //authenticated

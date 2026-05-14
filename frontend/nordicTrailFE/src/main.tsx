@@ -16,7 +16,7 @@ import CampingSpotCreatingPage from './pages/CampingSpotCreatingPage.tsx';
 import CampingSpotDetailPage from './pages/CampingSpotDetailPage.tsx';
 import SavedTrailsProvider from './contexts/SavedTrailsContext.tsx';
 import { AuthProvider as OidcProvider } from "react-oidc-context";
-import type { UserManagerSettings } from "oidc-client-ts";
+import type { User, UserManagerSettings } from "oidc-client-ts";
 
 //savedtrailsprovider in rpotectetroute, andeers calls naar BE zonder deftige jwt token
 const browserRouter = createBrowserRouter([
@@ -80,13 +80,25 @@ const oidcSettings: UserManagerSettings = {
   response_type: "code",
   scope:
     "openid profile roles catalog.api.read catalog.api.write community.api.write",
-  monitorSession: false,
+  monitorSession: false
+};
+
+const onSigninCallback = (user: User | void) => {
+  // url cleaningup
+  window.history.replaceState({}, document.title, window.location.pathname);
+
+  // url state
+  const returnTo =
+    user?.state && typeof user.state === "string" ? user.state : "/";
+
+  // navigate
+  browserRouter.navigate(returnTo);
 };
 
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <OidcProvider {...oidcSettings}>
+    <OidcProvider {...oidcSettings} onSigninCallback={onSigninCallback}>
       <QueryClientProvider client={queryClient}>        
             <RouterProvider router={browserRouter} />        
       </QueryClientProvider>

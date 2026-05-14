@@ -107,8 +107,11 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         return true;
         
     }
+    
 
-    public async Task<List<Trail>?> GetAllTrailsPaginatedAsync(int page, int pageSize, string? searchQuery)
+
+    public async Task<List<Trail>?> GetAllTrailsPaginatedAsync(int page, int pageSize, string? searchQuery, double? minDistance, double? maxDistance,
+        string? level)
     {
         int skipAmount = (page - 1) * pageSize;
         //start query
@@ -120,6 +123,24 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
             var searchTerm = searchQuery.ToLower();
             query = query.Where(t => t.Title.ToLower().Contains(searchTerm));
         }
+        if (minDistance.HasValue)
+            query = query.Where(t => t.DistanceInKm >= minDistance.Value);
+
+        if (maxDistance.HasValue)
+            query = query.Where(t => t.DistanceInKm <= maxDistance.Value);
+
+        if (!string.IsNullOrWhiteSpace(level))
+        {
+            if (Enum.TryParse<DifficultyLevel>(level, true, out var levelEnum))
+            {
+                query = query.Where(t => t.Difficulty == levelEnum);
+            }
+            else
+            {
+                //TODO skip for now, exception?
+            }
+        }
+            
         
         //paginering
         var trails = await query
