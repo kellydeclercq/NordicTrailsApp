@@ -17,7 +17,6 @@ import {
   FaTimes,
   FaSave,
 } from "react-icons/fa";
-import { checkHasRole } from "../types/Authorization";
 import { useUserProfile } from "../hooks/useUserProfile";
 import {
   ProfileSchema,
@@ -34,8 +33,7 @@ const AccountPage = () => {
   const [editingField, setEditingField] = useState<"name" | "phone" | null>(
     null,
   );
-  const profile = user?.profile;
-
+  
   const updateProfileMutation = useUpdateProfileMutation(() => {
     setEditingField(null);
   });
@@ -100,7 +98,7 @@ const AccountPage = () => {
               <h1 className="text-3xl font-extrabold text-white tracking-tight">
                 Welcome {data?.displayName}!
               </h1>
-              {checkHasRole(profile, "admin") && (
+              {data?.isAdmin && (
                 <span className="inline-block mt-1 bg-red-900/50 text-red-400 text-xs font-bold px-2 py-1 rounded border border-red-700">
                   ADMINISTRATOR
                 </span>

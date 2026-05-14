@@ -1,5 +1,5 @@
 import { CiLock } from "react-icons/ci";
-import { trailAxios } from "../../api/trailApi";
+import { useTrailAxios } from "../../api/trailApi";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { usePayment } from "../../hooks/UsePayment"; // <-- Importeer je nieuwe hook
@@ -13,18 +13,15 @@ interface PremiumPaywallProps {
 const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
   const { user, signinRedirect } = useAuth();
   const { data, isLoading } = useUserProfile();
-  const token = user?.access_token;
+  const axiosInstance = useTrailAxios();  
 
   //payment hook
   const { initiatePayment, isInitiatingPayment } = usePayment();
 
   const downloadPdfMutation = useMutation({
     mutationFn: async () => {
-      const response = await trailAxios.get<Blob>(`/export/${trailId}/pdf`, {
+      const response = await axiosInstance.get<Blob>(`/export/${trailId}/pdf`, {
         responseType: "blob",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
       });
       return response.data;
     },

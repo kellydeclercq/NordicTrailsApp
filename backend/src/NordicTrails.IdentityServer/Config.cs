@@ -53,7 +53,6 @@ public static class Config
                 // PKCE
                 RequirePkce = true, 
                 RequireClientSecret = false, 
-                
                 AllowedGrantTypes = GrantTypes.Code, 
                 AlwaysIncludeUserClaimsInIdToken = true,
                 

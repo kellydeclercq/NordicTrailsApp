@@ -92,7 +92,7 @@ public static class EntityMapping
             
         return new UserProfile()
         {
-            Id = profile.Id,
+            UserId = profile.Id,
             DisplayName = profile.DisplayName,
             IsPayingMember = profile.IsPayingMember,
             CreatedTrails = profile.CreatedTrails.Select(p => p.AsModel()).ToList(),
@@ -108,7 +108,7 @@ public static class EntityMapping
             
         return new UserProfileEntity()
         {
-            Id = profile.Id,
+            Id = profile.UserId,
             DisplayName = profile.DisplayName,
             IsPayingMember = profile.IsPayingMember,
             CreatedTrails = profile.CreatedTrails.Select(p => p.AsEntity()).ToList(),

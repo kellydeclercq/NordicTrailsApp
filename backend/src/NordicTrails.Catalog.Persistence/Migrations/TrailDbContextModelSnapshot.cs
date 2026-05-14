@@ -158,7 +158,7 @@ namespace NordicTrails.Catalog.Persistence.Migrations
 
             modelBuilder.Entity("NordicTrails.Catalog.Persistence.Entities.UserProfileEntity", b =>
                 {
-                    b.Property<string>("Id")
+                    b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("DisplayName")
@@ -172,7 +172,7 @@ namespace NordicTrails.Catalog.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.HasKey("Id");
+                    b.HasKey("UserId");
 
                     b.ToTable("UserProfiles", "nordictrails_Trails");
                 });

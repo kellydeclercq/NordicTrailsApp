@@ -15,7 +15,6 @@ const WeatherComponent= ({weather, location}: weatherProps) => {
   const { time, weatherCodes: weathercodes, temperature_2m_max, temperature_2m_min } = weather;
   const daysToDisplay = [0, 1, 2];
 
-  console.log("Weather data in component:", weather);
 
   return (
     <div className="bg-[#111827] border border-slate-800 rounded-2xl p-6 shadow-xl">

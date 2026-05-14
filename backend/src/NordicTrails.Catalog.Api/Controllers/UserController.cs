@@ -76,12 +76,16 @@ public class UserController(ITrailService trailService, IUserService userService
            //fallback in case IS fails and it doesnt add a user (normally not possible!!)
             userProfile = new UserProfile
             {
-                Id = userId,
+                UserId = userId,
                 IsPayingMember = false,
+             
             };
 
             await userService.CreateUserAsync(userProfile);
         }
+        userProfile.UserId = userId;
+        userProfile.IsAdmin =   User.HasClaim(ClaimTypes.Role, "admin"); 
+        
         return Ok(userProfile);
     }
     
@@ -96,12 +100,12 @@ public class UserController(ITrailService trailService, IUserService userService
         
         var userProfile = new UserProfile
         {
-            Id = request.IdentityId,
+            UserId = request.IdentityId,
             IsPayingMember = false,
         };
         var user = await userService.CreateUserAsync(userProfile);
         if (user == null) return BadRequest("Could not create user in database.");
-        return CreatedAtAction(nameof(GetUserProfile), new { userId = user.Id }, userProfile);
+        return CreatedAtAction(nameof(GetUserProfile), new { userId = user.UserId }, userProfile);
     }
     
     [Authorize(Policy = "CatalogWritePolicy")]

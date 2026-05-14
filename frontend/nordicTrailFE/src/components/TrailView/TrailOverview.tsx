@@ -1,8 +1,9 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { trailAxios } from "../../api/trailApi";
+import { useTrailAxios } from "../../api/trailApi";
 import type { Trail } from "../../types";
 import TrailSmallDetails from "./TrailSmallDetails";
 import SkeletonCard from "../SkeletonCard";
+import { useAuth } from "react-oidc-context";
 
 const TrailOverview = ({
   pageLenght,
@@ -13,6 +14,10 @@ const TrailOverview = ({
   viewHeight?: number;
   searchQuery?: string; 
 }) => {
+
+  const axiosInstance = useTrailAxios();
+  const auth = useAuth();
+
   const {
     data,
     isLoading,
@@ -28,8 +33,8 @@ const TrailOverview = ({
       const url = `/trails?page=${pageParam}&pageSize=${pageLenght}${
         searchQuery ? `&search=${encodeURIComponent(searchQuery)}` : "" //encodeurURI - speciale tekens in de zoekquery correct verwerkt in de URL
       }`;
-      const response = await trailAxios.get<Trail[]>(url);
-      return response.data; 
+      const response = await axiosInstance.get<Trail[]>(url);
+      return response.data;
     },
     getNextPageParam: (lastPage, allPages) => {
       if (!lastPage || lastPage.length < pageLenght) {
@@ -37,6 +42,7 @@ const TrailOverview = ({
       }
       return allPages.length + 1;
     },
+    enabled:!!auth.isAuthenticated, 
   });
 
   const allTrails = data?.pages.flatMap((page) => page) || []; //zoals selectmany in c# maar dan in js, 

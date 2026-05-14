@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { trailAxios } from "../api/trailApi"; 
+import {  useTrailAxios } from "../api/trailApi"; 
 import { useAuth } from "react-oidc-context";
 
 interface PayWithStripeResponse {
@@ -27,6 +27,8 @@ export const usePayment = () => {
     }
 }, [paymentStatus, setSearchParams]); 
 
+const axiosInstance = useTrailAxios();
+
   // Mutation
   const payWithStripeMutation = useMutation({
     mutationFn: async () => {
@@ -34,14 +36,9 @@ export const usePayment = () => {
       if (!userId || !token) throw new Error("Gebruiker is niet ingelogd of ID/Token ontbreekt.");
 
       const currentUrl = window.location.origin + window.location.pathname;     
-      const response = await trailAxios.post<PayWithStripeResponse>(
+      const response = await axiosInstance.post<PayWithStripeResponse>(
         `/payment/${userId}/create-session`,
         { ReturnUrl: currentUrl }, 
-        { 
-          headers: { 
-            Authorization: `Bearer ${token}` 
-          } 
-        }
       );
       
       return response.data;
@@ -49,9 +46,9 @@ export const usePayment = () => {
     onSuccess: (data) => {
       const { url } = data;
       if (url) {
-        window.location.href = url;
+        window.location.href = url; // naar payment pagina
       } else {
-        console.error("Geen URL ontvangen van de backend.");
+        console.error("no URL from backend.");
       }
     },
     onError: (error) => {

@@ -12,8 +12,8 @@ import WeatherComponent from "../components/TrailView/WeatherComponent";
 import { useSavedTrails } from "../hooks/UseSavedTrails";
 import { useDeleteTrail } from "../hooks/useDeleteTrail";
 import { useTrailDetails } from "../hooks/UseTrailDetails"; 
-import { useAuth } from "react-oidc-context";
-import { checkHasRole } from "../types/Authorization";
+import { useUserProfile } from "../hooks/useUserProfile";
+
 
 const TrailDetailPage = () => {
   const { trailId } = useParams();
@@ -21,17 +21,19 @@ const TrailDetailPage = () => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Auth & Actie hooks
-  const { user } = useAuth();
   const { isSaved, toggleSaved } = useSavedTrails();
   const { handleDeleteClick, isDeleting } = useDeleteTrail();
+  const {data} = useUserProfile();
+
+
 
   const saved = isSaved(trailIdNum);
 
   const {
     trail,
-    isLoading,
+    isLoading: isTrailLoading,
     isError,
-    error,
+    errorMessage,
     headerImageUrl,
     galleryImages,
     estimatedHours,
@@ -39,7 +41,9 @@ const TrailDetailPage = () => {
     isLongText,
   } = useTrailDetails(trailId);
 
-  if (isLoading) {
+
+
+  if (isTrailLoading) {
     return (
       <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center">
         <div className="text-[#a0f0a0] font-bold animate-pulse text-xl">
@@ -49,20 +53,19 @@ const TrailDetailPage = () => {
     );
   }
 
-  if (isError || !trail) {
-    return (
-      <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center p-8">
-        <div className="bg-red-950/30 border border-red-900 rounded-2xl p-8 text-center">
-          <p className="text-red-400">
-            {error ? `Error: ${error.message}` : "Trail niet gevonden..."}
-          </p>
-        </div>
-      </div>
-    );
-  }
 
+ if (isError || !trail) {
+   return (
+     <div className="min-h-screen bg-[#0a0f1a] flex flex-col items-center justify-center p-8 font-sans">
+       <div className="bg-red-950/30 border border-red-900 rounded-2xl p-8 text-center max-w-lg shadow-2xl">
+         <p className="text-red-300 text-lg leading-relaxed mb-8">
+           {errorMessage}
+         </p>
+       </div>
+     </div>
+   );
+ }
 
-console.log("Trail details:", trail);
   return (
     <div className="min-h-screen bg-[#0a0f1a] pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16]">
       {/* HEADER */}
@@ -157,7 +160,7 @@ console.log("Trail details:", trail);
               </div>
             )}
           </button>
-          {(user?.profile?.sub == trail.createdByUserId || checkHasRole(user?.profile, "admin")) && (
+          {(data?.userId == trail.createdByUserId || data?.isAdmin ) && (
             <button
               className={`bg-red-600 font-medium transition-colors duration-300 py-3 px-8 rounded-full text-center text-white shadow-lg hover:shadow-red-700/30 active:scale-95 flex-1 max-w-sm ${
                 isDeleting ? "opacity-50 cursor-not-allowed" : ""

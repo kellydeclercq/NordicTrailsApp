@@ -15,8 +15,8 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("trails")]
 public class TrailController(ITrailService trailService, IHttpClientFactory clientFactory, IOptions<CommunityApiOptions> communityOptions, IConfiguration configuration) : ControllerBase
 {
-    //TODO authorization toepassen!
-    //[Authorize(Policy = "CatalogReadPolicy")]
+
+    [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet]
     public async Task<IActionResult> GetAllTrails([FromQuery] int page = 1, [FromQuery] int pageSize = 8, [FromQuery] string? search = null)
     {
@@ -43,7 +43,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return CreatedAtAction(nameof(GetTrailById), new { id = result.TrailId}, result);
     }
 
-   // [Authorize(Policy = "CatalogReadPolicy")]
+   [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet("{id}")]
     public async Task<IActionResult> GetTrailById(int id) //TODO testen
     {
@@ -120,7 +120,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
     //TODO method for adding campingSpot based on id of the campingspot (when campingspot is used multiple times)
 
    
-    //[Authorize(Policy = "CatalogWritePolicy")]
+    [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost("{trailID}/pictures")]
     public async Task<IActionResult> UploadPicturesToTrail(int trailId, [FromForm] List<IFormFile> pictures)
     {
@@ -138,7 +138,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         
         var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         bool isOwner = trail.CreatedByUserId == currentUserId;
-        bool isAdmin = User.IsInRole("admin"); //TODO is dit niet beter om al te checken voor het binnenkomt of kan dit niet anders?
+        bool isAdmin = User.HasClaim(ClaimTypes.Role, "admin"); 
         
         if (!isOwner && !isAdmin)
         {

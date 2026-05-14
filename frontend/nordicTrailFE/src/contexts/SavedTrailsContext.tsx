@@ -1,6 +1,6 @@
 import { createContext, type PropsWithChildren } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { trailAxios } from "../api/trailApi";
+import { useTrailAxios } from "../api/trailApi";
 import type { Trail } from "../types";
 import { useAuth } from "react-oidc-context";
 
@@ -20,34 +20,29 @@ const SavedTrailsProvider = ({ children }: PropsWithChildren) => {
 
   const { user } = useAuth();
   const userId = user?.profile?.sub;
-  const token = user?.access_token; 
+
 
   const QUERY_KEY = ["savedTrails", userId];
+
+  const axiosInstance = useTrailAxios();
 
   // GET
   const { data, isLoading } = useQuery({
     queryKey: QUERY_KEY,
-    // FIX: async toegevoegd en token veilig meegestuurd
     queryFn: async () =>
-      await trailAxios.get<Trail[]>(`user/${userId}/saved-trails`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }),
-    enabled: !!userId && !!token, // Zeker weten dat beide er zijn voordat we fetchen
+      await axiosInstance.get<Trail[]>(`user/${userId}/saved-trails`, {}),
+    enabled: !!userId, // Zeker weten deze er zijn voordat we fetchen
   });
 
-  // FIX: Voorkom de "undefined" crash als de data nog aan het laden is
+  // voorkomtundefined als de data nog aan het laden is
   const savedTrails = data?.data || [];
 
   // POST
   const addMutation = useMutation({
-    // FIX: async toegevoegd en Authorization header meegegeven
     mutationFn: async (trailId: number) =>
-      await trailAxios.post(
+      await axiosInstance.post(
         "user/saved-trails",
         { userId, trailId },
-        { headers: { Authorization: `Bearer ${token}` } },
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
@@ -57,9 +52,7 @@ const SavedTrailsProvider = ({ children }: PropsWithChildren) => {
   // DELETE
   const deleteMutation = useMutation({
     mutationFn: async (trailId: number) =>
-      await trailAxios.delete(`user/${userId}/saved-trails/${trailId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      }),
+      await axiosInstance.delete(`user/${userId}/saved-trails/${trailId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
     },

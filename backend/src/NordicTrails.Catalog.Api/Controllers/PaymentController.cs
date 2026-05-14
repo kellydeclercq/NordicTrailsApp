@@ -14,17 +14,12 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("[controller]")]
 public class PaymentController(IUserService userService, IConfiguration configuration) : ControllerBase
 {
-   
     
-    
-    //TODO tijdelijk hier later naar contracts
     public class CreateSessionRequest
     {
         [Required] public string ReturnUrl { get; set; }
     }
-
-   
-    //TODO meot dit hier?
+    
     [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost("{userId}/create-session")]
     public async Task<IActionResult> CreateStripeSessionAsync(string userId, [FromBody] CreateSessionRequest request)
@@ -80,15 +75,9 @@ public class PaymentController(IUserService userService, IConfiguration configur
 
         return Ok(new { url = session.Url });
     }
-
-
     
     
-    
-    
-    //TODO later dus in stripe mijn effectieve backend adres toevoegen als endpoint
-    //Dit doe ik via https://dashboard.stripe.com/acct_1TNbkxEDNfl3yvga/test/workbench/webhooks
-    
+    //stripe webhook gaat deze aanroepen
     [HttpPost("webhook")]
     public async Task<IActionResult> StripeWebhook()
     {

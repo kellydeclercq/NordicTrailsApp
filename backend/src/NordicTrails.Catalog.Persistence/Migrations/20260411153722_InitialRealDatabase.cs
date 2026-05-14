@@ -56,7 +56,7 @@ namespace NordicTrails.Catalog.Persistence.Migrations
                         column: x => x.CreatedByUserId,
                         principalSchema: "nordictrails_Trails",
                         principalTable: "UserProfiles",
-                        principalColumn: "Id",
+                        principalColumn: "UserId",
                         onDelete: ReferentialAction.SetNull);
                 });
 
@@ -84,7 +84,7 @@ namespace NordicTrails.Catalog.Persistence.Migrations
                         column: x => x.CreatedByUserId,
                         principalSchema: "nordictrails_Trails",
                         principalTable: "UserProfiles",
-                        principalColumn: "Id",
+                        principalColumn: "UserId",
                         onDelete: ReferentialAction.SetNull);
                 });
 

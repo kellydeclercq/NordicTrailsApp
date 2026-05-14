@@ -16,6 +16,7 @@ import CampingSpotCreatingPage from './pages/CampingSpotCreatingPage.tsx';
 import CampingSpotDetailPage from './pages/CampingSpotDetailPage.tsx';
 import SavedTrailsProvider from './contexts/SavedTrailsContext.tsx';
 import { AuthProvider as OidcProvider } from "react-oidc-context";
+import type { UserManagerSettings } from "oidc-client-ts";
 
 //savedtrailsprovider in rpotectetroute, andeers calls naar BE zonder deftige jwt token
 const browserRouter = createBrowserRouter([
@@ -71,7 +72,7 @@ const browserRouter = createBrowserRouter([
 const queryClient = new QueryClient();
 
 
-const oidcSettings = {
+const oidcSettings: UserManagerSettings = {
   authority: import.meta.env.VITE_OIDC_AUTHORITY,
   client_id: import.meta.env.VITE_OIDC_CLIENT_ID,
   redirect_uri: import.meta.env.VITE_OIDC_REDIRECT_URI,

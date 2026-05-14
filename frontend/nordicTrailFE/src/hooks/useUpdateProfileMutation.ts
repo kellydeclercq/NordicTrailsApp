@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "react-oidc-context";
 import * as Yup from "yup";
-import { trailAxios } from "../api/trailApi";
+import { useTrailAxios } from "../api/trailApi";
 
 
 export const ProfileSchema = Yup.object().shape({
@@ -16,24 +15,23 @@ export const ProfileSchema = Yup.object().shape({
     .nullable(),
 });
 
+
+
 // API Call (Mutation)
 export const useUpdateProfileMutation = (onSuccessCallback: () => void) => {
-  const { user } = useAuth();
   const queryClient = useQueryClient();
+  const axiosInstance = useTrailAxios();
 
   return useMutation({
     mutationFn: async (patchData: { displayName?: string; phoneNumber?: string }) => {
-      const response = await trailAxios.patch("/user/profile", patchData, {
-        headers: {
-          Authorization: `Bearer ${user?.access_token}`,
-        },
-      });
+      const response = await axiosInstance.patch("/user/profile", patchData, 
+      );
       return response.data;
     },
     onSuccess: () => {
-      // Ververs de data wereldwijd
+      // Ververs
       queryClient.invalidateQueries({ queryKey: ["userProfile"] });
-      // Geef een seintje terug aan de component (sluit de edit velden)
+      // signaal terug aan de component (sluit de edit velden)
       onSuccessCallback(); 
     },
     onError: (error) => {

@@ -33,7 +33,7 @@ namespace NordicTrails.Catalog.Persistence.Migrations
                         column: x => x.SavedByUsersId,
                         principalSchema: "nordictrails_Trails",
                         principalTable: "UserProfiles",
-                        principalColumn: "Id",
+                        principalColumn: "UserId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
