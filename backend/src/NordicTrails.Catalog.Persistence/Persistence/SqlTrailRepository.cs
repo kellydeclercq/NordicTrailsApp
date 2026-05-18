@@ -227,6 +227,39 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         return result > 0;
     }
 
+    public async Task<List<CampingSpot>?> GetAllCampingspots()
+    {
+        try
+        {
+            var list = await dbContext.CampingSpots.ToListAsync();
+            return list.Select(x => x.AsModel()).ToList();
+        }
+        catch (Exception e)
+        {
+           return null;
+        }
+    }
+
+    public async Task<bool?> AddCampingspotToTrail(int trailId, int campingspotId)
+    {
+        try
+        {
+            var cp = dbContext.CampingSpots.Find(campingspotId);
+            if (cp is null) return false;
+            var trail = await dbContext.Trails.FindAsync(trailId);
+            if  (trail is null) return false;
+            trail.CampingSpots.Add(cp);
+            var result = await dbContext.SaveChangesAsync();
+            if (result > 0) return true;
+        }
+        catch (Exception e)
+        {
+            return null;
+        }
+
+        return false;
+    }
+
 
     private async Task<TrailEntity?> GetTrailEntityByID(int id)
     {

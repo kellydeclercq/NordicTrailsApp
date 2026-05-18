@@ -1,28 +1,32 @@
-
-import { NavLink } from "react-router";
+// components/CampingCard.tsx
 import type { CampingSpot } from "../../types";
 
 interface CampingCardProps {
   camping: CampingSpot;
+  isSelected?: boolean;
+  onClick?: () => void;
 }
 
-const url = import.meta.env.VITE_TRAIL_API_URL
+const url = import.meta.env.VITE_BLOB_IMAGES_URL;
 
-const CampingCard = ({ camping }: CampingCardProps) => {
+const CampingCard = ({ camping, isSelected, onClick }: CampingCardProps) => {
   const imageUrl =
     camping.photoIds?.length > 0
-      ? `${url}/trails/photos/${camping.photoIds[0]}`
+      ? `${url}/${camping.photoIds[0]}`
       : "https://via.placeholder.com/150/111827/a0f0a0?text=No+Image";
 
   return (
-    <NavLink className="flex gap-4 items-center bg-[#111827] border border-slate-800 p-3 rounded-2xl hover:border-slate-600 transition-colors cursor-pointer"
-    to={`../campings/${camping.campingSpotId}`}>
+    <div
+      onClick={onClick}
+      className={`flex gap-4 items-center bg-[#111827] border p-3 rounded-2xl transition-all cursor-pointer 
+        ${isSelected ? "border-emerald-500 ring-1 ring-emerald-500 bg-emerald-950/20" : "border-slate-800 hover:border-slate-600"}`}
+    >
       <img
         src={imageUrl}
         alt={camping.name}
         className="w-16 h-16 rounded-xl object-cover"
       />
-      <div className="flex-1">
+      <div className="flex-1 text-left">
         <h4 className="text-white font-bold text-sm leading-tight">
           {camping.name}
         </h4>
@@ -36,7 +40,7 @@ const CampingCard = ({ camping }: CampingCardProps) => {
           </span>
         </div>
       </div>
-    </NavLink>
+    </div>
   );
 };
 

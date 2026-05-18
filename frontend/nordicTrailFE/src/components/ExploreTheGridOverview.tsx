@@ -7,15 +7,15 @@ const ExploreTheGridOverview = () => {
 
   return (
     <div className="w-full p-4 md:p-8 flex justify-center">
-      <div className="relative w-full max-w-7xl bg-[#0a0f1a] rounded-[2.5rem] shadow-2xl border border-slate-800 overflow-hidden min-h-[350px] md:min-h-[450px] flex items-center">
+      <div className="relative w-full max-w-7xl bg-[#0a0f1a] rounded-[2.5rem] shadow-2xl border border-slate-800 overflow-hidden min-h-87.5 md:min-h-112.5 flex">
         <img
           src={mapsTemp}
           alt="Topographic Map Background"
           className="absolute inset-0 w-full h-full object-cover object-right opacity-60"
         />
 
-        <div className="relative z-10 p-6 md:p-10 w-full h-full flex flex-col md:flex-row justify-between md:items-end">
-          <div className="bg-[#1c2127]/90 border border-slate-700/40 p-6 md:p-8 rounded-2xl max-w-xs flex flex-col gap-3 shadow-2xl self-start md:self-auto">
+        <div className="relative z-10 p-6 md:p-12 w-full h-full flex items-center justify-center md:justify-start">
+          <div className="bg-[#1c2127]/90 border border-slate-700/40 p-6 md:p-8 rounded-2xl max-w-xs flex flex-col gap-3 shadow-2xl">
             <span className="text-emerald-400 text-[10px] md:text-xs font-bold tracking-widest uppercase mb-1">
               Tactical View
             </span>
@@ -36,9 +36,9 @@ const ExploreTheGridOverview = () => {
         </div>
       </div>
 
-   
+      {/* Popup  */}
       {isPopupOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
           <div
             className="absolute inset-0 bg-neutral-950/80 backdrop-blur-sm transition-opacity"
             onClick={() => setIsPopupOpen(false)}
@@ -52,8 +52,8 @@ const ExploreTheGridOverview = () => {
             <h3 className="text-2xl font-bold text-white mb-2">Coming Soon</h3>
 
             <p className="text-slate-400 mb-8">
-              We are working hard on the interactive Live Map feature. 
-              Stay tuned for the next update!
+              We are working hard on the interactive Live Map feature. Stay
+              tuned for the next update!
             </p>
 
             <button

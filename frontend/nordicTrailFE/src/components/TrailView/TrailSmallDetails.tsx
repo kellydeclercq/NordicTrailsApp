@@ -4,7 +4,8 @@ import { Link } from "react-router";
 import { IoMdAddCircleOutline, IoMdCheckmarkCircle } from "react-icons/io";
 import { useSavedTrails } from "../../hooks/UseSavedTrails";
 
-const url = import.meta.env.VITE_TRAIL_API_URL;
+const url = import.meta.env.VITE_BLOB_IMAGES_URL;
+
 
 const TrailSmallDetails = (trail: Trail) => {
   const { isSaved, toggleSaved } = useSavedTrails();
@@ -12,8 +13,8 @@ const TrailSmallDetails = (trail: Trail) => {
 
   const imageUrl =
     trail.picturesBlobNames?.length > 0
-      ? `${url}/trails/photos/${trail.picturesBlobNames[0]}`
-      : "/placeholder-image.jpg"; //TODO
+      ? `${url}/${trail.picturesBlobNames[0]}`
+      : "/placeholder-image.jpg"; 
   const description = trail.shortDescription;
   const difficulty = trail.difficulty;
 

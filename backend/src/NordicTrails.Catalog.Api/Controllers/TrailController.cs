@@ -102,22 +102,14 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         trail.Reviews = reviews;
         return Ok(trail);
     }
-
-    
-    [HttpGet("photos/{fileName}")]
-    public async Task<IActionResult> GetPhotoBytesAsync(string fileName)
-    {
-        var picture = await trailService.GetBlobPictureAsync(fileName);
-        return File(picture, "image/jpeg");
-        //TODO nog fiksen dat enkel jpg binnen kan komen (voor nu)
-    }
     
     [Authorize(Policy = "CatalogWritePolicy")]
     [HttpPost("{trailID}/campingspots")]
     public async Task<IActionResult> CreateCampingspotAsync(int trailId, [FromForm] CampingSpotRequestContract request)
     {
-        var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if(currentUserId == null) return  BadRequest("User not found.");
+        var currentUserId = User.FindFirst("sub")?.Value 
+                            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if(string.IsNullOrWhiteSpace(currentUserId)) return  BadRequest("User not found.");
         request.CreatedByUserId = currentUserId;
         
         var result = await trailService.CreateCampingSpot(trailId, request);
@@ -125,11 +117,24 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return Ok(result);
     }
     
-    //TODO method for adding campingSpot based on id of the campingspot (when campingspot is used multiple times)
+   
+    [Authorize(Policy = "CatalogWritePolicy")]
+    [HttpPost("{trailID}/campingspots/add/{campingspotId}")]
+    public async Task<IActionResult> AddCampingspotToTrail(int trailId, int campingspotId)
+    {
+        var response = await trailService.AddCampingspotToTrail(trailId, campingspotId);
+        return response switch
+        {
+            null => StatusCode(500, "Server was not able to add campingspot tot trail."),
+            false => NotFound("Trail or campingspot not found."),
+            _ => Ok()
+        };
+    }
+    
 
    
     [Authorize(Policy = "CatalogWritePolicy")]
-    [HttpPost("{trailID}/pictures")]
+    [HttpPost("{trailID}/pictures")] //TODO in frontend
     public async Task<IActionResult> UploadPicturesToTrail(int trailId, [FromForm] List<IFormFile> pictures)
     {
         var result =  await trailService.AddPicturesToTrail(trailId, pictures);

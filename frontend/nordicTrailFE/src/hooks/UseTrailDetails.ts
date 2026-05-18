@@ -41,16 +41,16 @@ const axiosInstance = useTrailAxios()
   }
 
 
- const url = import.meta.env.VITE_TRAIL_API_URL
+ const url = import.meta.env.VITE_BLOB_IMAGES_URL
   
   const headerImageUrl =
     trail?.picturesBlobNames?.length && trail.picturesBlobNames.length > 0
-      ? `${url}/trails/photos/${trail.picturesBlobNames[0]}`
+      ? `${url}/${trail.picturesBlobNames[0]}`
       : placeHolderbg;
 
   const galleryImages =
     trail?.picturesBlobNames?.map((blobName) => {
-      const photoUrl = `${url}/trails/photos/${blobName}`;
+      const photoUrl = `${url}/${blobName}`;
       return {
         original: photoUrl,
         thumbnail: photoUrl,

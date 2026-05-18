@@ -9,4 +9,5 @@ public interface IUserService
     Task<UserProfile?> GetUserByIdAsync(string userId);
     Task<UserProfile?> CreateUserAsync(UserProfile userProfile);
     Task UpdateUserInfoAsync(UpdateProfileRequestContract requestContract, string userId);
+    Task<List<Trail>?> GetCreatedTrailsFromUser(string userId);
 }

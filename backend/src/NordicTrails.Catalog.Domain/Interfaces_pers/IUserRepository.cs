@@ -9,4 +9,5 @@ public interface IUserRepository
     Task<UserProfile?> CreateUserAsync(UserProfile userProfile);
     Task<UserProfile?> UpgradeToPremiumAsync(string userId);
     Task<bool> UpdateUserInfoAsync(UpdateProfileRequestContract requestContract, string userId);
+    Task<List<Trail>?> GetCreatedTrailsFromUser(string userId);
 }

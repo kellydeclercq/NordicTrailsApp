@@ -131,4 +131,20 @@ public class UserController(ITrailService trailService, IUserService userService
        
     }
 
+    [Authorize(Policy = "CatalogReadPolicy")]
+    [HttpGet("{userId}/created-trails")]
+    public async Task<IActionResult> GetCreatedTrailsFromUser([FromRoute] string userId)
+    {
+        try
+        {
+            var trails = await userService.GetCreatedTrailsFromUser(userId);
+            if (trails == null || trails.Count < 0) return Ok(new List<Trail>());
+            return Ok(trails);
+        }
+        catch (Exception e)
+        {
+            return NotFound();
+        }
+
+    }
 }

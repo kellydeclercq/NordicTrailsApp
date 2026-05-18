@@ -19,4 +19,6 @@ public interface ISqlTrailRepository
     Task<bool> SaveTrailAsUserAsync(int trailId, string userId);
     Task<List<Trail>?> GetSavedTrailsAsync(string userId);
     Task<bool> DeleteSavedTrailFromUserAsync(int trailId, string userId);
+    Task<List<CampingSpot>?> GetAllCampingspots();
+    Task<bool?> AddCampingspotToTrail(int trailId, int campingspotId);
 }

@@ -4,9 +4,13 @@ using NordicTrails.Comunity.Domain;
 using NordicTrails.Comunity.Domain.Interfaces;
 using NordicTrails.Comunity.Persistence;
 using NordicTrails.Comunity.Persistence.options;
+using Scalar.AspNetCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+//docu
+builder.Services.AddOpenApi();
 
 if (builder.Environment.IsProduction())
 {
@@ -73,7 +77,10 @@ else
 
 app.UseRouting();
 app.UseCors("AllowFrontend");
-//app.UseHttpsRedirection();
+
+//docu
+app.MapOpenApi();
+app.MapScalarApiReference();
 
 app.UseAuthentication();
 app.UseAuthorization();

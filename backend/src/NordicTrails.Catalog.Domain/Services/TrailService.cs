@@ -160,6 +160,16 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return await sqlTrailRepo.DeleteSavedTrailFromUserAsync(trailId, userId);
     }
 
+    public async Task<List<CampingSpotResponseContract>?> GetAllCampingspots()
+    {
+        return (await sqlTrailRepo.GetAllCampingspots())?.Select(x => x.AsContract()).ToList();
+    }
+
+    public Task<bool?> AddCampingspotToTrail(int trailId, int campingspotId)
+    {
+        return sqlTrailRepo.AddCampingspotToTrail(trailId, campingspotId);
+    }
+
     private async Task<List<string>> WritePicturesToBlob(List<IFormFile>? pictures)
     {
         try

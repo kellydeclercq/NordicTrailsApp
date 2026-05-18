@@ -41,7 +41,6 @@ export const getTrailCoordinates = async (
 
     return { lat, lon };
   } catch {
-    // gpxFile.text() can throw on read failure
     return null;
   }
 };

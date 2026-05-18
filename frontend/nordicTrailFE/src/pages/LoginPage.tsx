@@ -13,12 +13,13 @@ const LoginPage = () => {
     signinRedirect({ extraQueryParams: { action: "register" } }); // made own "prompt" since IODC doenst have it
   };
 
-  const from: string =
-    location.state?.from?.pathname + (location.state?.from?.search || "") ||"/";
+  const from: string = location.state?.from?.pathname
+    ? `${location.state.from.pathname}${location.state.from.search || ""}`
+    : "/";
 
   const handleLoginClick = () => {
     signinRedirect({state: from}); // Start OIDC + waar je vandaan kwam
-  };
+  };  
 
   return (
     <div

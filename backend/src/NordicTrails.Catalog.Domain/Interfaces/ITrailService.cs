@@ -19,4 +19,7 @@ public interface ITrailService
     Task<bool> SaveTrailAsUserAsync(string userId, int trailId);
     Task<List<Trail>?> GetSavedTrailsAsync(string userId);
     Task<bool> DeleteSavedTrailFromUserAsync(int trailId, string userId);
+    Task<List<CampingSpotResponseContract>?> GetAllCampingspots();
+    Task<bool?> AddCampingspotToTrail(int trailId, int campingspotId);
+   
 }

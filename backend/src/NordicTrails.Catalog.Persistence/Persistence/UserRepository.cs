@@ -52,4 +52,11 @@ public class UserRepository(TrailDbContext dbContext): IUserRepository
         return true;
         
     }
+
+    public async Task<List<Trail>?> GetCreatedTrailsFromUser(string userId)
+    {
+        var result =  dbContext.Trails.Where(x => x.CreatedByUserId == userId);
+        var trails = await result.ToListAsync();
+        return trails.Select(x => x.AsModel()).ToList();
+    }
 }

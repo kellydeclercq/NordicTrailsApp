@@ -12,11 +12,13 @@ using NordicTrails.Catalog.Persistence.Options;
 using Stripe;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.OpenApi;
 using NordicTrails.Catalog.Infrastructure.ExternalApis;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Koppel Key Vault als we in de productie draaien
+// Key Vault als we in de productie draaien
 if (builder.Environment.IsProduction())
 {
     builder.Configuration.AddAzureKeyVault(
@@ -25,8 +27,26 @@ if (builder.Environment.IsProduction())
     );
 }
 
-//TODO config in options steken!
+
 StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
+
+//documentatie
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        
+        document.Info.Contact = new OpenApiContact
+        {
+            Name = "Kelly support",
+            Email = "KellySupport@IfIHaveTime.com"
+        };
+
+        document.Info.Description =
+            "Scalar documentation for catalog api of the nordic trails app. This api gets the main information of the app business logic.";
+        return Task.CompletedTask;
+    });
+});
 
 builder.Services.AddHttpClient(); 
 builder.Services.AddHttpClient<IExternalApiService, ExternalApiService>();
@@ -98,6 +118,12 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var app = builder.Build();
+
+//documentatie
+app.MapOpenApi();
+app.MapScalarApiReference();
+
+//development vs deployment
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage(); 

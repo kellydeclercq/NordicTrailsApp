@@ -46,4 +46,16 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
         //TODO
     }
     
+    [Authorize(Policy = "CatalogReadPolicy")]
+    [HttpGet]
+    public async Task<IActionResult> GetAllCampingspots()
+    {
+        var campingspots = await trailService.GetAllCampingspots();
+        if (campingspots == null) return StatusCode(500, "Server was not reachable.");
+        if (!campingspots.Any()) return  NotFound("No campingspot found.");
+       
+        return Ok(campingspots);
+    }
+    
+    
 }

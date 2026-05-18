@@ -30,4 +30,9 @@ public class UserService(IUserRepository repo): IUserService
         await repo.UpdateUserInfoAsync(requestContract, userId);
         //TODO mappen naar modelobject? beetje overbodig 
     }
+
+    public async Task<List<Trail>?> GetCreatedTrailsFromUser(string userId)
+    {
+       return await repo.GetCreatedTrailsFromUser(userId);
+    }
 }

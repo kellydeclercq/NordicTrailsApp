@@ -16,7 +16,8 @@ import { useDeleteTrail } from "../hooks/useDeleteTrail";
 import { useTrailDetails } from "../hooks/UseTrailDetails"; 
 import { useUserProfile } from "../hooks/useUserProfile";
 import { UpdateTrailScheme, useUpdateTrailMutation } from "../hooks/useUpdateTrailMutation";
-// Let op: Je moet deze hook nog aanmaken analoog aan useUpdateProfileMutation
+
+
 
 
 const TrailDetailPage = () => {
