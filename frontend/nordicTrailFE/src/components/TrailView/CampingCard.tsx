@@ -13,7 +13,7 @@ const CampingCard = ({ camping, isSelected, onClick }: CampingCardProps) => {
   const imageUrl =
     camping.photoIds?.length > 0
       ? `${url}/${camping.photoIds[0]}`
-      : "https://via.placeholder.com/150/111827/a0f0a0?text=No+Image";
+      : "https://placehold.net/400x400.png";
 
   return (
     <div
@@ -31,12 +31,11 @@ const CampingCard = ({ camping, isSelected, onClick }: CampingCardProps) => {
           {camping.name}
         </h4>
         <p className="text-slate-400 text-xs mt-1 truncate">
-          {camping.addressStreet} {camping.addressHouseNumber}
+          lat: {camping.latitude}, lon:  {camping.longitude}
         </p>
         <div className="flex items-center gap-1 mt-1 text-amber-400 text-xs font-bold">
-          ★ 4.8{" "}
           <span className="text-slate-500 font-normal ml-1">
-            ({camping.campingType})
+          Type: ({camping.campingType})
           </span>
         </div>
       </div>

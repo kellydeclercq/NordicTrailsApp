@@ -94,8 +94,7 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
     public async Task<CampingSpot?> GetCampingSpotByIdAsync(int campingspotId)
     {
         var campingspot = await dbContext.CampingSpots.FindAsync(campingspotId);
-        if (campingspot == null) return null;
-        return campingspot.AsModel();
+        return campingspot?.AsModel();
     }
 
     public async Task<bool> DeleteCampingspot(int campingspotId)
@@ -172,14 +171,6 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         
         campingSpot.Name = model.Name;
         campingSpot.Description = model.Description;
-        campingSpot.AddressHouseNumber = model.AddressHouseNumber;
-        campingSpot.AddressStreet = model.AddressStreet;
-        campingSpot.AddressPostalCode = model.AddressPostalCode;
-        campingSpot.TelephoneNumberCamping = model.TelephoneNumberCamping;
-        campingSpot.Latitude = model.Latitude;
-        campingSpot.Longitude = model.Longitude;
-        campingSpot.CampingType =  model.CampingType;
-        
         var rows =  await dbContext.SaveChangesAsync();
         if (rows > 0) return campingSpot.AsModel();
         return null;

@@ -84,3 +84,9 @@ export interface CampingSpotResponse {
   createdByUserId: string | null;
   createdAt: string; 
 }
+
+export type UpdateCampingSpotFormValues = Pick<CampingSpotFormValues, "name" | "description">;
+export const UpdateCampingSpotSchema = CampingSpotSchema.pick([
+  "name",
+  "description",
+]);

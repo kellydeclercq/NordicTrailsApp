@@ -10,14 +10,7 @@ namespace NordicTrails.Catalog.Api.Controllers;
 public class CampingSpotController(ITrailService trailService) : ControllerBase
 {
     
-    [Authorize(Policy = "CatalogWritePolicy")]
-    [HttpPost("{campingSpotId}/pictures")]
-    public async Task<IActionResult> UploadPicturesToCampingspot(int campingSpotId, [FromForm] List<IFormFile> pictures)
-    {
-        var result =  await trailService.AddPicturesToCampingSpot(campingSpotId, pictures);
-        if (result == null) return BadRequest("Uploading Pictures were not succesfull.");
-        return Ok(result);
-    }
+   
 
     
     [Authorize(Policy = "CatalogWritePolicy")]
@@ -42,8 +35,9 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
     [HttpGet("{campingSpotId}")]
     public async Task<IActionResult> GetCampingSpotById(int campingSpotId)
     {
-        throw new NotImplementedException();
-        //TODO
+        var result = await  trailService.GetCampingSpotById(campingSpotId);
+        if (result == null) return NotFound($"Campingspot with id {campingSpotId} could not be found.");
+        return Ok(result);
     }
     
     [Authorize(Policy = "CatalogReadPolicy")]

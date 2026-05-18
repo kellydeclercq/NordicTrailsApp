@@ -62,7 +62,6 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
     },
   });
 
-  console.log(data?.isPayingMember);
 
   const HandlePremiumClick = () => {
     if (!user || !data?.isPayingMember) {

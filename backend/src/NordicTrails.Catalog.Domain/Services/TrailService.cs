@@ -165,9 +165,14 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return (await sqlTrailRepo.GetAllCampingspots())?.Select(x => x.AsContract()).ToList();
     }
 
-    public Task<bool?> AddCampingspotToTrail(int trailId, int campingspotId)
+    public async Task<bool?> AddCampingspotToTrail(int trailId, int campingspotId)
     {
-        return sqlTrailRepo.AddCampingspotToTrail(trailId, campingspotId);
+        return await sqlTrailRepo.AddCampingspotToTrail(trailId, campingspotId);
+    }
+
+    public async Task<CampingSpot?> GetCampingSpotById(int campingSpotId)
+    {
+        return await sqlTrailRepo.GetCampingSpotByIdAsync(campingSpotId);
     }
 
     private async Task<List<string>> WritePicturesToBlob(List<IFormFile>? pictures)

@@ -108,13 +108,6 @@ public static class TrailMapping
         {
             Name = request.Name,
             Description = request.Description,
-            AddressStreet = request.AddressStreet,
-            AddressHouseNumber = request.AddressHouseNumber,
-            AddressPostalCode = request.AddressPostalCode,
-            TelephoneNumberCamping = request.TelephoneNumberCamping,
-            Latitude = request.Latitude,
-            Longitude = request.Longitude,
-            CampingType = request.CampingType,
         };
     }
     

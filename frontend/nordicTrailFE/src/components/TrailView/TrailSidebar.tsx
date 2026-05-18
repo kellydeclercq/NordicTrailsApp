@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { IoIosAddCircle } from "react-icons/io";
 
 import type { CampingSpot, ReviewData } from "../../types";
@@ -16,8 +16,10 @@ interface TrailSidebarProps {
   trailId: number;
 }
 
-const TrailSidebar = ({ campingSpots, reviews, trailId }: TrailSidebarProps) => {
 
+
+const TrailSidebar = ({ campingSpots, reviews, trailId }: TrailSidebarProps) => {
+ const navigate = useNavigate();
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   
   return (
@@ -47,11 +49,14 @@ const TrailSidebar = ({ campingSpots, reviews, trailId }: TrailSidebarProps) => 
               : ""
           }
         >
-          
           {campingSpots && campingSpots.length > 0 ? (
             <div className="space-y-3">
               {campingSpots.map((camping) => (
-                <CampingCard key={camping.campingSpotId} camping={camping} />
+                <CampingCard
+                  key={camping.campingSpotId}
+                  camping={camping}
+                  onClick={() => navigate(`/campings/${camping.campingSpotId}`)}
+                />
               ))}
             </div>
           ) : (
@@ -73,7 +78,6 @@ const TrailSidebar = ({ campingSpots, reviews, trailId }: TrailSidebarProps) => 
 
         <UserReviews reviews={reviews} />
 
-       
         <button
           onClick={() => setIsReviewModalOpen(true)}
           className="w-full mt-4 py-3 rounded-full border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-sm font-bold flex items-center justify-center gap-2"
@@ -83,13 +87,11 @@ const TrailSidebar = ({ campingSpots, reviews, trailId }: TrailSidebarProps) => 
         </button>
       </div>
 
-    
-      <ReviewModal 
-        isOpen={isReviewModalOpen} 
-        onClose={() => setIsReviewModalOpen(false)} 
-        trailId={trailId} 
+      <ReviewModal
+        isOpen={isReviewModalOpen}
+        onClose={() => setIsReviewModalOpen(false)}
+        trailId={trailId}
       />
-      
     </div>
   );
 };
