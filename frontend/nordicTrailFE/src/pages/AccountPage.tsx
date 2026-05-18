@@ -23,27 +23,32 @@ import {
   useUpdateProfileMutation,
 } from "../hooks/useUpdateProfileMutation";
 import { usePayment } from "../hooks/UsePayment";
-import { useGetCreatedTrails } from "../hooks/useCreated";
+import { useGetCreatedCampingspots, useGetCreatedTrails } from "../hooks/useCreated";
 import TrailSmallDetails from "../components/TrailView/TrailSmallDetails";
+import CampingCard from "../components/TrailView/CampingCard";
+import SkeletonCard from "../components/SkeletonCard";
 
-
-
+;
 
 const AccountPage = () => {
-  const { data: crTrails } = useGetCreatedTrails();
+  const { data: crTrails, isLoading: isloadingTr } = useGetCreatedTrails();
+  const { data: crCampingSpots, isLoading: isloadingCp } =
+    useGetCreatedCampingspots();
 
   const { signoutRedirect, user } = useAuth();
   const { data, isLoading, isError } = useUserProfile();
-  const navigate = useNavigate();
+
   const { initiatePayment, isInitiatingPayment } = usePayment();
 
   const [editingField, setEditingField] = useState<"name" | "phone" | null>(
     null,
   );
-  
+
   const updateProfileMutation = useUpdateProfileMutation(() => {
     setEditingField(null);
   });
+
+  const navigate = useNavigate();
 
   const formik = useFormik({
     enableReinitialize: true, //update na data ontvangst
@@ -63,7 +68,9 @@ const AccountPage = () => {
   const signOut = () => {
     signoutRedirect();
   };
+
   
+
 
   if (isLoading) {
     return (
@@ -76,11 +83,11 @@ const AccountPage = () => {
   }
 
   //normally you wont need this because of protectedroute
- if (!user) {
+  if (!user) {
     return (
       <div className="min-h-screen bg-[#0a0f1a] flex flex-col items-center justify-center text-white space-y-4">
-        <p className="text-xl">Signed out! Please sign in again.</p> 
-        <button 
+        <p className="text-xl">Signed out! Please sign in again.</p>
+        <button
           onClick={() => navigate("/login")}
           className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-6 rounded-full transition-colors"
         >
@@ -90,13 +97,16 @@ const AccountPage = () => {
     );
   }
 
-   if (isError) {
-     return (
-       <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center text-white">
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-[#0a0f1a] flex items-center justify-center text-white">
         Something went wrong while getting your information.
-       </div>
-     );
-   }
+      </div>
+    );
+  }
+
+  console.log(crTrails);
+  console.log(crCampingSpots);
 
   return (
     <div
@@ -302,7 +312,8 @@ const AccountPage = () => {
         </div>
 
         <div className="lg:col-span-2 space-y-8 ">
-          <div className="bg-slate-950/80  border border-slate-800/80 rounded-2xl p-6 shadow-xl">
+          {/* --- CREATED TRAILS --- */}
+          <div className="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-6 shadow-xl">
             <div className="flex items-center gap-3 mb-6 border-b border-slate-700 pb-2">
               <FaRoute className="text-2xl text-[#a0f0a0]" />
               <h2 className="text-2xl font-bold text-white">
@@ -310,7 +321,12 @@ const AccountPage = () => {
               </h2>
             </div>
 
-           {!crTrails || crTrails.length === 0 ? (
+            {isloadingTr &&
+              Array.from({ length: 4 }).map((_, index) => (
+                <SkeletonCard key={`fetching-tr-${index}`} />
+              ))}
+
+            {!crTrails || crTrails.length === 0 ? (
               <div className="bg-[#111827]/80 border border-slate-700/50 border-dashed rounded-xl p-8 text-center flex flex-col items-center justify-center">
                 <p className="text-slate-400 mb-4">
                   You haven't created any trails yet.
@@ -323,18 +339,16 @@ const AccountPage = () => {
                 </button>
               </div>
             ) : (
-
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-h-80 overflow-y-auto pr-2 custom-scrollbar [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-emerald-900 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-emerald-700">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-h-120 overflow-y-auto pr-2 custom-scrollbar [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-emerald-900 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-emerald-700">
                 {crTrails.map((tr) => (
-                  <TrailSmallDetails key={tr.trailId} {...tr} /> 
+                  <TrailSmallDetails key={tr.trailId} {...tr} />
                 ))}
               </div>
             )}
-
-
           </div>
 
-          <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          {/* --- CREATED CAMPSPOTS --- */}
+          <div className="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-6 shadow-xl">
             <div className="flex items-center gap-3 mb-6 border-b border-slate-700 pb-2">
               <FaCampground className="text-2xl text-amber-400" />
               <h2 className="text-2xl font-bold text-white">
@@ -342,9 +356,30 @@ const AccountPage = () => {
               </h2>
             </div>
 
-            <div className="bg-[#111827] border border-slate-700/50 border-dashed rounded-xl p-8 text-center flex flex-col items-center justify-center">
-              <p className="text-slate-400 mb-4">No campspots added yet.</p>
-            </div>
+            {isloadingCp &&
+              Array.from({ length: 4 }).map((_, index) => (
+                <SkeletonCard key={`fetching-cp-${index}`} />
+              ))}
+
+            {!crCampingSpots || crCampingSpots.length === 0 ? (
+              <div className="bg-[#111827]/80 border border-slate-700/50 border-dashed rounded-xl p-8 text-center flex flex-col items-center justify-center">
+                <p className="text-slate-400 mb-4">
+                  You haven't created any camping spots yet.
+                </p>
+                <button
+                  onClick={() => navigate("/trails")}
+                  className="bg-amber-600 hover:bg-amber-500 text-white font-medium py-2 px-6 rounded-full transition-colors"
+                >
+                  Explore trails to add one
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-h-120 overflow-y-auto pr-2 custom-scrollbar [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-emerald-900 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-emerald-700">
+                {crCampingSpots.map((cp) => (
+                  <CampingCard key={cp.campingSpotId} camping={cp} onClick={() => navigate(`/campings/${cp.campingSpotId}`)} />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

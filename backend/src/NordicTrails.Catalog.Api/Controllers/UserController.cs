@@ -145,6 +145,23 @@ public class UserController(ITrailService trailService, IUserService userService
         {
             return NotFound();
         }
+    }
+    
+    [Authorize(Policy = "CatalogReadPolicy")]
+    [HttpGet("{userId}/created-campingspots")]
+    public async Task<IActionResult> GetCreatedCampingspotsFromUser([FromRoute] string userId)
+    {
+        try
+        {
+            var cp = await userService.GetCreatedCampingspotsFromUser(userId);
+            if (cp == null || cp.Count < 0) return BadRequest();
+            return Ok(cp);
+        }
+        catch (Exception e)
+        {
+            return StatusCode(500, e.Message);
+            //TODO
+        }
 
     }
 }

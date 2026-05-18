@@ -24,18 +24,19 @@ const CampingCard = ({ camping, isSelected, onClick }: CampingCardProps) => {
       <img
         src={imageUrl}
         alt={camping.name}
-        className="w-16 h-16 rounded-xl object-cover"
+        className="w-16 h-16 rounded-xl object-cover shrink-0"
       />
-      <div className="flex-1 text-left">
-        <h4 className="text-white font-bold text-sm leading-tight">
+
+      <div className="flex-1 min-w-0 text-left">
+        <h4 className="text-white font-bold text-sm leading-tight truncate">
           {camping.name}
         </h4>
         <p className="text-slate-400 text-xs mt-1 truncate">
-          lat: {camping.latitude}, lon:  {camping.longitude}
+          lat: {camping.latitude}, lon: {camping.longitude}
         </p>
-        <div className="flex items-center gap-1 mt-1 text-amber-400 text-xs font-bold">
+        <div className="flex items-center gap-1 mt-1 text-amber-400 text-xs font-bold truncate">
           <span className="text-slate-500 font-normal ml-1">
-          Type: ({camping.campingType})
+            Type: ({camping.campingType})
           </span>
         </div>
       </div>

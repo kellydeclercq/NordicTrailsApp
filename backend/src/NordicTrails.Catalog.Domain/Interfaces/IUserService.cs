@@ -10,4 +10,5 @@ public interface IUserService
     Task<UserProfile?> CreateUserAsync(UserProfile userProfile);
     Task UpdateUserInfoAsync(UpdateProfileRequestContract requestContract, string userId);
     Task<List<Trail>?> GetCreatedTrailsFromUser(string userId);
+    Task<List<CampingSpotResponseContract>?> GetCreatedCampingspotsFromUser(string userId);
 }

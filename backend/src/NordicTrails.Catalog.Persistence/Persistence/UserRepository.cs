@@ -59,4 +59,11 @@ public class UserRepository(TrailDbContext dbContext): IUserRepository
         var trails = await result.ToListAsync();
         return trails.Select(x => x.AsModel()).ToList();
     }
+
+    public async Task<List<CampingSpot>?> GetCreatedCampingspotsFromUser(string userId)
+    {
+        var query = dbContext.CampingSpots.Where(x => x.CreatedByUserId == userId);
+        var cp = await query.ToListAsync();
+        return cp.Select(x => x.AsModel()).ToList();
+    }
 }
