@@ -31,6 +31,7 @@ public class TrailRequestContract
     // Azure BLOB link to gpx file
     public required IFormFile GpxFile { get; set; }
 
+    [Length(1, 5, ErrorMessage = "You must have at least 1 and max 5 pictures")]
     public required List<IFormFile> Pictures {get; set;} 
     
 

@@ -43,6 +43,7 @@ export const TrailSchema = Yup.object().shape({
   pictures: Yup.array()
     .of(Yup.mixed()) // Zorgt dat het files accepteert
     .min(1, "At least one picture is required") 
+    .max(5, "Max 5 pictures allowed")
     .required("Pictures are required"),
 });
 
