@@ -25,7 +25,6 @@ public class ExternalApiService(HttpClient httpClient): IExternalApiService
                 $"https://api.bigdatacloud.net/data/reverse-geocode-client?latitude={requestLatitude}&longitude={requestLongitude}&localityLanguage=en");
         var response = await httpClient.GetFromJsonAsync<LocationStats>(url);
         return response?.City;
-        //TODO testen
         //TODO add better exceptions if something happens in exception!
     }
 }

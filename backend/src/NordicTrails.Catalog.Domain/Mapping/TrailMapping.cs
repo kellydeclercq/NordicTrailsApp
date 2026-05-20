@@ -77,7 +77,6 @@ public static class TrailMapping
 
     public static CampingSpot AsModel(this CampingSpotRequestContract model)
     {
-        //TODO checken!
         return new CampingSpot()
         {
             Name = model.Name,

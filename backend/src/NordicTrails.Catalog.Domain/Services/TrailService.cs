@@ -75,23 +75,8 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
     {
         return await blobTrailRepo.ReadBlobAsync(fileName, "fotos");
     }
-
-    public async Task<TrailResponseContract?> AddPicturesToTrail(int trailId, List<IFormFile> pictures)
-    {
-       var pictureIds = await WritePicturesToBlob(pictures);
-       if( pictureIds is null || !pictureIds.Any()) return null;
-       
-       var result = await sqlTrailRepo.AddPicturesToTrail(trailId, pictureIds);
-       return result.MapToResponseContract();
-    }
-
-    public async Task<CampingSpotResponseContract?> AddPicturesToCampingSpot(int campingSpotId, List<IFormFile> pictures)
-    {
-       var pictureIds = await WritePicturesToBlob(pictures);
-       if( pictureIds is null || !pictureIds.Any()) return null;
-       var result = await sqlTrailRepo.AddPicturesToCampingspot(campingSpotId, pictureIds);
-       return result.AsContract();
-    }
+    
+    
 
     public async Task<bool> DeleteTrail(int trailId)
     {

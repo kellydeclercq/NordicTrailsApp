@@ -18,7 +18,7 @@ try
     if (builder.Environment.IsProduction())
     {
         builder.Configuration.AddAzureKeyVault(
-            new Uri("https://nordictrailskeys.vault.azure.net/"), //TODO
+            new Uri("https://nordictrailskeys.vault.azure.net/"), 
             new DefaultAzureCredential()
         );
     }
@@ -33,7 +33,7 @@ try
         .ConfigureServices()
         .ConfigurePipeline();
     
-    //dit zorgt ervoor als je wijzigingen aan je databse hebt gebracht en je op andere databse terecht zou komen
+    //dit zorgt ervoor als je wijzigingen aan je databse hebt gebracht en je op andere database terecht zou komen
     //dat de migration toch nog eens wordt uitgevoerd
     //wordt enkel uitgevoerd als migrations in code verschillen van database 
     using (var scope = app.Services.CreateScope())

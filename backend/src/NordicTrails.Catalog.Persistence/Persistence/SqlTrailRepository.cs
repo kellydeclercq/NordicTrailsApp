@@ -38,38 +38,7 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         await dbContext.SaveChangesAsync();
         return campingSpot.AsModel();
     }
-
-    public async Task<Trail?> AddPicturesToTrail(int trailId, List<string> pictureIds)
-    {
-        try
-        {
-            var trail = await dbContext.Trails.FindAsync(trailId);
-            if (trail == null) return null; //TODO notfound exception?
-            trail.PicturesBlobNames.AddRange(pictureIds);
-            await dbContext.SaveChangesAsync();
-            return trail.AsModel(); //change tracking
-        }
-        catch (Exception e)
-        {
-            return null;
-        }
-    }
-
-    public async Task<CampingSpot> AddPicturesToCampingspot(int cpId, List<string> pictureIds)
-    {
-        try
-        {
-            var campingSpot = await dbContext.CampingSpots.FindAsync(cpId);
-            if (campingSpot == null) return null; //TODO notfound exception? and catch in controller somewhere?
-            campingSpot.PhotoIds.AddRange(pictureIds);
-            await dbContext.SaveChangesAsync();
-            return campingSpot.AsModel(); //change tracking
-        }
-        catch (Exception e)
-        {
-            return null;
-        }
-    }
+    
 
     public async Task<bool> DeleteTrail(int trailId)
     {

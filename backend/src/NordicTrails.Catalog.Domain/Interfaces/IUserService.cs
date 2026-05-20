@@ -8,7 +8,7 @@ namespace NordicTrails.Catalog.Domain.Interfaces;
 
 public interface IUserService
 {
-    //TODO alles nog mappen naar response contract!!!
+    
     Task<UserProfileResponseContract?> UpgradeToPremiumAsync(string userId);
     Task<UserProfileResponseContract?> GetUserByIdAsync(string userId);
     Task<UserProfileResponseContract?> CreateUserAsync(UserProfile userProfile);

@@ -8,8 +8,6 @@ public interface ISqlTrailRepository
     Task<Trail> CreateTrailAsync(Trail trailModel);
     Task<Trail?> GetTrailByIdAsync(int id);
     Task<CampingSpot> CreateCampingspotAsync(CampingSpot modelCampingSpot, int trailId);
-    Task<Trail?>  AddPicturesToTrail(int trailId, List<string> pictureIds);
-    Task<CampingSpot> AddPicturesToCampingspot(int trailId, List<string> pictureIds);
     Task<bool> DeleteTrail(int trailId);
     Task<CampingSpot?> GetCampingSpotByIdAsync(int campingspotId);
     Task<bool> DeleteCampingspot(int campingspotId);
