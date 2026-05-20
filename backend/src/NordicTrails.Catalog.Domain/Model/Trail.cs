@@ -25,7 +25,7 @@ public class Trail
     public List<string> PicturesBlobNames { get; set; } = [];
 
     // IDENTITY SERVER LINK
-    public string? CreatedByUserId { get; set; } = string.Empty; //TODO nog afdwingen in frontend bij aanmaken trail!
+    public string? CreatedByUserId { get; set; } 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     
     public List<CampingSpot> CampingSpots { get; set; } = [];

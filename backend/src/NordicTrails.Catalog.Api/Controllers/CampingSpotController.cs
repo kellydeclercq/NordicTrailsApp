@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Contracts.campingspots;
 using NordicTrails.Catalog.Domain.Interfaces;
 
 namespace NordicTrails.Catalog.Api.Controllers;

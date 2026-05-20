@@ -27,7 +27,7 @@ public class CampingSpot
     // BLOB link
     public List<string> PhotoIds { get; set; } = [];
     
-    //TODO identity server
+    
     public string? CreatedByUserId { get; set; } 
     //can be empty when user is deleted
 

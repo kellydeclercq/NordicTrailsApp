@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Contracts.trails;
 using NordicTrails.Catalog.Domain.Interfaces;
 using NordicTrails.Catalog.Domain.Model;
 
@@ -53,7 +54,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
 
    [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetTrailById(int id) //TODO testen
+    public async Task<IActionResult> GetTrailById(int id) 
     {
         //TRAIL + WEATHER
         var trail = await trailService.GetTrailByIdAsync(id);

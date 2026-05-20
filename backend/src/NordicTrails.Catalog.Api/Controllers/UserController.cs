@@ -2,6 +2,8 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Contracts.trails;
+using NordicTrails.Catalog.Contracts.user;
 using NordicTrails.Catalog.Domain.Interfaces;
 using NordicTrails.Catalog.Domain.Model;
 
@@ -10,7 +12,7 @@ namespace NordicTrails.Catalog.Api.Controllers;
 
 [ApiController]
 [Route("user")]
-public class UserController(ITrailService trailService, IUserService userService, IConfiguration configuration) : ControllerBase
+public class UserController(IUserService userService, IConfiguration configuration) : ControllerBase
 {
 
     
@@ -22,7 +24,7 @@ public class UserController(ITrailService trailService, IUserService userService
                             ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrWhiteSpace(currentUserId)) return Unauthorized("User not found.");
         
-        var result = await trailService.SaveTrailAsUserAsync(currentUserId, request.TrailId);
+        var result = await userService.SaveTrailAsUserAsync(currentUserId, request.TrailId);
         if (!result) return NotFound($"Trail with ID {request.TrailId} could not be saved.");
         return NoContent();
     }
@@ -34,7 +36,7 @@ public class UserController(ITrailService trailService, IUserService userService
     {
         try
         {
-            var trails = await trailService.GetSavedTrailsAsync(userId);
+            var trails = await userService.GetSavedTrailsAsync(userId);
             if (trails == null || trails.Count < 0) return Ok(new List<Trail>());
             return Ok(trails);
         }
@@ -49,7 +51,7 @@ public class UserController(ITrailService trailService, IUserService userService
     [HttpDelete("{userId}/saved-trails/{trailId}")]
     public async Task<IActionResult> RemoveSavedTrail([FromRoute] string userId, [FromRoute] int trailId)
     {
-        bool succeeded = await trailService.DeleteSavedTrailFromUserAsync(trailId, userId);
+        bool succeeded = await userService.DeleteSavedTrailFromUserAsync(trailId, userId);
         if (!succeeded) return NotFound($"Trail with ID {trailId} could not be removed.");
         return Ok();
     }
@@ -69,22 +71,12 @@ public class UserController(ITrailService trailService, IUserService userService
             return Forbid("No access to other persons account!");
         }
 
-        var userProfile = await userService.GetUserByIdAsync(userId);
+        var userProfile = (await userService.GetUserByIdAsync(userId));
 
-        if (userProfile == null)
-        {
-           //fallback in case IS fails and it doesnt add a user (normally not possible!!)
-            userProfile = new UserProfile
-            {
-                UserId = userId,
-                IsPayingMember = false,
-             
-            };
-
-            await userService.CreateUserAsync(userProfile);
-        }
+        if (userProfile == null) return NotFound("User not found."); //normaal komen we hier nooit in aangezien IS abort als er iets misloopt
+       
         userProfile.UserId = userId;
-        userProfile.IsAdmin =   User.HasClaim(ClaimTypes.Role, "admin"); 
+        userProfile.IsAdmin = User.HasClaim(ClaimTypes.Role, "admin"); 
         
         return Ok(userProfile);
     }

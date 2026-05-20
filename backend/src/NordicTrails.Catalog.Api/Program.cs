@@ -58,7 +58,7 @@ builder.Services.AddControllers() //nodig voor controllers, services die control
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
 
-//TODO ophalen connectionstring in options steken!
+
 builder.Services.AddDbContext<TrailDbContext>(options =>
 {
     string connectionSQL = builder.Configuration.GetSection("SqlConfiguration:ConnectionString").Value;
@@ -73,7 +73,7 @@ builder.Services.Configure<CommunityApiOptions>(
 builder.Services.Configure<BlobOptions>(
     builder.Configuration.GetSection("BlobConfiguration")); 
 
-//TODO optionspattern
+
 var allowedOrigins = builder.Configuration.GetSection("FrontendOptions:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(options =>
 {

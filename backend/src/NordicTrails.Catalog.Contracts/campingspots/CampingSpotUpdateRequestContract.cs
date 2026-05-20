@@ -1,8 +1,6 @@
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Http;
-using NordicTrails.Shared.Enum;
 
-namespace NordicTrails.Catalog.Contracts;
+namespace NordicTrails.Catalog.Contracts.campingspots;
 
 public class CampingSpotUpdateRequestContract
 {

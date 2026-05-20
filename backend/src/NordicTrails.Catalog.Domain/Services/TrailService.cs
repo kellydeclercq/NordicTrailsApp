@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Http;
 using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Contracts.campingspots;
+using NordicTrails.Catalog.Contracts.trails;
 using NordicTrails.Catalog.Domain.Interfaces;
 using NordicTrails.Catalog.Domain.Mapping;
 
@@ -136,30 +138,9 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
     {
         return (await sqlTrailRepo.UpdateCampingSpotByIdAsync(campingSpotId, request.AsModel()))?.AsContract();
     }
+    
 
-    public async Task<bool> SaveTrailAsUserAsync(string userId, int trailId)
-    {
-        try
-        {
-            return (await sqlTrailRepo.SaveTrailAsUserAsync(trailId, userId));
-        }
-        catch  //gericht exceptie opvangen?
-        {
-            return false;
-        }
-       
-    }
-
-    public async Task<List<Trail>?> GetSavedTrailsAsync(string userId)
-    {
-       return await sqlTrailRepo.GetSavedTrailsAsync(userId);
-    }
-
-    public async Task<bool> DeleteSavedTrailFromUserAsync(int trailId, string userId)
-    {
-        return await sqlTrailRepo.DeleteSavedTrailFromUserAsync(trailId, userId);
-    }
-
+   
     public async Task<List<CampingSpotResponseContract>?> GetAllCampingspots()
     {
         return (await sqlTrailRepo.GetAllCampingspots())?.Select(x => x.AsContract()).ToList();

@@ -176,47 +176,7 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         return null;
         
     }
-
-    public async Task<bool> SaveTrailAsUserAsync(int trailId, string userId)
-    {
-        var user = await dbContext.UserProfiles
-            .Include(t => t.SavedTrails)
-            .FirstOrDefaultAsync(t => t.Id == userId);
-           
-        var trail = await dbContext.Trails.FindAsync(trailId);
-        
-        if (user is null) throw new Exception("User not found"); //TODO exception beter afhandelen
-        if (trail is null) throw new Exception("Trail not found");
-        
-        if (!user.SavedTrails.Any(t => t.TrailId == trailId))
-        {
-            user.SavedTrails.Add(trail);
-            var result = await dbContext.SaveChangesAsync();
-            return result > 0; 
-        }
-        return true;
-    }
-
-    public async Task<List<Trail>?> GetSavedTrailsAsync(string userId)
-    {
-        var user = await dbContext.UserProfiles
-            .Include(t => t.SavedTrails)
-            .FirstOrDefaultAsync(t => t.Id == userId);
-
-        return user?.SavedTrails.Select(t => t.AsModel()).ToList();
-
-    }
-
-    public async Task<bool> DeleteSavedTrailFromUserAsync(int trailId, string userId)
-    {
-        var user = await dbContext.UserProfiles
-            .Include(t => t.SavedTrails)
-            .FirstOrDefaultAsync(t => t.Id == userId);
-        if (user == null) throw new Exception();
-        user.SavedTrails.RemoveAll(t => t.TrailId == trailId);
-        var result = await dbContext.SaveChangesAsync();
-        return result > 0;
-    }
+    
 
     public async Task<List<CampingSpot>?> GetAllCampingspots()
     {

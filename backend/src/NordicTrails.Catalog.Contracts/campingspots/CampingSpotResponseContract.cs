@@ -1,7 +1,6 @@
-using System;
 using NordicTrails.Shared.Enum;
 
-namespace NordicTrails.Catalog.Contracts;
+namespace NordicTrails.Catalog.Contracts.campingspots;
 
 public class CampingSpotResponseContract
 {

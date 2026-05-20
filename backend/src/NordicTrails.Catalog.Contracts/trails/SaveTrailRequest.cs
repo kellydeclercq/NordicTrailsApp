@@ -1,4 +1,4 @@
-namespace NordicTrails.Catalog.Contracts;
+namespace NordicTrails.Catalog.Contracts.trails;
 
 public class SaveTrailRequest
 {

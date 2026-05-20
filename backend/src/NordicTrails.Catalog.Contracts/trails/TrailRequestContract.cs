@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using NordicTrails.Shared.Enum;
 using Microsoft.AspNetCore.Http;
-using System.Reflection.Metadata;
-namespace NordicTrails.Catalog.Contracts;
+using NordicTrails.Shared.Enum;
+
+namespace NordicTrails.Catalog.Contracts.trails;
 
 
 public class TrailRequestContract

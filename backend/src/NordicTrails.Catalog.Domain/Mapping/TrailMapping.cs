@@ -1,4 +1,6 @@
 using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Contracts.campingspots;
+using NordicTrails.Catalog.Contracts.trails;
 using NordicTrails.Catalog.Domain.ExternalApis;
 using NordicTrails.Catalog.Domain.Model;
 using NordicTrails.Shared.Enum;

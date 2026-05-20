@@ -1,13 +1,12 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
 using NordicTrails.Shared.Enum;
 
-namespace NordicTrails.Catalog.Contracts;
+namespace NordicTrails.Catalog.Contracts.campingspots;
 
 public class CampingSpotRequestContract
 {
-    //TODO data attributen
+   
     [MaxLength(40), MinLength(3)]
     public required string Name { get; set; } 
     [MaxLength(1000), MinLength(20)]

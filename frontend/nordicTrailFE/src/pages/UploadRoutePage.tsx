@@ -1,21 +1,18 @@
 import { useState } from "react";
 import { useFormik } from "formik";
 import { HiOutlineLightningBolt } from "react-icons/hi";
-import { useNavigate } from "react-router";
-import { useMutation } from "@tanstack/react-query";
-import { AxiosError } from "axios";
 import {
   type TrailCoords,
   type TrailFormValues,
   TrailSchema,
 } from "../types/uploadRoute";
-import { trailAxios } from "../api/trailApi";
 import { getTrailCoordinates } from "../utils/gpxHelper";
 import BasicInfoSection from "../components/UploadTrail/BasicInfoSection";
 import PhotoUploadSection from "../components/UploadTrail/PhotoUploadSection";
 import GpxUploadSection from "../components/UploadTrail/GpxUploadSection";
 import backgroundJPG from "../assets/backgroundUpload.jpg";
-import { useAuth } from "react-oidc-context";
+
+import { useUploadTrail } from "../hooks/useUploadTrail";
 
 type GpxState =
   | { status: "idle" }
@@ -23,39 +20,8 @@ type GpxState =
   | { status: "success"; coords: TrailCoords };
 
 const UploadRoutePage = () => {
-  const navigate = useNavigate();
-  const {user} = useAuth();
-  console.log("user id:", user?.access_token)
   const [gpxState, setGpxState] = useState<GpxState>({ status: "idle" });
-
-  const uploadTrailMutation = useMutation({
-    mutationFn: async (formData: FormData) => {
-      const response = await trailAxios.post("trails", formData, {
-        headers: {
-          Authorization: `Bearer ${user?.access_token}`,
-        },
-      });
-      return response.data;
-    },
-    onSuccess: (data) => {
-      const newTrailId: number = data.id ?? data.trailId;
-      navigate(`/trails/${newTrailId}`);
-    },
-    onError: (error: AxiosError) => {
-      console.error("Error uploading trail:", error);
-      if (error.response?.status === 400) {
-        alert(
-          "Oops! The entered data is not valid (400 Bad Request). Check if all fields and the GPX file are correct.",
-        );
-      } else {
-        alert(
-          "Something went wrong while uploading the route. Please try again later.",
-        );
-      }
-    },
-  });
-
-  //TODO userID
+  const uploadTrailMutation = useUploadTrail();
 
   const formik = useFormik<TrailFormValues>({
     initialValues: {
@@ -82,7 +48,6 @@ const UploadRoutePage = () => {
       if (values.longitude !== null)
         formData.append("Longitude", values.longitude.toString());
       values.pictures.forEach((pic) => formData.append("Pictures", pic));
-
       uploadTrailMutation.mutate(formData, {
         onSettled: () => setSubmitting(false),
       });
