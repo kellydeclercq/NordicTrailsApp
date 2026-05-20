@@ -103,44 +103,6 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         return Ok(trail);
     }
     
-    [Authorize(Policy = "CatalogWritePolicy")]
-    [HttpPost("{trailID}/campingspots")]
-    public async Task<IActionResult> CreateCampingspotAsync(int trailId, [FromForm] CampingSpotRequestContract request)
-    {
-        var currentUserId = User.FindFirst("sub")?.Value 
-                            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if(string.IsNullOrWhiteSpace(currentUserId)) return  BadRequest("User not found.");
-        request.CreatedByUserId = currentUserId;
-        
-        var result = await trailService.CreateCampingSpot(trailId, request);
-        if (result == null) return BadRequest($"Uploading Campingspot was not succesfull or trail with trailid {trailId} could not be found.");
-        return Ok(result);
-    }
-    
-   
-    [Authorize(Policy = "CatalogWritePolicy")]
-    [HttpPost("{trailID}/campingspots/add/{campingspotId}")]
-    public async Task<IActionResult> AddCampingspotToTrail(int trailId, int campingspotId)
-    {
-        var response = await trailService.AddCampingspotToTrail(trailId, campingspotId);
-        return response switch
-        {
-            null => StatusCode(500, "Server was not able to add campingspot tot trail."),
-            false => NotFound("Trail or campingspot not found."),
-            _ => Ok()
-        };
-    }
-    
-
-   
-    [Authorize(Policy = "CatalogWritePolicy")]
-    [HttpPost("{trailID}/pictures")] //TODO in frontend
-    public async Task<IActionResult> UploadPicturesToTrail(int trailId, [FromForm] List<IFormFile> pictures)
-    {
-        var result =  await trailService.AddPicturesToTrail(trailId, pictures);
-        if (result == null) return BadRequest("Uploading Pictures were not succesfull.");
-        return Ok(result);
-    }
 
     [Authorize(Policy = "CatalogWritePolicy")]
     [HttpDelete("{trailId}")]

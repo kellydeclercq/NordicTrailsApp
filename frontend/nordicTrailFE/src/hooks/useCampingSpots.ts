@@ -22,7 +22,7 @@ export const useCreateCampingSpot = (trailId: string | undefined) => {
   
   return useMutation({
     mutationFn: (formData: FormData) =>
-      axiosInstance.post<CampingSpotResponse>(`trails/${trailId}/campingspots`, formData),
+      axiosInstance.post<CampingSpotResponse>(`campingspots/trail/${trailId}`, formData),
   });
 };
 
@@ -32,7 +32,7 @@ export const useLinkCampingSpot = (trailId: string | undefined) => {
   
   return useMutation({
     mutationFn: (spotId: number) =>
-      axiosInstance.post(`trails/${trailId}/campingspots/add/${spotId}`, {}),
+      axiosInstance.put(`trails/${trailId}/campingspots/${spotId}`, {}),
   });
 };
 
@@ -47,13 +47,13 @@ export const useGetCampingSpotById = (campingSpotId: string | undefined) => {
   });
 };
 
-// PUT (Update)
+// PATCH (Update)
 export const useUpdateCampingSpot = (campingSpotId: string | undefined) => {
   const axiosInstance = useTrailAxios();
   
   return useMutation({
     mutationFn: (values: { name: string; description: string }) =>
-      axiosInstance.put(`/campingspots/${campingSpotId}`, values),
+      axiosInstance.patch(`/campingspots/${campingSpotId}`, values),
   });
 };
 

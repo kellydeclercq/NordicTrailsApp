@@ -14,7 +14,7 @@ const TrailSmallDetails = (trail: Trail) => {
   const imageUrl =
     trail.picturesBlobNames?.length > 0
       ? `${url}/${trail.picturesBlobNames[0]}`
-      : "/placeholder-image.jpg"; 
+      : "https://placehold.net/400x400.png"; 
   const description = trail.shortDescription;
   const difficulty = trail.difficulty;
 

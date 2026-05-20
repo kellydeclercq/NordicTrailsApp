@@ -17,7 +17,7 @@ public class PaymentController(IUserService userService, IConfiguration configur
     
     public class CreateSessionRequest
     {
-        [Required] public string ReturnUrl { get; set; }
+        public required string ReturnUrl { get; set; }
     }
     
     [Authorize(Policy = "CatalogWritePolicy")]
@@ -38,7 +38,7 @@ public class PaymentController(IUserService userService, IConfiguration configur
         }
         
         
-        long priceInCents = 250; //TODO eruit halen of?
+        long priceInCents = 250; //bad practice zou beter ergens in businesslogica staan but for now who cares
 
         var options = new SessionCreateOptions
         {
@@ -82,8 +82,7 @@ public class PaymentController(IUserService userService, IConfiguration configur
     public async Task<IActionResult> StripeWebhook()
     {
         //dan heb ik vaste endpointSecret die ik dan best in secrets steek
-        string endpointSecret = configuration["Stripe:WebhookSecret"];
-        
+        string endpointSecret = configuration["Stripe:WebhookSecret"]!;
         
         // Lees de body van het verzoek van stripe 
         var json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
@@ -95,18 +94,16 @@ public class PaymentController(IUserService userService, IConfiguration configur
             //beveuiliging zit hier door handtekening van stripe
             var stripeEvent = EventUtility.ConstructEvent(json, signatureHeader, endpointSecret);
 
-            UserProfile? result = null;
-            
             // controleer wat voor soort event het is
             if (stripeEvent.Type == "checkout.session.completed")
             {
                 // succes
                 var session = stripeEvent.Data.Object as Session;
                 // userId op die na create-session in metadata zit
-                var userId = session.Metadata["UserId"];
+                var userId = session!.Metadata["UserId"];
 
           
-                result = await userService.UpgradeToPremiumAsync(userId);
+                var result = await userService.UpgradeToPremiumAsync(userId);
                 if (result == null ) return BadRequest("User not found. Membership not changed.");
 
                 Console.WriteLine($"Payment succeeded for User: {userId}");

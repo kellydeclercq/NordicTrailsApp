@@ -52,7 +52,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddHttpClient<IExternalApiService, ExternalApiService>();
 
 
-builder.Services.AddControllers()
+builder.Services.AddControllers() //nodig voor controllers, services die controller nodig heeft worden ingeladen
     .AddJsonOptions(options =>
         {
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -73,6 +73,7 @@ builder.Services.Configure<CommunityApiOptions>(
 builder.Services.Configure<BlobOptions>(
     builder.Configuration.GetSection("BlobConfiguration")); 
 
+//TODO optionspattern
 var allowedOrigins = builder.Configuration.GetSection("FrontendOptions:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(options =>
 {
@@ -146,16 +147,20 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 //voor Stripe Webhook: gaf soms errors
 app.Use(async (context, next) =>
 {
-    context.Request.EnableBuffering();
+    context.Request.EnableBuffering(); 
+    //kopieert inkomende request in tijdelijke buffer,
+    //zo kan de door meerdere onderdelen van app ingelezen worden
+    //als stripe webhook naar hier stuurt moet die checken of het echt van stripe komt via signature
+    // stripe heeft de body nodig maar zonder enablebuffering is dit een lege stream want hij is al ingelezen
     await next();
 });
 
 app.UseRouting();
-app.UseCors("AllowFrontend"); //TODO
+app.UseCors("AllowFrontend"); 
 
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllers();
+app.MapControllers(); //geen routing, maar deze mapt alle routes in controller klassen
 
 
 

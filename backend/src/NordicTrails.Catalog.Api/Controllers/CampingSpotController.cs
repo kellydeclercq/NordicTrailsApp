@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NordicTrails.Catalog.Contracts;
@@ -10,7 +11,33 @@ namespace NordicTrails.Catalog.Api.Controllers;
 public class CampingSpotController(ITrailService trailService) : ControllerBase
 {
     
-   
+  
+    [Authorize(Policy = "CatalogWritePolicy")]
+    [HttpPut("{trailID}/campingspots/add/{campingspotId}")]
+    public async Task<IActionResult> AddCampingspotToTrail(int trailId, int campingspotId)
+    {
+        var response = await trailService.AddCampingspotToTrail(trailId, campingspotId);
+        return response switch
+        {
+            null => StatusCode(500, "Server was not able to add campingspot tot trail."),
+            false => NotFound("Trail or campingspot not found."),
+            _ => NoContent()
+        };
+    }
+    
+    [Authorize(Policy = "CatalogWritePolicy")]
+    [HttpPost("trail/{trailId}")]
+    public async Task<IActionResult> CreateCampingspotAsync(int trailId, [FromForm] CampingSpotRequestContract request)
+    {
+        var currentUserId = User.FindFirst("sub")?.Value 
+                            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if(string.IsNullOrWhiteSpace(currentUserId)) return  BadRequest("User not found.");
+        request.CreatedByUserId = currentUserId;
+        
+        var result = await trailService.CreateCampingSpot(trailId, request);
+        if (result == null) return BadRequest($"Uploading Campingspot was not succesfull or trail with trailid {trailId} could not be found.");
+        return CreatedAtAction(nameof(GetCampingSpotById), new {campingSpotId = result.CampingSpotId}, result);
+    }
 
     
     [Authorize(Policy = "CatalogWritePolicy")]
@@ -23,7 +50,7 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
     }
 
     [Authorize(Policy = "CatalogWritePolicy")]
-    [HttpPut("{campingSpotId}")]
+    [HttpPatch("{campingSpotId}")]
     public async Task<IActionResult> UpdateCampingspot(int campingSpotId, [FromBody] CampingSpotUpdateRequestContract request)
     {
         var result = await trailService.UpdateCampingSpotById(campingSpotId, request);

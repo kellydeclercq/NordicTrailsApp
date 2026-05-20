@@ -18,9 +18,13 @@ public class UserController(ITrailService trailService, IUserService userService
     [HttpPost("saved-trails")]
     public async Task<IActionResult> SaveTrailAsUser([FromBody] SaveTrailRequest request)
     {
-        var result = await trailService.SaveTrailAsUserAsync(request.UserId, request.TrailId);
+        var currentUserId = User.FindFirst("sub")?.Value 
+                            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrWhiteSpace(currentUserId)) return Unauthorized("User not found.");
+        
+        var result = await trailService.SaveTrailAsUserAsync(currentUserId, request.TrailId);
         if (!result) return NotFound($"Trail with ID {request.TrailId} could not be saved.");
-        return Ok();
+        return NoContent();
     }
 
 
@@ -34,9 +38,9 @@ public class UserController(ITrailService trailService, IUserService userService
             if (trails == null || trails.Count < 0) return Ok(new List<Trail>());
             return Ok(trails);
         }
-        catch (Exception e)
+        catch 
         {
-            return NotFound();
+            return StatusCode(500, "An unexpected error occurred while retrieving the saved trails.");
         }
 
     }
@@ -56,15 +60,11 @@ public class UserController(ITrailService trailService, IUserService userService
     [HttpGet("{userId}/profile")]
     public async Task<IActionResult> GetUserProfile(string userId)
     {
-        var loggedInUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var currentUserId = User.FindFirst("sub")?.Value 
+                            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrWhiteSpace(currentUserId)) return Unauthorized("User not found.");
         
-        //in case dat het in de sub zit
-        if (string.IsNullOrEmpty(loggedInUserId))
-        {
-            loggedInUserId = User.FindFirst("sub")?.Value;
-        }
-
-        if (userId != loggedInUserId)
+        if (userId != currentUserId)
         {
             return Forbid("No access to other persons account!");
         }
@@ -114,7 +114,7 @@ public class UserController(ITrailService trailService, IUserService userService
     {
         try
         {
-            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (userId == null) return Unauthorized();
         
             var user = await userService.GetUserByIdAsync(userId);
@@ -135,15 +135,21 @@ public class UserController(ITrailService trailService, IUserService userService
     [HttpGet("{userId}/created-trails")]
     public async Task<IActionResult> GetCreatedTrailsFromUser([FromRoute] string userId)
     {
+        var currentUserId = User.FindFirst("sub")?.Value 
+                            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (string.IsNullOrWhiteSpace(currentUserId)) return Unauthorized("User not found.");
+        if (userId != currentUserId) return Forbid("You are not authorized to access this resource.");
+
         try
         {
             var trails = await userService.GetCreatedTrailsFromUser(userId);
             if (trails == null || trails.Count < 0) return Ok(new List<Trail>());
             return Ok(trails);
         }
-        catch (Exception e)
+        catch 
         {
-            return NotFound();
+            return StatusCode(500, "An unexpected error occurred while retrieving the trails.");
         }
     }
     
@@ -151,16 +157,24 @@ public class UserController(ITrailService trailService, IUserService userService
     [HttpGet("{userId}/created-campingspots")]
     public async Task<IActionResult> GetCreatedCampingspotsFromUser([FromRoute] string userId)
     {
+        var currentUserId = User.FindFirst("sub")?.Value 
+                            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (string.IsNullOrWhiteSpace(currentUserId)) return Unauthorized("User not found.");
+        if (userId != currentUserId) return Forbid("You are not authorized to access this resource.");
+       
         try
         {
             var cp = await userService.GetCreatedCampingspotsFromUser(userId);
-            if (cp == null || cp.Count < 0) return BadRequest();
+            
+            //als lijst null is is dat wss omdat de gebruiker niet bestaat
+            if (cp == null) 
+                return NotFound($"User with ID {userId} could not be found.");
             return Ok(cp);
         }
-        catch (Exception e)
+        catch 
         {
-            return StatusCode(500, e.Message);
-            //TODO
+            return StatusCode(500, "An unexpected error occurred while retrieving the camping spots.");
         }
 
     }

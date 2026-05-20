@@ -42,7 +42,7 @@ const SavedTrailsProvider = ({ children }: PropsWithChildren) => {
     mutationFn: async (trailId: number) =>
       await axiosInstance.post(
         "user/saved-trails",
-        { userId, trailId },
+        { trailId },
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
