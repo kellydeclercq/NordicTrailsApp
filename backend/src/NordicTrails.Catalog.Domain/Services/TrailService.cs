@@ -128,9 +128,10 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return (await sqlTrailRepo.GetAllTrailsPaginatedAsync(page, pageSize, searchQuery, minDistance, maxDistance, level))?.Select(tr => tr.MapToResponseContract()).ToList();
     }
 
-    public async Task<TrailResponseContract?> UpdateTrailInformation(UpdateTrailRequestContract request)
+    public async Task<OneOf<TrailResponseContract, TrailNotFoundError, NothingChangedError>> UpdateTrailInformation(UpdateTrailRequestContract request)
     {
-        return (await sqlTrailRepo.UpdateTrail(request.AsModel()))?.MapToResponseContract();
+        //trailresponsecontract mappen + andere errors doorgeven
+       return (await sqlTrailRepo.UpdateTrail(request.AsModel())).MapT0(trail => trail.MapToResponseContract());
     }
 
     public async Task<CampingSpotResponseContract?> UpdateCampingSpotById(int campingSpotId, CampingSpotUpdateRequestContract request)

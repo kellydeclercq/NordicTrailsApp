@@ -14,7 +14,7 @@ public interface ISqlTrailRepository
     Task<CampingSpot?> GetCampingSpotByIdAsync(int campingspotId);
     Task<bool> DeleteCampingspot(int campingspotId);
     Task<List<Trail>?> GetAllTrailsPaginatedAsync(int page, int pageSize, string? searchQuery, double? minDistance, double? maxDistance, string? level);
-    Task<Trail?> UpdateTrail(TrailUpdateModel request);
+    Task<OneOf<Trail, TrailNotFoundError, NothingChangedError>> UpdateTrail(TrailUpdateModel request);
     Task<CampingSpot?> UpdateCampingSpotByIdAsync(int campingSpotId, CampingSpotUpdateModel model);
     Task<List<CampingSpot>?> GetAllCampingspots();
     Task<bool?> AddCampingspotToTrail(int trailId, int campingspotId);

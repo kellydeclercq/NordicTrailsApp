@@ -130,17 +130,17 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
 
     }
 
-    public async Task<Trail?> UpdateTrail(TrailUpdateModel request) 
+    public async Task<OneOf<Trail, TrailNotFoundError, NothingChangedError>> UpdateTrail(TrailUpdateModel request) 
     { 
         var trailEntity = await GetTrailEntityByID(request.TrailId);
-        if (trailEntity == null) return null;
+        if (trailEntity == null) return new TrailNotFoundError("findTrail", "Trail not found");
         
         trailEntity.Title = request.Title;
         trailEntity.ShortDescription = request.ShortDescription;
         
         var rows =  await dbContext.SaveChangesAsync();
         if (rows > 0) return trailEntity.AsModel();
-        return null;
+        return new NothingChangedError("updateTrail", "updating trail failed");
     }
 
     public async Task<CampingSpot?> UpdateCampingSpotByIdAsync(int campingSpotId, CampingSpotUpdateModel model)

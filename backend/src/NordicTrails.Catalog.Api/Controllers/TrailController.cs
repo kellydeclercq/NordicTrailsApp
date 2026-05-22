@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Contracts.trails;
+using NordicTrails.Catalog.Domain.Errors;
 using NordicTrails.Catalog.Domain.Interfaces;
 using NordicTrails.Catalog.Domain.Model;
 
@@ -16,8 +17,6 @@ namespace NordicTrails.Catalog.Api.Controllers;
 [Route("trails")]
 public class TrailController(ITrailService trailService, IHttpClientFactory clientFactory, IOptions<CommunityApiOptions> communityOptions, IConfiguration configuration) : ControllerBase
 {
-    
-        
     [Authorize(Policy = "CatalogReadPolicy")]
     [HttpGet]
     public async Task<IActionResult> GetAllTrails(
@@ -144,8 +143,12 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         }
         
         var result =  await trailService.UpdateTrailInformation(request);
-        if (result == null) return NotFound($"Trail with ID {request.TrailId} could not be found or updated.");
-        return Ok(result);
+        
+        return result.Match(
+            trailResponse =>  Ok(trailResponse),
+            notFound => NotFound(notFound.Message), 
+            nothingChanged => StatusCode(500, nothingChanged.Message)
+        );
     }
 
   

@@ -96,7 +96,7 @@ const TrailDetailPage = () => {
 
   return (
     <div className="min-h-screen bg-[#0a0f1a] pb-20 font-sans selection:bg-[#a0f0a0] selection:text-[#052e16]">
-      {/* HEADER MET EDITABLE TITEL */}
+      
       <div className="relative w-full h-[60vh] min-h-75">
         <img
           src={headerImageUrl}

@@ -20,6 +20,24 @@ interface UpdateTrailData {
   description?: string;
 }
 
+
+const getUploadErrorMessage = (error: AxiosError): string => {
+  const status = error.response?.status;
+  
+ 
+  if (status === 403) {
+    return "You are not authorized to update this trail.";
+  }
+   if (status === 400) {
+    return "The submitted data is not valid.";
+  }
+  if (status === 500) {
+      return "ServerError. Something went wrong while updating your data.";
+  }
+
+  return "Something went wrong while updating the trail. Please try again later.";
+};
+
 export const useUpdateTrailMutation = (onSuccessCallback: () => void) => {
   const queryClient = useQueryClient();
 
@@ -33,7 +51,7 @@ export const useUpdateTrailMutation = (onSuccessCallback: () => void) => {
       onSuccessCallback();
     },
     onError: (error: AxiosError) => {
-      console.error("Error updating trail:", error);
+      alert(getUploadErrorMessage(error))
     },
   });
 };
