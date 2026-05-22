@@ -92,21 +92,29 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
     
     
 
-    public async Task<bool> DeleteTrail(int trailId)
+    public async Task<OneOf<TrailDeleted, TrailDeletionFailedError, BlobCleanupFailed, TrailNotFoundError>> DeleteTrail(int trailId)
     {
         var trail = await sqlTrailRepo.GetTrailByIdAsync(trailId);
-        if (trail == null) return false;
+        if (trail == null) return new TrailNotFoundError("findTrail","Trail not found");
         
         bool trailSuccessfullyDeleted = await sqlTrailRepo.DeleteTrail(trailId);
-        if (!trailSuccessfullyDeleted) return false;
+        if (!trailSuccessfullyDeleted)
+        {
+            return new TrailDeletionFailedError("deleteTrail", "Database failed to delete the trail.");
+        }
         
         //happens only if trail was succesfully deleted
         var deletePicturesTask = blobTrailRepo.DeletePictures(trail.PicturesBlobNames, "fotos");
         var deleteGpxTask = blobTrailRepo.DeleteGpxFile(trail.GpxBlobName);
-    
-        await Task.WhenAll(deletePicturesTask, deleteGpxTask);
-    
-        return deletePicturesTask.Result && deleteGpxTask.Result;
+        bool[] results = await Task.WhenAll(deletePicturesTask, deleteGpxTask);
+
+
+        if (!results[0] || !results[1])
+        {
+            return new BlobCleanupFailed("blobcleanup", "Deleting gpx or pictures failed."); 
+        }
+
+        return new TrailDeleted("deleteTrail", "deleting trail was succesful.");
     }
 
     public async Task<bool> DeleteCampingSpot(int campingspotId)

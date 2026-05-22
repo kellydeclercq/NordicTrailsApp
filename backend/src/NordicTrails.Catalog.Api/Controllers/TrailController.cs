@@ -112,7 +112,6 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
     {
         var trail = await trailService.GetTrailByIdAsync(trailId);
         if (trail == null) return NotFound($"Trail with ID {trailId} could not be found.");
-        
         var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         bool isOwner = trail.CreatedByUserId == currentUserId;
         bool isAdmin = User.HasClaim(ClaimTypes.Role, "admin"); 
@@ -123,8 +122,12 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         }
         
         var result = await trailService.DeleteTrail(trailId);
-        if (!result) return NotFound($"Trail with ID {trailId} could not be found or deleted.");
-        return NoContent();
+        return result.Match<IActionResult>( //hier meegeven omdat nocontent dus een helper functie is en compiler anders verward geraakt wat er moet geretourneerd worden.
+            success => NoContent(), 
+            dbFailed => StatusCode(500, dbFailed.Message), 
+            blobFailed => StatusCode(500, blobFailed.Message),
+            notFound => NotFound(notFound.Message)
+        );
     }
 
     [Authorize(Policy = "CatalogWritePolicy")]
