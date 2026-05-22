@@ -1,0 +1,88 @@
+name: NordicTrails CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest 
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@v4 
+
+      - name: Install dotnet
+        uses: actions/setup-dotnet@v4 
+        with:
+          dotnet-version: '10.0.x' 
+
+      - name: Build nordic trails
+        run: dotnet build backend/src/src.sln
+    
+  deploy-catalog:
+    needs: build 
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@v4
+
+      - name: Install dotnet
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish Catalog API
+        run: dotnet publish backend/src/NordicTrails.Catalog.Api/NordicTrails.Catalog.Api.csproj -c Release -o ${{ github.workspace }}/publish/catalog
+      
+      - name: Deploy Catalog API to Azure
+        uses: azure/webapps-deploy@v3 
+        with:
+          app-name: 'nordictrails-catalog-kelly' 
+          publish-profile: ${{ secrets.CATALOG_PUBLISH_PROFILE }} 
+          package: ${{ github.workspace }}/publish/catalog 
+
+  deploy-community:
+    needs: build 
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@v4
+
+      - name: Install dotnet
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish Community API
+        run: dotnet publish backend/src/NordicTrails.Comunity.Api/NordicTrails.Comunity.Api.csproj -c Release -o ${{ github.workspace }}/publish/community
+        
+      - name: Deploy Community API to Azure
+        uses: azure/webapps-deploy@v3 
+        with:
+          app-name: 'nordictrails-community-kelly' 
+          publish-profile: ${{ secrets.COMMUNITY_PUBLISH_PROFILE }} 
+          package: ${{ github.workspace }}/publish/community
+
+  deploy-identity:
+    needs: build 
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@v4
+
+      - name: Install dotnet
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish Identity API
+        run: dotnet publish backend/src/NordicTrails.IdentityServer/NordicTrails.IdentityServer.csproj -c Release -o ${{ github.workspace }}/publish/IdentityServer
+        
+      - name: Deploy Identity API to Azure
+        uses: azure/webapps-deploy@v3 
+        with:
+          app-name: 'nordictrails-identity-kelly' 
+          publish-profile: ${{ secrets.IDENTITY_PUBLISH_PROFILE }} 
+          package: ${{ github.workspace }}/publish/IdentityServer
