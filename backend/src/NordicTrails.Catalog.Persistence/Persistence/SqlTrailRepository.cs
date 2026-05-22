@@ -113,10 +113,6 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
             {
                 query = query.Where(t => t.Difficulty == levelEnum);
             }
-            else
-            {
-                //TODO skip for now, exception?
-            }
         }
             
         

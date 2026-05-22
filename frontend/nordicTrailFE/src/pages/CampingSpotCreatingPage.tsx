@@ -81,34 +81,6 @@ const CampingSpotCreatingPage = () => {
         onSuccess: (response) => {
           navigate(`/campings/${response.data.campingSpotId}`);
         },
-        onError: (error) => {
-          if (isAxiosError(error) && error.response) {
-            const status = error.response.status;
-            const backendMessage = error.response.data;
-
-              if (status === 400) {
-                const errorMessage =
-                  typeof backendMessage === "string"
-                    ? backendMessage
-                    : "Invalid data provided. Please check your input and try again.";
-                alert(`Error: ${errorMessage}`);
-              } else if (status === 401 || status === 403) {
-                alert("You do not have permission to create a camping spot.");
-              } else if (status === 500) {
-                alert(
-                  "Oops! Something went wrong on the server. Please try again later.",
-                );
-              } else {
-                alert(
-                  "Could not create the camping spot due to an unknown error.",
-                );
-              }
-          } else {
-            alert(
-              "Network error: Could not reach the server. Please check your internet connection.",
-            );
-          }
-        },
       });
     },
   });
