@@ -25,3 +25,6 @@
 # Environment Variabelen
 *.env*
 !.env.production
+
+#uitzonderingen voor deployment
+!/wwwroot/lib//dist
