@@ -18,7 +18,7 @@ public interface ITrailService
     Task<OneOf<TrailResponseContract, TrailNotFoundError, NothingChangedError>> UpdateTrailInformation(UpdateTrailRequestContract request);
     Task<CampingSpotResponseContract?> UpdateCampingSpotById(int campingSpotId, CampingSpotUpdateRequestContract request);
     Task<List<CampingSpotResponseContract>?> GetAllCampingspots();
-    Task<bool?> AddCampingspotToTrail(int trailId, int campingspotId);
+    Task<OneOf<AddCampingspotSucces, TrailNotFoundError, CampingspotNotFoundError, DatabaseError>> AddCampingspotToTrail(int trailId, int campingspotId);
 
     Task<CampingSpot?> GetCampingSpotById(int campingSpotId);
 }

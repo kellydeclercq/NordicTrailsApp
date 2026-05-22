@@ -8,3 +8,5 @@ namespace NordicTrails.Catalog.Domain.Errors;
     public record TrailDeleted(string Operation, string Message);
     public record BlobCleanupFailed(string Operation, string Message);
     public record TrailDeletionFailedError(string Operation, string Message);
+    public record CampingspotNotFoundError(string Operation, string Message);
+    public record AddCampingspotSucces(string Operation, string Message);

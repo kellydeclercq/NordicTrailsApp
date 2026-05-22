@@ -17,5 +17,5 @@ public interface ISqlTrailRepository
     Task<OneOf<Trail, TrailNotFoundError, NothingChangedError>> UpdateTrail(TrailUpdateModel request);
     Task<CampingSpot?> UpdateCampingSpotByIdAsync(int campingSpotId, CampingSpotUpdateModel model);
     Task<List<CampingSpot>?> GetAllCampingspots();
-    Task<bool?> AddCampingspotToTrail(int trailId, int campingspotId);
+    Task<OneOf<AddCampingspotSucces, TrailNotFoundError, CampingspotNotFoundError, DatabaseError>> AddCampingspotToTrail(int trailId, int campingspotId);
 }

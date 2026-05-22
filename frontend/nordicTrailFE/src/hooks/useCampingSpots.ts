@@ -3,6 +3,7 @@ import { useTrailAxios } from "../api/trailApi";
 import { UpdateCampingSpotSchema, type CampingSpotResponse, type UpdateCampingSpotFormValues } from "../types/campingSpot";
 import type { CampingSpot } from "../types";
 import { useFormik } from "formik";
+import type { AxiosError } from "axios";
 
 
 // GET
@@ -30,9 +31,25 @@ export const useCreateCampingSpot = (trailId: string | undefined) => {
 export const useLinkCampingSpot = (trailId: string | undefined) => {
   const axiosInstance = useTrailAxios();
   
-  return useMutation({
+ return useMutation({
     mutationFn: (spotId: number) =>
-      axiosInstance.put(`trails/${trailId}/campingspots/${spotId}`, {}),
+      axiosInstance.put(`campingspots/${trailId}/add/${spotId}`, {}), 
+    onError: (error: AxiosError) => {
+      const status = error.response?.status;
+      const backendMessage = error.response?.data;
+
+      if (status === 404) {
+        alert("Trail or camping spot not found.");
+      } else if (status === 500) {
+        if (typeof backendMessage === "string" && backendMessage.trim() !== "") {
+          alert(backendMessage);
+        } else {
+          alert("Server error: Could not link the camping spot.");
+        }
+      } else {
+        alert("An error occurred while linking!");
+      }
+    },
   });
 };
 

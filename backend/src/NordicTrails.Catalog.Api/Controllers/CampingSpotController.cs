@@ -14,16 +14,16 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
     
   
     [Authorize(Policy = "CatalogWritePolicy")]
-    [HttpPut("{trailID}/campingspots/add/{campingspotId}")]
+    [HttpPut("{trailID}/add/{campingspotId}")]
     public async Task<IActionResult> AddCampingspotToTrail(int trailId, int campingspotId)
     {
         var response = await trailService.AddCampingspotToTrail(trailId, campingspotId);
-        return response switch
-        {
-            null => StatusCode(500, "Server was not able to add campingspot tot trail."),
-            false => NotFound("Trail or campingspot not found."),
-            _ => NoContent()
-        };
+        return response.Match<IActionResult>(
+            success => NoContent(), 
+            trailNotFound => NotFound(trailNotFound.Message),
+            campingspotNotFound => NotFound(campingspotNotFound.Message),
+            dbError => StatusCode(500, dbError.Message)
+        );
     }
     
     [Authorize(Policy = "CatalogWritePolicy")]

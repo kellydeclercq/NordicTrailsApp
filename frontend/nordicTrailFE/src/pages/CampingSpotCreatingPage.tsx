@@ -118,22 +118,7 @@ const CampingSpotCreatingPage = () => {
     if (!selectedSpotId) return;
 
     linkSpotMutation.mutate(selectedSpotId, {
-      onSuccess: () => navigate(`/trails/${trailId}`),
-      onError: (error) => {
-        if (isAxiosError(error) && error.response) {
-          const status = error.response.status;
-          if (status === 404)
-            alert("The trail or camping spot could not be found.");
-          else if (status === 500)
-            alert("Oops! Something went wrong on the server.");
-          else if (status === 401 || status === 403)
-            alert("You do not have permission.");
-          else
-            alert("Could not link the camping spot due to an unknown error.");
-        } else {
-          alert("Network error: Could not reach the server.");
-        }
-      },
+      onSuccess: () => navigate(`/trails/${trailId}`)
     });
   };
 

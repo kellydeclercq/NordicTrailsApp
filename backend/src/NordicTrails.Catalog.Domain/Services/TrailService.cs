@@ -154,7 +154,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return (await sqlTrailRepo.GetAllCampingspots())?.Select(x => x.AsContract()).ToList();
     }
 
-    public async Task<bool?> AddCampingspotToTrail(int trailId, int campingspotId)
+    public async Task<OneOf<AddCampingspotSucces, TrailNotFoundError, CampingspotNotFoundError, DatabaseError>> AddCampingspotToTrail(int trailId, int campingspotId)
     {
         return await sqlTrailRepo.AddCampingspotToTrail(trailId, campingspotId);
     }

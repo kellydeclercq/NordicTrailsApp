@@ -170,24 +170,35 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         }
     }
 
-    public async Task<bool?> AddCampingspotToTrail(int trailId, int campingspotId)
+    public async Task<OneOf<AddCampingspotSucces, TrailNotFoundError, CampingspotNotFoundError, DatabaseError>> AddCampingspotToTrail(int trailId, int campingspotId)
     {
         try
         {
-            var cp = dbContext.CampingSpots.Find(campingspotId);
-            if (cp is null) return false;
-            var trail = await dbContext.Trails.FindAsync(trailId);
-            if  (trail is null) return false;
+            var cp = await dbContext.CampingSpots.FindAsync(campingspotId);
+            if (cp is null) return new CampingspotNotFoundError("findCampingspot", "Campingspot not found");
+            
+            var trail = await dbContext.Trails
+                .Include(t => t.CampingSpots)
+                .FirstOrDefaultAsync(t => t.TrailId == trailId);
+            if  (trail is null) return new TrailNotFoundError("findTrail", "Trail not found");
+            
+            bool isAlreadyLinked = trail.CampingSpots.Any(c => c.CampingSpotId == campingspotId);
+            if (isAlreadyLinked)
+            {
+                return new DatabaseError("alreadyLinked", "This camping spot is already linked to the trail.");
+            }
+            
             trail.CampingSpots.Add(cp);
             var result = await dbContext.SaveChangesAsync();
-            if (result > 0) return true;
+            
+            if (result > 0) return new AddCampingspotSucces("addCampingspot", "Adding camping spot to trail was successful.");
+            return new DatabaseError("databaseError", "No changes were saved to the database.");
         }
-        catch (Exception e)
+        catch (Exception ex)
         {
-            return null;
+            Console.WriteLine(ex.Message);
+            return new DatabaseError("databaseError", "Something went wrong with the server.");
         }
-
-        return false;
     }
 
 
