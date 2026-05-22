@@ -2,12 +2,14 @@ using Microsoft.AspNetCore.Http;
 using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Contracts.campingspots;
 using NordicTrails.Catalog.Contracts.trails;
+using NordicTrails.Catalog.Domain.Errors;
 using NordicTrails.Catalog.Domain.Model;
+using OneOf;
 namespace NordicTrails.Catalog.Domain.Interfaces;
 
 public interface ITrailService
 {
-    Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request, string? currentUserId);
+    Task<OneOf<TrailResponseContract, BlobError, DatabaseError>> CreateTrailAsync(TrailRequestContract request, string? currentUserId);
     Task<TrailResponseContract?> GetTrailByIdAsync(int id);
     Task<CampingSpotResponseContract?> CreateCampingSpot(int trailId, CampingSpotRequestContract request);
     Task<bool> DeleteTrail(int trailId);

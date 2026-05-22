@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Domain.Errors;
 using NordicTrails.Catalog.Domain.Interfaces_pers;
 using NordicTrails.Catalog.Domain.Mapping;
 using NordicTrails.Catalog.Domain.Model;
 using NordicTrails.Catalog.Persistence.Entities;
 using NordicTrails.Catalog.Persistence.Mapping;
 using NordicTrails.Shared.Enum;
+using OneOf;
 
 namespace NordicTrails.Catalog.Persistence.Persistence;
 
@@ -13,12 +15,20 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
 {
     
     
-    public async Task<Trail> CreateTrailAsync(Trail request) 
+    public async Task<OneOf<Trail, DatabaseError>> CreateTrailAsync(Trail request) 
     {
-        var trail = request.AsEntity();
-        dbContext.Trails.Add(trail);
-        await dbContext.SaveChangesAsync();
-        return trail.AsModel(); //return geupdate obj.
+        try
+        {
+            var trail = request.AsEntity();
+            dbContext.Trails.Add(trail);
+            await dbContext.SaveChangesAsync();
+            return trail.AsModel(); 
+        }
+        catch (DbUpdateException ex)
+        {
+            return new DatabaseError("CreateTrail", ex.Message);
+        }
+       
     }
 
     public async Task<Trail?> GetTrailByIdAsync(int id)

@@ -1,11 +1,13 @@
 using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Domain.Errors;
 using NordicTrails.Catalog.Domain.Model;
+using OneOf;
 
 namespace NordicTrails.Catalog.Domain.Interfaces_pers;
 
 public interface ISqlTrailRepository
 {
-    Task<Trail> CreateTrailAsync(Trail trailModel);
+    Task<OneOf<Trail, DatabaseError>> CreateTrailAsync(Trail trailModel);
     Task<Trail?> GetTrailByIdAsync(int id);
     Task<CampingSpot> CreateCampingspotAsync(CampingSpot modelCampingSpot, int trailId);
     Task<bool> DeleteTrail(int trailId);

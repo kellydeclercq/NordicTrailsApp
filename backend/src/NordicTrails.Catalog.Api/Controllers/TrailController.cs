@@ -47,9 +47,11 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         
         var result = await trailService.CreateTrailAsync(request, currentUserId);
 
-        if (result == null) return BadRequest("Uploading Trail was not succesfull.");
-        
-        return CreatedAtAction(nameof(GetTrailById), new { id = result.TrailId}, result);
+        return result.Match(
+            trail    => CreatedAtAction(nameof(GetTrailById), new { id = trail.TrailId }, trail),
+            blob     => StatusCode(500, $"Saving file failed: {blob.Message}"),
+            database => StatusCode(500, $"Database error: {database.Message}")
+        );
     }
 
    [Authorize(Policy = "CatalogReadPolicy")]

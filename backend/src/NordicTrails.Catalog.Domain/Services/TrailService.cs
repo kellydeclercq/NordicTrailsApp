@@ -3,23 +3,32 @@ using Microsoft.AspNetCore.Http;
 using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Contracts.campingspots;
 using NordicTrails.Catalog.Contracts.trails;
+using NordicTrails.Catalog.Domain.Errors;
 using NordicTrails.Catalog.Domain.Interfaces;
 using NordicTrails.Catalog.Domain.Mapping;
-
 using NordicTrails.Catalog.Domain.Interfaces_pers;
 using NordicTrails.Catalog.Domain.Model;
+using OneOf;
+
 namespace NordicTrails.Catalog.Domain.Services;
 
 public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepository sqlTrailRepo, IExternalApiService apiService) : ITrailService
 {
-    public async Task<TrailResponseContract?> CreateTrailAsync(TrailRequestContract request, string? currentUserId)
+    public async Task<OneOf<TrailResponseContract, BlobError, DatabaseError>> CreateTrailAsync(TrailRequestContract request, string? currentUserId)
     {
         string uniqueGpxId = $"{Guid.NewGuid()}{request.GpxFile.FileName}";
 
-        await blobTrailRepo.WriteBlobAsync(request.GpxFile, uniqueGpxId, "gpx");
+        var gpxResult = await blobTrailRepo.WriteBlobAsync(request.GpxFile, uniqueGpxId, "gpx");
+        if (!gpxResult) return new BlobError("WriteGpx", "GPX upload mislukt.");
 
-        List<string> pictureIds = await WritePicturesToBlob(request.Pictures);
-
+        var pictureResult = await WritePicturesToBlob(request.Pictures);
+        if (pictureResult.IsT1)
+        {
+            _ = blobTrailRepo.DeleteGpxFile(uniqueGpxId); //opruimen gpx voor we bloberror returnen
+            return pictureResult.AsT1;
+        }
+        
+        var pictureIds = pictureResult.AsT0;
         var location = await apiService
             .GetAccurateLocationByCoordinates(request.Latitude, request.Longitude);
 
@@ -29,8 +38,20 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         trailModel.CreatedByUserId = currentUserId;
         trailModel.StartingPointLocation = location ?? "";
 
-        var result = await sqlTrailRepo.CreateTrailAsync(trailModel);
-        return result.MapToResponseContract();
+        var dbResult = await sqlTrailRepo.CreateTrailAsync(trailModel);
+
+        return dbResult.Match<OneOf<TrailResponseContract, BlobError, DatabaseError>>(
+            trail => trail.MapToResponseContract(),
+            dbError =>
+            {
+                // Rollback: blobs al geüpload, SQL gefaald dus opruimen alles
+                _ = Task.WhenAll(
+                    blobTrailRepo.DeletePictures(pictureIds, "fotos"),
+                    blobTrailRepo.DeleteGpxFile(uniqueGpxId)
+                );
+                return dbError;
+            }
+        );
     }
 
     public async Task<TrailResponseContract?> GetTrailByIdAsync(int id)
@@ -58,7 +79,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         {
             var picturesDict = await WritePicturesToBlob(request.Pictures);
             var modelCampingSpot = request.AsModel();
-            modelCampingSpot.PhotoIds = picturesDict;
+            modelCampingSpot.PhotoIds = picturesDict.AsT0;
             var result = await sqlTrailRepo.CreateCampingspotAsync(modelCampingSpot, trailId);
             return result.AsContract();
             //TODO rollback somehow implementing here?
@@ -67,13 +88,6 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         {
             return null;
         }
-    }
-
-  
-
-    public async Task<byte[]> GetBlobPictureAsync(string fileName)
-    {
-        return await blobTrailRepo.ReadBlobAsync(fileName, "fotos");
     }
     
     
@@ -141,19 +155,17 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return await sqlTrailRepo.GetCampingSpotByIdAsync(campingSpotId);
     }
 
-    private async Task<List<string>> WritePicturesToBlob(List<IFormFile>? pictures)
+    private async Task<OneOf<List<string>, BlobError>> WritePicturesToBlob(List<IFormFile>? pictures)
     {
         try
         {
-            var pictureIds = await blobTrailRepo.WriteMultipleBlobsAsync(pictures,"fotos");
-            return pictureIds;
+            var ids = await blobTrailRepo.WriteMultipleBlobsAsync(pictures, "fotos");
+            return ids;
         }
-        catch (Exception e)
+        catch (Exception ex)
         {
-            return [];
-            //TODO write to cosmos if something went wrong or block the creation of file and delete trail?
+            return new BlobError("WritePictures", ex.Message);
         }
-
     }
     
     
