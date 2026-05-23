@@ -1,7 +1,9 @@
+using NordicTrails.Catalog.Domain.Errors;
+using OneOf;
 namespace NordicTrails.Catalog.Domain.Interfaces;
 
 public interface IExportService
 {
-    Task<byte[]?> GetTrailPdfAsync(int trailId);
-    Task<byte[]?> GetTrailGpxFileAsync(string fileName);
+    Task<OneOf<byte[],GeneratingPdfFailed,TrailNotFoundError, DatabaseError>> GetTrailPdfAsync(int trailId);
+    Task<OneOf<byte[],DatabaseError, FileNotFoundError>> GetTrailGpxFileAsync(string fileName);
 }

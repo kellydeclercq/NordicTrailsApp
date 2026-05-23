@@ -95,10 +95,8 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         }
         catch (Exception ex)
         {
-            // Logging is hier handig om te zien of het auth was of dat de API plat ligt
-            Console.WriteLine($"Fout bij ophalen reviews: {ex.Message}");
+            Console.WriteLine($"Error while fetching reviews: {ex.Message}");
             reviews = []; 
-            // Een lege lijst (zoals je al deed) is een prima UX. De Trail laadt in, maar toont gewoon geen reviews.
         }
         
         trail.Reviews = reviews;

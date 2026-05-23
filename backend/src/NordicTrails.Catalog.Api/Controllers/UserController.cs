@@ -53,7 +53,7 @@ public class UserController(IUserService userService, IConfiguration configurati
     {
         bool succeeded = await userService.DeleteSavedTrailFromUserAsync(trailId, userId);
         if (!succeeded) return NotFound($"Trail with ID {trailId} could not be removed.");
-        return Ok();
+        return NoContent();
     }
 
 

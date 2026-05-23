@@ -16,8 +16,11 @@ public class ExportController(IExportService exportService, IUserService userSer
     public async Task<IActionResult> GetGpxFileAsync(string fileName)
     {
         var result = await exportService.GetTrailGpxFileAsync(fileName);
-        if (result == null) return NotFound("gpx file not found.");
-        return File(result, "application/gpx+xml", fileName);
+        return result.Match<IActionResult>(
+            file => File(file, "application/gpx+xml", fileName),
+            dberror => StatusCode(500, dberror.Message),
+            notFound => NotFound("Could not find requested GPX file.")
+        );
     }
 
     [Authorize(Policy = "CatalogReadPolicy")]
@@ -33,18 +36,17 @@ public class ExportController(IExportService exportService, IUserService userSer
         if (user == null) return NotFound($"User with id {currentUserId} not found.");
         var isPayingMember = user.IsPayingMember;
 
-        if (isAdmin || isPayingMember) 
-        {
-            var pdfBytes = await exportService.GetTrailPdfAsync(trailId);
-            if (pdfBytes == null) return StatusCode(500, "Error: Something went wrong while generating PDF");
-            
-            var fileName = $"Trail_{trailId}+{Guid.NewGuid()}.pdf";
-            return File(pdfBytes, "application/pdf", fileName); 
-            
-        }
-        
-        return StatusCode(402, "You are not authorized to generate PDF.");
-       
+        if (!isAdmin && !isPayingMember) return StatusCode(402, "You are not authorized to generate PDF.");
+        var result = await exportService.GetTrailPdfAsync(trailId);
+        var fileName = $"Trail_{trailId}+{Guid.NewGuid()}.pdf";
+
+        return result.Match<IActionResult>(
+            file => File(file, "application/pdf", fileName),
+            pdfgeneratingfailed => StatusCode(500, pdfgeneratingfailed.Message),
+            trailnotfound => NotFound("Error: " + trailnotfound.Message),
+            dberror => StatusCode(500, dberror.Message)
+        );
+
     }
     
 }
