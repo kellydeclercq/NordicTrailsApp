@@ -3,8 +3,7 @@ import { GiPathDistance, GiLevelEndFlag } from "react-icons/gi";
 import { IoMdTime } from "react-icons/io";
 import { AiOutlineDownload } from "react-icons/ai";
 import StatCard from "./StatCard";
-import { useAuth } from "react-oidc-context";
-import { trailAxios } from "../../api/trailApi";
+import {useTrailAxios } from "../../api/trailApi";
 import { AxiosError } from "axios";
 
 
@@ -24,9 +23,9 @@ const TrailStats = ({
   estimatedMinutes,
   gpxBlobName,
 }: TrailStatsProps) => {
-  const { user } = useAuth();
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const axiosInstance = useTrailAxios();
 
   const handleDownload = async () => {
     if (!gpxBlobName) return;
@@ -35,11 +34,9 @@ const TrailStats = ({
       setIsDownloading(true);
       setDownloadError(null); //reset
       
-      const response = await trailAxios.get(`/export/gpx/${gpxBlobName}`, {
-        responseType: "blob" , 
-        headers: {
-          Authorization: `Bearer ${user?.access_token}`, //TODO dit eventueel later algemeen injecteren (checken bij docent)
-        },
+
+      const response = await axiosInstance.get(`/export/gpx/${gpxBlobName}`, {
+        responseType: "blob",
       });
 
       

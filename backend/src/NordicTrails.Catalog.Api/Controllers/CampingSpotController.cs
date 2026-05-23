@@ -14,7 +14,7 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
     
   
     [Authorize(Policy = "CatalogWritePolicy")]
-    [HttpPut("{trailID}/add/{campingspotId}")]
+    [HttpPut("{trailId}/add/{campingspotId}")]
     public async Task<IActionResult> AddCampingspotToTrail(int trailId, int campingspotId)
     {
         var response = await trailService.AddCampingspotToTrail(trailId, campingspotId);
