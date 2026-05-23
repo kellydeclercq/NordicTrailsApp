@@ -21,6 +21,8 @@ export interface Trail {
   shortDescription: string;
   distanceInKm: number;
   difficulty: DifficultyLevel; 
+  estimatedHours : number,
+  estimatedMinutes: number,
   
   gpxBlobName: string | null; 
   picturesBlobNames: string[];

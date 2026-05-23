@@ -13,6 +13,8 @@ public class TrailResponseContract
     public double DistanceInKm { get; set; }
     public DifficultyLevel Difficulty { get; set; }
     public string StartingPointLocation { get; set; }
+    public double EstimatedHours { get; set; }
+    public double EstimatedMinutes { get; set; }
 
     //  BLOB 
     public string? GpxBlobName { get; set; }

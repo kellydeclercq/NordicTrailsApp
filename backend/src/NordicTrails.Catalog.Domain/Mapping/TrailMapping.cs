@@ -1,9 +1,8 @@
-using NordicTrails.Catalog.Contracts;
+
 using NordicTrails.Catalog.Contracts.campingspots;
 using NordicTrails.Catalog.Contracts.trails;
 using NordicTrails.Catalog.Domain.ExternalApis;
 using NordicTrails.Catalog.Domain.Model;
-using NordicTrails.Shared.Enum;
 namespace NordicTrails.Catalog.Domain.Mapping;
 
 public static class TrailMapping
@@ -32,6 +31,8 @@ public static class TrailMapping
             ShortDescription = model.ShortDescription,
             DistanceInKm = model.DistanceInKm,
             Difficulty = model.Difficulty,
+            EstimatedHours = model.EstimatedHours,
+            EstimatedMinutes = model.EstimatedMinutes,
             GpxBlobName = model.GpxBlobName,
             PicturesBlobNames = model.PicturesBlobNames,
             CreatedByUserId = model.CreatedByUserId,

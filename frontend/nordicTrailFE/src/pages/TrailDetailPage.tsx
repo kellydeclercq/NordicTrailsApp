@@ -42,8 +42,6 @@ const TrailDetailPage = () => {
     errorMessage,
     headerImageUrl,
     galleryImages,
-    estimatedHours,
-    estimatedMinutes,
     isLongText,
   } = useTrailDetails(trailId);
 
@@ -165,8 +163,8 @@ const TrailDetailPage = () => {
           <TrailStats
             distance={trail.distanceInKm}
             difficulty={trail.difficulty}
-            estimatedHours={estimatedHours}
-            estimatedMinutes={estimatedMinutes}
+            estimatedHours={trail.estimatedHours}
+            estimatedMinutes={trail.estimatedMinutes}
             gpxBlobName={trail.gpxBlobName}
           />
 
