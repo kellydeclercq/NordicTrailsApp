@@ -19,7 +19,6 @@ public class ExternalApiService(HttpClient httpClient): IExternalApiService
     public async Task<string?> GetAccurateLocationByCoordinates(decimal requestLatitude, decimal requestLongitude)
     {
         //notation coordinates forcing, otherwise api doesnt understand and returns current location.
-       
         var url =
             FormattableString.Invariant(
                 $"https://api.bigdatacloud.net/data/reverse-geocode-client?latitude={requestLatitude}&longitude={requestLongitude}&localityLanguage=en");

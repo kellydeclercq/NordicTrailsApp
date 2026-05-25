@@ -36,7 +36,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         trailModel.GpxBlobName = uniqueGpxId;
         trailModel.PicturesBlobNames = pictureIds;
         trailModel.CreatedByUserId = currentUserId;
-        trailModel.StartingPointLocation = location ?? "";
+        trailModel.StartingPointLocation = location ?? string.Empty;
 
         var dbResult = await sqlTrailRepo.CreateTrailAsync(trailModel);
 
@@ -141,7 +141,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
             return new Deleted("deleteCampingspot", "campingspot deleted");
         }
 
-       //als we hier komen is er ietys fout gegaan !
+        //als we hier komen is er iets fout gegaan !
         return error.Match<OneOf<CampingspotNotFoundError, Deleted, DatabaseError>>(
             notFound => notFound,
             dbError => dbError
