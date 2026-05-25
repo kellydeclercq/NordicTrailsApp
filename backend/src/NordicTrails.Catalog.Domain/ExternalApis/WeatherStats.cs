@@ -5,7 +5,7 @@ namespace NordicTrails.Catalog.Domain.ExternalApis;
 public class WeatherStats
 {
     [JsonPropertyName("daily")]
-    public DailyStats? Daily { get; set; }
+    public required DailyStats Daily { get; set; }
    
 }
 

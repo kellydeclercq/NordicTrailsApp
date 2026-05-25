@@ -4,9 +4,7 @@ using Duende.IdentityModel.Client;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Contracts.trails;
-using NordicTrails.Catalog.Domain.Errors;
 using NordicTrails.Catalog.Domain.Interfaces;
 using NordicTrails.Catalog.Domain.Model;
 
@@ -68,7 +66,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         var url = $"{baseUrl}/reviews/trails/{id}";
 
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        List<ReviewDto>? reviews = new();
+        List<ReviewDto>? reviews;
 
         //REVIEWS
         try 
@@ -86,10 +84,10 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
                 Scope = "community.api.read"
             });
             if (tokenResponse.IsError) throw new Exception(tokenResponse.Error);
-            
-            httpClient.SetBearerToken(tokenResponse.AccessToken);
 
-            reviews = await httpClient.GetFromJsonAsync<List<ReviewDto>>(url, options) ?? new();
+            if (tokenResponse.AccessToken != null) httpClient.SetBearerToken(tokenResponse.AccessToken);
+
+            reviews = await httpClient.GetFromJsonAsync<List<ReviewDto>>(url, options) ?? [];
             //cleanup
             httpClient.SetBearerToken(string.Empty);
         }
@@ -121,7 +119,7 @@ public class TrailController(ITrailService trailService, IHttpClientFactory clie
         
         var result = await trailService.DeleteTrail(trailId);
         return result.Match<IActionResult>( //hier meegeven omdat nocontent dus een helper functie is en compiler anders verward geraakt wat er moet geretourneerd worden.
-            success => NoContent(), 
+            _ => NoContent(), 
             dbFailed => StatusCode(500, dbFailed.Message), 
             blobFailed => StatusCode(500, blobFailed.Message),
             notFound => NotFound(notFound.Message)

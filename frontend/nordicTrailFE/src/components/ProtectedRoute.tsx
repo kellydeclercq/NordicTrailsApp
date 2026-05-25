@@ -2,7 +2,7 @@ import { useAuth } from "react-oidc-context";
 import { Navigate, useLocation } from "react-router-dom";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isLoading, activeNavigator, isAuthenticated } = useAuth();
+  const { isLoading, activeNavigator, isAuthenticated, error } = useAuth();
   const location = useLocation();
 
   // checking state
@@ -16,9 +16,10 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
+  if (error) return <Navigate to="/login" replace />; //
+
   // not authenticated, redirect to login page
  if (!isAuthenticated) {
-  console.log(location);
     // state is used to remember where the user wanted to go, after login we can redirect them back
    return <Navigate to="/login" state={{ from: location }} replace />; 
   }

@@ -1,6 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Http;
-using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Contracts.campingspots;
 using NordicTrails.Catalog.Contracts.trails;
 using NordicTrails.Catalog.Domain.Errors;
@@ -36,7 +34,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         trailModel.GpxBlobName = uniqueGpxId;
         trailModel.PicturesBlobNames = pictureIds;
         trailModel.CreatedByUserId = currentUserId;
-        trailModel.StartingPointLocation = location ?? string.Empty;
+        trailModel.StartingPointLocation = location;
 
         var dbResult = await sqlTrailRepo.CreateTrailAsync(trailModel);
 
@@ -75,26 +73,38 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
     {
         var trail = await sqlTrailRepo.GetTrailByIdAsync(trailId);
         if (trail == null) return new TrailNotFoundError("findTrail", "Trail not found");
-       
+    
+        var modelCampingSpot = request.AsModel();
+    
+        if (request.Pictures is not null)
+        {
             var picturesDict = await WritePicturesToBlob(request.Pictures);
-            
-            if (picturesDict.TryPickT1(out var blobError, out var pictures))
+
+            // succes (T0)?
+            if (picturesDict.TryPickT0(out var pictures, out _))
             {
-                return new BlobError("blobError", "Uploading pictures failed."); 
+                modelCampingSpot.PhotoIds = pictures; 
             }
+            else
+            {
+                //error (T1) + returnen want we willen per se fotos hebben hier!
+                return new BlobError("blobError", "Uploading pictures failed.");
+            }
+        }
 
-            var modelCampingSpot = request.AsModel();
-            modelCampingSpot.PhotoIds = pictures; 
-            var result = await sqlTrailRepo.CreateCampingspotAsync(modelCampingSpot, trailId);
+        var result = await sqlTrailRepo.CreateCampingspotAsync(modelCampingSpot, trailId);
 
-            if (result.IsT1 || result.IsT2) await blobTrailRepo.DeletePictures(pictures, "fotos");
-        
-            return result.Match<OneOf<CampingSpotResponseContract, TrailNotFoundError, DatabaseError, BlobError>>(
-                campingSpot => campingSpot.AsContract(), 
-                trailNotFound => trailNotFound,          
-                dbError => dbError                       
-            );
-        
+        // Rollback 
+        if (result.IsT1 || result.IsT2) 
+        {
+            await blobTrailRepo.DeletePictures(modelCampingSpot.PhotoIds, "fotos");
+        }
+    
+        return result.Match<OneOf<CampingSpotResponseContract, TrailNotFoundError, DatabaseError, BlobError>>(
+            campingSpot => campingSpot.AsContract(), 
+            trailNotFound => trailNotFound,          
+            dbError => dbError                       
+        );
     }
     
     
@@ -194,7 +204,7 @@ public class TrailService(IBlobTrailRepository blobTrailRepo, ISqlTrailRepositor
         return await sqlTrailRepo.GetCampingSpotByIdAsync(campingSpotId);
     }
 
-    private async Task<OneOf<List<string>, BlobError>> WritePicturesToBlob(List<IFormFile>? pictures)
+    private async Task<OneOf<List<string>, BlobError>> WritePicturesToBlob(List<IFormFile> pictures)
     {
         try
         {

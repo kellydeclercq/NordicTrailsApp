@@ -15,7 +15,7 @@ public class Trail
     public double EstimatedHours => Math.Floor(DistanceInKm/3);
     public double EstimatedMinutes => Math.Round(((DistanceInKm / 3 - EstimatedHours) * 60));
     
-    public string StartingPointLocation { get; set; }
+    public string StartingPointLocation { get; set; } = string.Empty;
     
     //coordinates
     public decimal Longitude { get; init; } 

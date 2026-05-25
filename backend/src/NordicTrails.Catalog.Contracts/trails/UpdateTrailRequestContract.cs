@@ -1,8 +1,16 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace NordicTrails.Catalog.Contracts.trails;
 
 public class UpdateTrailRequestContract
 {
     public required int TrailId { get; set; }
-    public string Title { get; set; }
-    public string Description { get; set; }
+    
+    [MinLength(3), MaxLength(30)]
+    [Required]
+    public required string Title { get; set; }
+    
+    [MaxLength(10000)]
+    [Required]
+    public required string Description { get; set; }
 }
