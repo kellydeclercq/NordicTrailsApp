@@ -71,7 +71,7 @@ public class PaymentController(IUserService userService, IConfiguration configur
         };
 
         var service = new SessionService();
-        Session session = await service.CreateAsync(options);
+        Session session = await service.CreateAsync(options); //deze method verwacht een object vandaar de record bovenaan
 
         return Ok(new { url = session.Url });
     }
