@@ -18,6 +18,8 @@ const TrailSmallDetails = (trail: Trail) => {
   const description = trail.shortDescription;
   const difficulty = trail.difficulty;
 
+  // deze functie zorgt ervoor dat wanneer je op de save button klikt, het event niet verder gaat (dus niet de Link triggeren) 
+  // en togglet de saved status van het trail
   const handleSaveClick = (e: React.MouseEvent) => {
     e.preventDefault(); //stopt de browser
     e.stopPropagation(); //stopt event bubbling, niet per se nodig door Link maar better safe than sorry
