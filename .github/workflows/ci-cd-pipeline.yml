@@ -89,36 +89,4 @@ jobs:
           publish-profile: ${{ secrets.IDENTITY_PUBLISH_PROFILE }} 
           package: ${{ github.workspace }}/publish/IdentityServer
 
-  deploy-frontend:
-    needs: deploy-identity
-    runs-on: ubuntu-latest
-    steps:
-      - name: Clone repo
-        uses: actions/checkout@v4
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22.x'
-
-      - name: Install dependencies
-        working-directory: frontend/nordicTrailFE
-        run: yarn install --frozen-lockfile
-
-      - name: Build frontend
-        working-directory: frontend/nordicTrailFE
-        run: yarn build
-
-      - name: Deploy frontend to Azure Blob Storage
-        working-directory: frontend/nordicTrailFE
-        env:
-          AZURE_STORAGE_ACCOUNT: nordictrailsfrontend
-          AZURE_STORAGE_KEY: ${{ secrets.STORAGE_ACCOUNT_KEY }}
-        run: |
-          az storage blob upload-batch \
-            --account-name $AZURE_STORAGE_ACCOUNT \
-            --account-key $AZURE_STORAGE_KEY \
-            --auth-mode key \
-            --source ./dist \
-            --destination '$web' \
-            --overwrite
+  
