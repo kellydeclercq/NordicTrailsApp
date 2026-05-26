@@ -65,7 +65,7 @@ const axiosInstance = useTrailAxios()
   return {
     trail,
     isLoading: isTrailLoading ,
-    isError: !!errorMessage, // Zet isError op true als we een errorMessage hebben
+    isError: !!errorMessage, // puts is error on true if we have an error message
     errorMessage,                      
     headerImageUrl,
     galleryImages,

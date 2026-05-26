@@ -63,4 +63,9 @@ public class UserService(IUserRepository repo): IUserService
     {
         return await repo.DeleteSavedTrailFromUserAsync(trailId, userId);
     }
+
+    public async Task<OneOf<TrailRemoved, UserNotFoundError, DatabaseError>> DeleteAllSavedTrailsAsync(int[] trailId, string userId)
+    {
+       return await repo.DeleteAllSavedTrailFromUserAsync(trailId, userId);
+    }
 }

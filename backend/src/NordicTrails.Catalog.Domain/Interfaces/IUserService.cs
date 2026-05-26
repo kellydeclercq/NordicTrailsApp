@@ -20,4 +20,5 @@ public interface IUserService
     Task<OneOf<TrailSaved, UserNotFoundError, TrailNotFoundError, DatabaseError>> SaveTrailAsUserAsync(string currentUserId, int requestTrailId);
     Task<List<TrailResponseContract>?> GetSavedTrailsAsync(string userId);
     Task<OneOf<TrailRemoved, UserNotFoundError, DatabaseError>> DeleteSavedTrailFromUserAsync(int trailId, string userId);
+    Task<OneOf<TrailRemoved, UserNotFoundError, DatabaseError>> DeleteAllSavedTrailsAsync(int[] trailId, string userId);
 }
