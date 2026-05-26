@@ -30,7 +30,7 @@ const CampingSpotCreatingPage = () => {
   const { trailId } = useParams();
 
   const [mode, setMode] = useState<"create" | "select">("create");
-  const [selectedSpotId, setSelectedSpotId] = useState<number | null>(null);
+  const [selectedSpotId, setSelectedSpotId] = useState<number | null>(null); 
 
   // hooks
   const { data: existingSpots, isLoading: isLoadingSpots } = useGetCampingSpots(

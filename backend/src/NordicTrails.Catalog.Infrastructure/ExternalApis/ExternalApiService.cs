@@ -17,7 +17,7 @@ public class ExternalApiService(HttpClient httpClient): IExternalApiService
             var response = await httpClient.GetFromJsonAsync<WeatherStats>(url);
             return response;
         }
-        catch (HttpRequestException) { return null; }
+        catch (HttpRequestException e ) { return null; }
         catch (JsonException)        { return null; }
         catch (TaskCanceledException){ return null; }
        
