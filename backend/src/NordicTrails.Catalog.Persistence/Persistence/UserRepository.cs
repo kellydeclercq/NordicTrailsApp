@@ -125,4 +125,46 @@ public class UserRepository(TrailDbContext dbContext): IUserRepository
             return new DatabaseError("deleteSavedTrail", ex.Message);
         }
     }
+
+    public async Task<OneOf<TrailRemoved, UserNotFoundError, DatabaseError>> DeleteAllSavedTrailFromUserAsync(int[] trailIds, string userId)
+    {
+        try
+        {
+            // get user
+            var user = await dbContext.UserProfiles
+                .Include(u => u.SavedTrails.Where(t => trailIds.Contains(t.TrailId)))
+                .FirstOrDefaultAsync(u => u.Id == userId);
+        
+            if (user == null) return new UserNotFoundError("findUser", "User not found.");
+        
+            // geen trails, ok
+            if (!user.SavedTrails.Any()) 
+                return new TrailRemoved("deleteTrail", "0 trails removed (already unlinked).");
+
+           
+            // via de  Include alleen de te verwijderen trails ingeladen 
+            // verwijdert link in de tussentabel
+            var count = user.SavedTrails.Count;
+
+            #region code to delete
+
+            /*foreach (var trailToUnlink in user.SavedTrails.ToList())
+            {
+                user.SavedTrails.Remove(trailToUnlink);
+            }*/
+
+            #endregion
+            
+            //doet hetzelfde, gaat enkel de trails verwijderen die meegegevn zijn (en dus hiervoor opgehaald)
+            user.SavedTrails.Clear();
+            
+            await dbContext.SaveChangesAsync();
+        
+            return new TrailRemoved("deleteTrail", $"{count} trails removed from saved list.");
+        }
+        catch (DbUpdateException ex)
+        {
+            return new DatabaseError("deleteSavedTrails", ex.Message);
+        }
+    }
 }

@@ -61,6 +61,19 @@ public class UserController(IUserService userService, IConfiguration configurati
             _     => StatusCode(500, "Could not remove trail. Please try again later.")
         );
     }
+    
+    [Authorize(Policy = "CatalogWritePolicy")]
+    [HttpDelete("{userId}/saved-trails/batch")]
+    public async Task<IActionResult> RemoveSavedTrailsBatch([FromRoute] string userId, [FromBody] BatchSaveTrailsDeleteRequest batch)
+    {
+        var result = await userService.DeleteAllSavedTrailsAsync(batch.TrailIds, userId);
+        return result.Match<IActionResult>(
+            _      => NoContent(),
+            userNotFound => NotFound(userNotFound.Message),
+            _     => StatusCode(500, "Could not remove trail. Please try again later.")
+        );
+    }
+
 
 
     
