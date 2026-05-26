@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink, useNavigate } from "react-router";
+import { Link, NavLink } from "react-router";
 import { IoIosAddCircle } from "react-icons/io";
 
 import type { CampingSpot, ReviewData } from "../../types";
@@ -16,11 +16,9 @@ interface TrailSidebarProps {
   trailId: number;
 }
 
-
-
 const TrailSidebar = ({ campingSpots, reviews, trailId }: TrailSidebarProps) => {
- const navigate = useNavigate();
-  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false); //state to control review modal visibility, will rerender the component when the state changes
+  
   
   return (
     <div className="space-y-8">
@@ -52,11 +50,15 @@ const TrailSidebar = ({ campingSpots, reviews, trailId }: TrailSidebarProps) => 
           {campingSpots && campingSpots.length > 0 ? (
             <div className="space-y-3">
               {campingSpots.map((camping) => (
-                <CampingCard
+                <Link
                   key={camping.campingSpotId}
-                  camping={camping}
-                  onClick={() => navigate(`/campings/${camping.campingSpotId}`)}
-                />
+                  to={`/campings/${camping.campingSpotId}`}
+                  className="block"
+                >
+                  <CampingCard                
+                    camping={camping}                       
+                  />
+                </Link>
               ))}
             </div>
           ) : (

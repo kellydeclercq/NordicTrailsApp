@@ -2,7 +2,7 @@ import { CiLock } from "react-icons/ci";
 import { useTrailAxios } from "../../api/trailApi";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
-import { usePayment } from "../../hooks/UsePayment"; // <-- Importeer je nieuwe hook
+import { usePayment } from "../../hooks/UsePayment";
 import { useAuth } from "react-oidc-context";
 import { useUserProfile } from "../../hooks/useUserProfile";
 
@@ -18,13 +18,15 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
   //payment hook
   const { initiatePayment, isInitiatingPayment } = usePayment();
 
+  // mutation for downloading PDF
   const downloadPdfMutation = useMutation({
     mutationFn: async () => {
       const response = await axiosInstance.get<Blob>(`/export/${trailId}/pdf`, {
-        responseType: "blob",
+        responseType: "blob", //browser will treat response as a file/blob
       });
       return response.data;
     },
+    //this runs when the PDF is successfully downloaded, it creates a temporary link to trigger the download in the browser
     onSuccess: (pdfBlob) => {
       const url = window.URL.createObjectURL(pdfBlob);
       const link = document.createElement("a");
@@ -32,19 +34,20 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
       link.setAttribute("download", `NordicTrails_Guide_${trailId}.pdf`);
       document.body.appendChild(link);
       link.click();
+      //cleanup: remove the link and revoke the object URL to free memory
       if (link.parentNode) link.parentNode.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      window.URL.revokeObjectURL(url); 
     },
     onError: (error) => {
       console.error("Error downloading PDF:", error);
       if (axios.isAxiosError(error) && error.response) {
         const status = error.response.status;
        if (status === 401) {
-         // 401 Token is ongeldig of verlopen
+         // 401 token expired or invalid
          alert("Your session has expired. Please log in again.");
          signinRedirect();
        } else if (status === 403) {
-         // 403: Token is geldig, maar gebruiker is geen premium member
+         // 403:token valid but user doesn't have access to this content
          alert(
            "You do not have access to this premium content. Redirecting to payment...",
          );
@@ -122,8 +125,8 @@ const PremiumPaywall = ({ trailId }: PremiumPaywallProps) => {
               elevation profiles for this specific route.
             </p>
             <button
-              onClick={() => initiatePayment()} // <-- Aanroep via de hook
-              disabled={isInitiatingPayment} // <-- Status via de hook
+              onClick={() => initiatePayment()} 
+              disabled={isInitiatingPayment} // disable button while connecting to Stripe
               className={`px-6 py-3 font-bold rounded-full transition-colors shadow-lg inline-block ${
                 isInitiatingPayment
                   ? "bg-slate-600 text-slate-300 cursor-not-allowed"

@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Yup from "yup";
 import { useTrailAxios } from "../api/trailApi";
-import type { AxiosError } from "axios";
+import { AxiosError } from "axios";
+import type { UserProfileData } from "../types/User";
+
 
 
 export const ProfileSchema = Yup.object().shape({
@@ -16,23 +18,28 @@ export const ProfileSchema = Yup.object().shape({
     .nullable(),
 });
 
+type ProfilePatchData = { 
+  displayName?: string; 
+  phoneNumber?: string; 
+};
 
 
 // API Call (Mutation)
 export const useUpdateProfileMutation = (onSuccessCallback: () => void) => {
   const queryClient = useQueryClient();
   const axiosInstance = useTrailAxios();
-
-  return useMutation({
-    mutationFn: async (patchData: { displayName?: string; phoneNumber?: string }) => {
+  
+ //defining the mutation and what the mutation will return, in this case the updated user profile data, and the error type if it fails
+  return useMutation<UserProfileData, AxiosError, ProfilePatchData>({
+    mutationFn: async (patchData) => {
       const response = await axiosInstance.patch("/user/profile", patchData, 
       );
       return response.data;
     },
     onSuccess: () => {
-      // Ververs
+      // refresh
       queryClient.invalidateQueries({ queryKey: ["userProfile"] });
-      // signaal terug aan de component (sluit de edit velden)
+      // signa back to component to close the edit mode
       onSuccessCallback(); 
     },
     onError: (error: AxiosError) => {

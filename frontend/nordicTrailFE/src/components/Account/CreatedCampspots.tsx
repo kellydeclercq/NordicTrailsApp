@@ -1,13 +1,12 @@
 
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { FaCampground } from "react-icons/fa";
 import { useGetCreatedCampingspots } from "../../hooks/useCreated";
 import CampingCard from "../TrailView/CampingCard";
 import SkeletonCard from "../SkeletonCard";
 
 const CreatedCampspots = () => {
-  const navigate = useNavigate();
-  const { data: crCampingSpots, isLoading } = useGetCreatedCampingspots();
+  const { data: crCampingSpots, isLoading } = useGetCreatedCampingspots(); //hook that fetches the created campingspots of the user
 
   return (
     <div className="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-6 shadow-xl">
@@ -26,21 +25,24 @@ const CreatedCampspots = () => {
           <p className="text-slate-400 mb-4">
             You haven't created any camping spots yet.
           </p>
-          <button
-            onClick={() => navigate("/trails")}
+          <Link
+            to={"/trails"}
             className="bg-amber-600 hover:bg-amber-500 text-white font-medium py-2 px-6 rounded-full transition-colors"
           >
             Explore trails to add one
-          </button>
+          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-h-120 overflow-y-auto pr-2 custom-scrollbar [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-emerald-900 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-emerald-700">
           {crCampingSpots.map((cp) => (
-            <CampingCard
-              key={cp.campingSpotId}
-              camping={cp}
-              onClick={() => navigate(`/campings/${cp.campingSpotId}`)}
-            />
+            <Link
+            to= {`/campings/${cp.campingSpotId}`}
+            key={cp.campingSpotId}
+            className="block" > 
+              <CampingCard             
+              camping={cp}            
+              />
+            </Link>
           ))}
         </div>
       )}

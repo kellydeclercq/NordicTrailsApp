@@ -42,8 +42,6 @@ const TrailDetailPage = () => {
     errorMessage,
     headerImageUrl,
     galleryImages,
-    estimatedHours,
-    estimatedMinutes,
     isLongText,
   } = useTrailDetails(trailId);
 
@@ -165,8 +163,8 @@ const TrailDetailPage = () => {
           <TrailStats
             distance={trail.distanceInKm}
             difficulty={trail.difficulty}
-            estimatedHours={estimatedHours}
-            estimatedMinutes={estimatedMinutes}
+            estimatedHours={trail.estimatedHours}
+            estimatedMinutes={trail.estimatedMinutes}
             gpxBlobName={trail.gpxBlobName}
           />
 
@@ -186,7 +184,6 @@ const TrailDetailPage = () => {
             </div>
           )}
 
-          {/* SUMMARY MET EDITABLE DESCRIPTION */}
           <div>
             <div className="flex items-center gap-3 mb-4">
               <h2 className="text-2xl font-bold text-white">Summary</h2>

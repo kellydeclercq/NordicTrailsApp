@@ -1,7 +1,7 @@
 ﻿using Duende.IdentityServer;
 using Duende.IdentityServer.Models;
 using IdentityModel;
-using Microsoft.Extensions.Configuration; // Voeg deze toe
+
 
 namespace NordicTrails.IdentityServer;
 
@@ -14,7 +14,7 @@ public static class Config
             new IdentityResources.Profile(),
             new IdentityResource(
                 name: "roles",
-                userClaims: new[] { JwtClaimTypes.Role }
+                userClaims: [JwtClaimTypes.Role]
             )
         };
 
@@ -30,11 +30,10 @@ public static class Config
 
     public static IEnumerable<Client> GetClients(IConfiguration config)
     {
-        var webAppBaseUrl = config["IdentitySettings:WebAppBaseUrl"];
-        Console.WriteLine($"--- DEBUG CORS URL: {webAppBaseUrl} ---");
-
-        return new Client[]
-        {
+        var webAppBaseUrl = config["IdentitySettings:WebAppBaseUrl"] 
+                            ?? throw new InvalidOperationException("FATAL ERROR: 'IdentitySettings:WebAppBaseUrl' is missing in configuration!");
+        return
+        [
             new Client
             {
                 ClientId = "catalog-api-client",
@@ -71,6 +70,6 @@ public static class Config
                PostLogoutRedirectUris = { $"{webAppBaseUrl}/login", webAppBaseUrl }, 
                AllowedCorsOrigins = { webAppBaseUrl }
             }
-        };
+        ];
     }
 }

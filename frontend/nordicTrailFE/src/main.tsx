@@ -16,7 +16,7 @@ import CampingSpotCreatingPage from './pages/CampingSpotCreatingPage.tsx';
 import CampingSpotDetailPage from './pages/CampingSpotDetailPage.tsx';
 import SavedTrailsProvider from './contexts/SavedTrailsContext.tsx';
 import { AuthProvider as OidcProvider } from "react-oidc-context";
-import type { User, UserManagerSettings } from "oidc-client-ts";
+import { WebStorageStateStore, type User, type UserManagerSettings } from "oidc-client-ts";
 
 //savedtrailsprovider in rpotectetroute, andeers calls naar BE zonder deftige jwt token
 const browserRouter = createBrowserRouter([
@@ -80,9 +80,12 @@ const oidcSettings: UserManagerSettings = {
   response_type: "code",
   scope:
     "openid profile roles catalog.api.read catalog.api.write community.api.write",
-  monitorSession: false
+  monitorSession: false,
+  automaticSilentRenew: true, // necessary for silent token renewal so if user goes to page it doesnt go to login page, but silently renews token in background
+  userStore: new WebStorageStateStore({ store: window.localStorage }), // oidc client needs to store some state, like tokens, in local storage to work properly
 };
 
+//saves where user wanted to go after login, and also cleans up url 
 const onSigninCallback = (user: User | void) => {
   // url cleaningup
   window.history.replaceState({}, document.title, window.location.pathname);

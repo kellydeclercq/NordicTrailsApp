@@ -8,7 +8,9 @@ const Header = () => {
   const toggleMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
   const closeMenu = () => setIsMobileMenuOpen(false);
 
-  // Jouw originele styling netjes behouden!
+  
+  //will change styling of navlinks based on active state, also for mobile menu
+  
   const getNavLinkClass = ({ isActive }: { isActive: boolean }) => {
     const baseClasses = "transition-all active:scale-95 duration-200";
     const activeClasses = "text-emerald-400 border-b-2 border-emerald-400 pb-1";

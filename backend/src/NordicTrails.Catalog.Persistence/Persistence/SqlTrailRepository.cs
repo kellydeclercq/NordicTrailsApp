@@ -38,15 +38,24 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         return trail.AsModel();
     }
 
-    public async Task<CampingSpot> CreateCampingspotAsync(CampingSpot modelCampingSpot, int trailId)
+    public async Task<OneOf<CampingSpot, TrailNotFoundError, DatabaseError>> CreateCampingspotAsync(CampingSpot modelCampingSpot, int trailId)
     {
-        var campingSpot = modelCampingSpot.AsEntity();
-        var trail = await dbContext.Trails.FindAsync(trailId);
-        if (trail != null) campingSpot.Trails.Add(trail);
+        try
+        {
+            var campingSpot = modelCampingSpot.AsEntity();
+            var trail = await dbContext.Trails.FindAsync(trailId);
+            if (trail != null)
+                return new TrailNotFoundError("trailnotfound", "Could not find trail to add campingspot.");
         
-        dbContext.CampingSpots.Add(campingSpot);
-        await dbContext.SaveChangesAsync();
-        return campingSpot.AsModel();
+            dbContext.CampingSpots.Add(campingSpot);
+            await dbContext.SaveChangesAsync();
+            return campingSpot.AsModel();
+        }
+        catch
+        {
+            return new DatabaseError("createCP", "Something went wrong while creating campingspot");
+        }
+       
     }
     
 
@@ -76,14 +85,20 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         return campingspot?.AsModel();
     }
 
-    public async Task<bool> DeleteCampingspot(int campingspotId)
+    public async Task<OneOf<CampingspotNotFoundError, CampingSpot, DatabaseError>> DeleteCampingspot(int campingspotId)
     {
-        var campingspot = await dbContext.CampingSpots.FindAsync(campingspotId);
-        if (campingspot == null) return false;
-        dbContext.CampingSpots.Remove(campingspot);
-        await dbContext.SaveChangesAsync();
-        return true;
-        
+        try
+        {
+            var campingspot = await dbContext.CampingSpots.FindAsync(campingspotId);
+            if (campingspot == null) return new CampingspotNotFoundError("campingspotNotFound", "Could not find campingspot.");
+            dbContext.CampingSpots.Remove(campingspot);
+            await dbContext.SaveChangesAsync();
+            return campingspot!.AsModel();
+        }
+        catch
+        {
+            return new DatabaseError("deletingFailed", "Something went wrong while deleting the campingspot.");
+        }
     }
     
 
@@ -139,30 +154,46 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         return new NothingChangedError("updateTrail", "updating trail failed");
     }
 
-    public async Task<CampingSpot?> UpdateCampingSpotByIdAsync(int campingSpotId, CampingSpotUpdateModel model)
+    public async Task<OneOf<CampingSpot, CampingspotNotFoundError, NothingChangedError, DatabaseError>> UpdateCampingSpotByIdAsync(int campingSpotId, CampingSpotUpdateModel model)
     {
-        var campingSpot = await dbContext.CampingSpots.FindAsync(campingSpotId);
-        if (campingSpot == null) return null;
+        try
+        {
+            var campingSpot = await dbContext.CampingSpots.FindAsync(campingSpotId);
+            if (campingSpot == null) return new CampingspotNotFoundError("campingspot", "Could not find campingspot.");
         
-        campingSpot.Name = model.Name;
-        campingSpot.Description = model.Description;
-        var rows =  await dbContext.SaveChangesAsync();
-        if (rows > 0) return campingSpot.AsModel();
-        return null;
-        
+            campingSpot.Name = model.Name;
+            campingSpot.Description = model.Description;
+            var rows =  await dbContext.SaveChangesAsync();
+            if (rows > 0) return campingSpot.AsModel();
+            return new NothingChangedError("updateCampingspot", "No changes were detected. The data is already up-to-date.");
+        }
+        catch (DbUpdateException)
+        {
+            return new DatabaseError("updateCampingspot", "Something went wrong in the database while updating the campingspot.");
+        }
+        catch (Exception) 
+        {
+            return new DatabaseError("updateCampingspot", "An unexpected server error occurred.");
+        }
     }
     
 
-    public async Task<List<CampingSpot>?> GetAllCampingspots()
+    public async Task<OneOf<List<CampingSpot>, CampingspotNotFoundError, DatabaseError>> GetAllCampingspots()
     {
         try
         {
             var list = await dbContext.CampingSpots.ToListAsync();
+            
+            if (list.Count == 0) 
+            {
+                return new CampingspotNotFoundError("findCampingspot", "No campingspots found.");
+            }
             return list.Select(x => x.AsModel()).ToList();
+            
         }
-        catch (Exception e)
+        catch (Exception)
         {
-           return null;
+            return new DatabaseError("findCampingspot", "An unexpected server error occurred.");
         }
     }
 

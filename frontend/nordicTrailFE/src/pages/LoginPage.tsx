@@ -1,16 +1,27 @@
-import { Link, useLocation } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 import mountainspng from "../assets/mountains.jpg";
 import { useAuth } from "react-oidc-context";
 import  nordicTrailsLogo  from "../assets/NordicTrails.png";
 
 const LoginPage = () => {
   const location = useLocation();
-  const { signinRedirect } = useAuth();
+  const { signinRedirect, isAuthenticated } = useAuth();
+console.log("LoginPage rendered, isAuthenticated:", isAuthenticated, "location:", location);
+   const fromLoc: string = location.state?.from?.pathname
+     ? `${location.state.from.pathname}${location.state.from.search || ""}`
+     : "/";
+
+  if (isAuthenticated) {
+    return <Navigate to={fromLoc} replace />;
+  }
 
   const handleRegisterClick = () => {
     // OIDC, via param oidc knows creating user is asked
     // when user signs in for the first time catalog will add user to database with basic rights
-    signinRedirect({ extraQueryParams: { action: "register" } }); // made own "prompt" since IODC doenst have it
+    signinRedirect({
+      extraQueryParams: { action: "register" }, // made own "prompt" since IODC doenst have it
+      state: fromLoc, // after registration, user will be redirected to where they wanted to go
+    }); 
   };
 
   const from: string = location.state?.from?.pathname

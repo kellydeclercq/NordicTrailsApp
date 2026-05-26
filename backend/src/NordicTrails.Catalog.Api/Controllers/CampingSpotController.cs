@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NordicTrails.Catalog.Contracts;
 using NordicTrails.Catalog.Contracts.campingspots;
+using NordicTrails.Catalog.Domain.Errors;
 using NordicTrails.Catalog.Domain.Interfaces;
 
 namespace NordicTrails.Catalog.Api.Controllers;
@@ -14,7 +14,7 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
     
   
     [Authorize(Policy = "CatalogWritePolicy")]
-    [HttpPut("{trailID}/add/{campingspotId}")]
+    [HttpPut("{trailId}/add/{campingspotId}")]
     public async Task<IActionResult> AddCampingspotToTrail(int trailId, int campingspotId)
     {
         var response = await trailService.AddCampingspotToTrail(trailId, campingspotId);
@@ -36,8 +36,12 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
         request.CreatedByUserId = currentUserId;
         
         var result = await trailService.CreateCampingSpot(trailId, request);
-        if (result == null) return BadRequest($"Uploading Campingspot was not succesfull or trail with trailid {trailId} could not be found.");
-        return CreatedAtAction(nameof(GetCampingSpotById), new {campingSpotId = result.CampingSpotId}, result);
+        return result.Match<IActionResult>(
+            cp => CreatedAtAction(nameof(GetCampingSpotById), new {campingSpotId = cp.CampingSpotId}, cp),
+            trnotfound => NotFound($"Could not find trail with id {trailId}"),
+            dberror => StatusCode(500, dberror.Message),
+            blobError => StatusCode(500, blobError.Message)
+            );
     }
 
     
@@ -46,8 +50,13 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
     public async Task<IActionResult> DeleteCampingspot(int campingSpotId)
     {
         var result = await trailService.DeleteCampingSpot(campingSpotId);
-        if (!result) return NotFound($"Campingspot with ID {campingSpotId} could not be found or deleted.");
-        return NoContent();
+
+        return result.Match<IActionResult>(
+            notfound => NotFound(notfound.Message),
+            deleted => NoContent(),
+            dberror => StatusCode(500, dberror.Message)
+        );
+
     }
 
     [Authorize(Policy = "CatalogWritePolicy")]
@@ -55,8 +64,13 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
     public async Task<IActionResult> UpdateCampingspot(int campingSpotId, [FromBody] CampingSpotUpdateRequestContract request)
     {
         var result = await trailService.UpdateCampingSpotById(campingSpotId, request);
-        if (result == null) return NotFound($"Campingspot with ID {campingSpotId} could not be found or updated.");
-        return Ok(result);
+
+        return result.Match<IActionResult>(
+            cp => Ok(cp),
+            notfound => NotFound(notfound.Message),
+            nothingChanged => Ok(new { message = nothingChanged.Message }),
+            databaseError => StatusCode(500, databaseError.Message)
+        );
     }
 
     [Authorize(Policy = "CatalogReadPolicy")]
@@ -72,11 +86,12 @@ public class CampingSpotController(ITrailService trailService) : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAllCampingspots()
     {
-        var campingspots = await trailService.GetAllCampingspots();
-        if (campingspots == null) return StatusCode(500, "Server was not reachable.");
-        if (!campingspots.Any()) return  NotFound("No campingspot found.");
-       
-        return Ok(campingspots);
+        var result = await trailService.GetAllCampingspots();
+        return result.Match<IActionResult>(
+            cps => Ok(cps),
+            notfound => NotFound(notfound.Message),
+            databaseError => StatusCode(500, databaseError.Message)
+        );
     }
     
     

@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NordicTrails.Catalog.Contracts;
+using NordicTrails.Catalog.Contracts.campingspots;
 using NordicTrails.Catalog.Contracts.trails;
 using NordicTrails.Catalog.Contracts.user;
 using NordicTrails.Catalog.Domain.Interfaces;
@@ -25,8 +25,11 @@ public class UserController(IUserService userService, IConfiguration configurati
         if (string.IsNullOrWhiteSpace(currentUserId)) return Unauthorized("User not found.");
         
         var result = await userService.SaveTrailAsUserAsync(currentUserId, request.TrailId);
-        if (!result) return NotFound($"Trail with ID {request.TrailId} could not be saved.");
-        return NoContent();
+        return result.Match<IActionResult>(
+            _ => NoContent(),
+            userNotFound => NotFound(userNotFound.Message), 
+            trailNotFound => NotFound(trailNotFound.Message),
+            _ => StatusCode(500, "Could not save trail. Please try again later."));
     }
 
 
@@ -51,9 +54,12 @@ public class UserController(IUserService userService, IConfiguration configurati
     [HttpDelete("{userId}/saved-trails/{trailId}")]
     public async Task<IActionResult> RemoveSavedTrail([FromRoute] string userId, [FromRoute] int trailId)
     {
-        bool succeeded = await userService.DeleteSavedTrailFromUserAsync(trailId, userId);
-        if (!succeeded) return NotFound($"Trail with ID {trailId} could not be removed.");
-        return Ok();
+        var result = await userService.DeleteSavedTrailFromUserAsync(trailId, userId);
+        return result.Match<IActionResult>(
+            _      => NoContent(),
+            userNotFound => NotFound(userNotFound.Message),
+            _     => StatusCode(500, "Could not remove trail. Please try again later.")
+        );
     }
 
 
@@ -104,23 +110,18 @@ public class UserController(IUserService userService, IConfiguration configurati
     [HttpPatch("profile")] 
     public async Task<IActionResult> UpdateUserInfo([FromBody] UpdateProfileRequestContract requestContract)
     {
-        try
-        {
+       
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (userId == null) return Unauthorized();
         
             var user = await userService.GetUserByIdAsync(userId);
             if (user == null) return NotFound("User not found.");
         
-            await userService.UpdateUserInfoAsync(requestContract, userId);
+            var result = await userService.UpdateUserInfoAsync(requestContract, userId);
+            if (!result) return StatusCode(500, "Profile could not be updated. Please try again later.");
     
             return Ok(new { message = "Profile update succes!" });
-        }
-        catch (Exception e)
-        {
-           return StatusCode(500, e.Message);
-        }
-       
+            
     }
 
     [Authorize(Policy = "CatalogReadPolicy")]
@@ -136,8 +137,7 @@ public class UserController(IUserService userService, IConfiguration configurati
         try
         {
             var trails = await userService.GetCreatedTrailsFromUser(userId);
-            if (trails == null || trails.Count < 0) return Ok(new List<Trail>());
-            return Ok(trails);
+            return trails.Count == 0 ? Ok(new List<TrailResponseContract>()) : Ok(trails);
         }
         catch 
         {
@@ -158,11 +158,7 @@ public class UserController(IUserService userService, IConfiguration configurati
         try
         {
             var cp = await userService.GetCreatedCampingspotsFromUser(userId);
-            
-            //als lijst null is is dat wss omdat de gebruiker niet bestaat
-            if (cp == null) 
-                return NotFound($"User with ID {userId} could not be found.");
-            return Ok(cp);
+            return cp.Count == 0 ? Ok(new List<CampingSpotResponseContract>()) : Ok(cp);
         }
         catch 
         {

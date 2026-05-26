@@ -9,6 +9,7 @@ export const trailAxios = Axios.create({
 export const useTrailAxios = () => {
   const { user, signinRedirect } = useAuth();
 
+//interceptor enables the token to be sent with every request 
   useEffect(() => {
     const requestIntercept = trailAxios.interceptors.request.use(
       (config) => {
@@ -31,8 +32,9 @@ export const useTrailAxios = () => {
       }
     );
 
+    // cleanup when component unmounts
     return () => {
-      trailAxios.interceptors.request.eject(requestIntercept);
+      trailAxios.interceptors.request.eject(requestIntercept); //cleanup
       trailAxios.interceptors.response.eject(responseIntercept);
     };
   }, [user?.access_token, signinRedirect]);

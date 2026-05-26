@@ -59,10 +59,8 @@ const axiosInstance = useTrailAxios()
       };
     }) || [];
 
-  const estimatedHours = trail ? Math.floor(trail.distanceInKm / 3) : 0;
-  const estimatedMinutes = trail ? Math.round((trail.distanceInKm / 3 - estimatedHours) * 60) : 0;
+
   const isLongText = trail?.shortDescription ? trail.shortDescription.length > 300 : false; 
-  //TODO eruit halen en in trailobject steken
 
   return {
     trail,
@@ -71,8 +69,6 @@ const axiosInstance = useTrailAxios()
     errorMessage,                      
     headerImageUrl,
     galleryImages,
-    estimatedHours,
-    estimatedMinutes,
     isLongText,
   };
 };

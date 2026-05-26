@@ -60,8 +60,13 @@ public class CosmosReviewRepository(IOptions<CosmosDbOptions> options): IReviewR
 
             return results;
         }
-        catch //TODO betere exceptie hier?
+        catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
         {
+            throw; // configuratieprobleem, altijd laten bubbelen
+        }
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine($"Cosmos query timed out for targetId {targetId}");
             return null;
         }
       

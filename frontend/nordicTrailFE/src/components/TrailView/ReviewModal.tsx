@@ -22,7 +22,7 @@ interface ReviewPayload {
 
 
 const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
-  const queryClient = useQueryClient();
+ const queryClient = useQueryClient();
  const { user } = useAuth();
  const token = user?.access_token;
 
@@ -80,7 +80,7 @@ const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
 
   const serverError = getErrorMessage();
 
-  if (!isOpen) return null;
+  if (!isOpen) return null; //dont show modal if not open. Add review button will set tot true.
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
@@ -112,7 +112,7 @@ const ReviewModal = ({ isOpen, onClose, trailId }: ReviewModalProps) => {
               name="userDisplayName"
               value={formik.values.userDisplayName}
               onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
+              onBlur={formik.handleBlur} // notices when user clicks out of the input + Prevents showing errors while user is still typing.
               className={`w-full bg-slate-800 border ${formik.touched.userDisplayName && formik.errors.userDisplayName ? "border-red-500" : "border-slate-600"} rounded-lg p-3 text-white focus:outline-none focus:border-[#a0f0a0]`}
               placeholder="John Doe"
             />

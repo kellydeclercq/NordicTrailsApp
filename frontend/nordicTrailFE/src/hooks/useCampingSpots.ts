@@ -157,7 +157,7 @@ export const useEditCampingSpotForm = (
             queryKey: ["campingspot", campingSpotId],
           });
         },
-        onError: () => alert("Kon de camping niet updaten."),
+        onError: () => alert("Could not update the campingspot"),
       });
     },
   });

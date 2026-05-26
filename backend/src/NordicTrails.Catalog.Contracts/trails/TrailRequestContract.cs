@@ -11,7 +11,7 @@ public class TrailRequestContract
     [Required]
     public required string Title { get; set; } = string.Empty;
 
-    [MaxLength(500)]
+    [MaxLength(10000)]
     [Required]
     public required string ShortDescription { get; set; }
     

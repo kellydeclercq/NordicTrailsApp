@@ -25,6 +25,8 @@ const TrailFilterSidebar = ({
   onMaxDistanceChange,
   onToggleLevel,
 }: TrailFilterSidebarProps) => {
+
+  // elements: search input, distance range inputs, difficulty level buttons
   return (
     <div className="w-full lg:w-1/4 lg:sticky lg:top-32 flex flex-col gap-6 bg-neutral-900/60 backdrop-blur-md p-6 rounded-3xl border border-neutral-800 shadow-xl shrink-0">
       <div>

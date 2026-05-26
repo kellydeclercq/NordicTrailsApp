@@ -33,7 +33,7 @@ StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
 //documentatie
 builder.Services.AddOpenApi(options =>
 {
-    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    options.AddDocumentTransformer((document, _, _) =>
     {
         
         document.Info.Contact = new OpenApiContact
@@ -61,9 +61,11 @@ builder.Services.AddControllers() //nodig voor controllers, services die control
 
 builder.Services.AddDbContext<TrailDbContext>(options =>
 {
-    string connectionSQL = builder.Configuration.GetSection("SqlConfiguration:ConnectionString").Value;
-    options.UseSqlServer(connectionSQL, builder => 
-        builder.MigrationsHistoryTable("__EFMigrationsHistory", "nordictrails_Trails"));
+    var connectionSql = builder.Configuration.GetSection("SqlConfiguration:ConnectionString").Value;
+    if (connectionSql == null) return;
+    string connectionSQL = connectionSql;
+    options.UseSqlServer(connectionSQL, dbContextOptionsBuilder => 
+        dbContextOptionsBuilder.MigrationsHistoryTable("__EFMigrationsHistory", "nordictrails_Trails"));
 });
 
 builder.Services.Configure<CommunityApiOptions>(

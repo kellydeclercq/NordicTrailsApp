@@ -1,12 +1,20 @@
 import type { Daily } from "./weather";
 
 
-export const difficultyValues = ["Easy", "Moderate", "Hard", "Extreme"] as const;
+export const difficultyValues = ["Easy", "Moderate", "Hard", "Extreme"] as const; //readonly
 export type DifficultyLevel = typeof difficultyValues[number];
 
 export const campingTypes = ["Tent", "Camper", "Both"] as const;
 export type CampingType = typeof campingTypes[number];
 
+export interface TrailOverviewProps {
+  pageLenght: number;
+  viewHeight?: number;
+  searchQuery?: string;
+  minDistance?: number;
+  maxDistance?: number;
+  level?: DifficultyLevel;
+}
 
 export interface TrailFilters {
   searchQuery?: string;
@@ -21,6 +29,8 @@ export interface Trail {
   shortDescription: string;
   distanceInKm: number;
   difficulty: DifficultyLevel; 
+  estimatedHours : number,
+  estimatedMinutes: number,
   
   gpxBlobName: string | null; 
   picturesBlobNames: string[];

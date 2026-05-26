@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Extensions.Configuration.UserSecrets;
 using NordicTrails.IdentityServer.Models;
 
 namespace NordicTrails.IdentityServer.Pages.Account.Register;
@@ -55,82 +54,75 @@ public class IndexModel : PageModel
         if (Input.Button == "cancel")
         {
             var context = await _interaction.GetAuthorizationContextAsync(Input.ReturnUrl);
-            if (context != null)
-            {
-                await _interaction.DenyAuthorizationAsync(context, AuthorizationError.AccessDenied);
-                return Redirect(Input.ReturnUrl ?? "~/");
-            }
-            return Redirect("~/");
+            if (context == null) return Redirect("~/"); //terug naar page
+            await _interaction.DenyAuthorizationAsync(context, AuthorizationError.AccessDenied);
+            return Redirect(Input.ReturnUrl ?? "~/");
         }
 
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid) return Page();
+        var user = new ApplicationUser 
+        { 
+            UserName = Input.Email, //username is mandatory in duende 
+            Email = Input.Email,
+        };
+
+        var result = await _userManager.CreateAsync(user, Input.Password);
+            
+            
+        if (result.Succeeded)
         {
-            var user = new ApplicationUser 
-            { 
-                UserName = Input.Email, //username is mandatory in duende 
-                Email = Input.Email,
-            };
-
-            var result = await _userManager.CreateAsync(user, Input.Password);
-            
-            
-       
-            
-            if (result.Succeeded)
+            var httpClient = _clientFactory.CreateClient();
+            var baseUrl = _configuration["CatalogApiOptions:BaseUrl"]; 
+            var internalSecret = _configuration["CatalogApiOptions:InternalSecret"];
+    
+            bool catalogSuccess;
+            try
             {
-                var httpClient = _clientFactory.CreateClient();
-                var baseUrl = _configuration["CatalogApiOptions:BaseUrl"]; 
-                var internalSecret = _configuration["CatalogApiOptions:InternalSecret"];
-    
-                bool catalogSuccess;
-                try
-                {
-                    // Geen token nodig — interne call van Identity Server naar Catalog
-                    // gedeelde secret header toe als beveiliging via de configuratie variabele
-                    httpClient.DefaultRequestHeaders.Add("X-Internal-Secret", internalSecret);
+                // Geen token nodig — interne call van Identity Server naar Catalog
+                // gedeelde secret header toe als beveiliging via de configuratie variabele
+                httpClient.DefaultRequestHeaders.Add("X-Internal-Secret", internalSecret);
         
-                    var response = await httpClient.PostAsJsonAsync(
-                        $"{baseUrl}/user",
-                        new { IdentityId = user.Id}
-                    );
+                var response = await httpClient.PostAsJsonAsync(
+                    $"{baseUrl}/user",
+                    new { IdentityId = user.Id}
+                );
         
-                    catalogSuccess = response.IsSuccessStatusCode;
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Catalog registration failed: {ex.Message}");
-                    catalogSuccess = false;
-                }
+                catalogSuccess = response.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Catalog registration failed: {ex.Message}");
+                catalogSuccess = false;
+            }
     
-                if (!catalogSuccess)
-                {
-                    await _userManager.DeleteAsync(user); // rollback
-                    ModelState.AddModelError(string.Empty, "Registration failed. Try again later.");
-                    return Page();
-                }
+            if (!catalogSuccess)
+            {
+                await _userManager.DeleteAsync(user); // rollback
+                ModelState.AddModelError(string.Empty, "Registration failed. Try again later.");
+                return Page();
+            }
           
-                await _signInManager.SignInAsync(user, isPersistent: false);
+            await _signInManager.SignInAsync(user, isPersistent: false);
                 
-                // Redirect back to the React app
-                if (Url.IsLocalUrl(Input.ReturnUrl))
-                {
-                    return Redirect(Input.ReturnUrl);
-                }
-                else if (string.IsNullOrEmpty(Input.ReturnUrl))
-                {
-                    return Redirect("~/");
-                }
-                else
-                {
-                    return Redirect(Input.ReturnUrl);
-                }
-            }
-
-            // If creation failed, add the errors to the model state to display in the UI
-            foreach (var error in result.Errors)
+            // Redirect back to the React app
+            if (Url.IsLocalUrl(Input.ReturnUrl))
             {
-                ModelState.AddModelError(string.Empty, error.Description);
+                return Redirect(Input.ReturnUrl);
             }
+            else if (string.IsNullOrEmpty(Input.ReturnUrl))
+            {
+                return Redirect("~/");
+            }
+            else
+            {
+                return Redirect(Input.ReturnUrl);
+            }
+        }
+
+        // If creation failed, add the errors to the model state to display in the UI
+        foreach (var error in result.Errors)
+        {
+            ModelState.AddModelError(string.Empty, error.Description);
         }
 
         // Something went wrong, show form with errors
