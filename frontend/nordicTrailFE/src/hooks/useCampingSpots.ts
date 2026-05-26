@@ -9,9 +9,8 @@ import type { CampingSpot } from "../types";
 import { useFormik } from "formik";
 import { isAxiosError, type AxiosError } from "axios";
 
-//TODO errors aan alle calls toevoegen + afstemmen met backend
 
-const noInternetAlert = () => {
+export const noInternetAlert = () => {
    alert(
           "Network error: Could not reach the server. Please check your internet connection.",
         );

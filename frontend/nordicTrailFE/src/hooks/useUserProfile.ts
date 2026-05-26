@@ -20,7 +20,7 @@ export const useUserProfile = () => {
       );
       return response.data;
     },
-    //  ophalen als we een ingelogde user hebben
+    //  only retrieve when we have a user and token
     enabled: !!userId && !!token,
   });
 };
