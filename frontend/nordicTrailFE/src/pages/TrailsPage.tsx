@@ -7,7 +7,7 @@ import background from "../assets/backgroundBasic.jpg";
 import { type DifficultyLevel } from "../types";
 
 const TrailsPage = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams(); //laat je parameters in de URL lezen en aanpassen (beste optie om filter door te geven)
 
   // Lokale state enkel voor het inputveld — URL wordt pas geüpdatet op submit
   const [searchInput, setSearchInput] = useState(
@@ -29,7 +29,7 @@ const TrailsPage = () => {
     (searchParams.get("level") as DifficultyLevel) || undefined;
 
 
-    //setting van de filters
+//setting van de filters
 
  const handleSearchSubmit = (e: React.SyntheticEvent) => {
    e.preventDefault();
@@ -47,6 +47,7 @@ const TrailsPage = () => {
     setSearchInput(value);
     if (value === "") {
       setSearchParams((prev) => {
+        // deletes search, takes prev so that it takes the current search params
         prev.delete("search");
         return prev;
       });

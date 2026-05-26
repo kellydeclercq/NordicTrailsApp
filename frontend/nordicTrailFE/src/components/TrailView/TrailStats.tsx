@@ -1,11 +1,8 @@
-import { useState } from "react";
 import { GiPathDistance, GiLevelEndFlag } from "react-icons/gi";
 import { IoMdTime } from "react-icons/io";
 import { AiOutlineDownload } from "react-icons/ai";
 import StatCard from "./StatCard";
-import {useTrailAxios } from "../../api/trailApi";
-import { AxiosError } from "axios";
-
+import { useDownloadGpx } from "../../hooks/useDownloadGpx";
 
 
 interface TrailStatsProps {
@@ -16,6 +13,7 @@ interface TrailStatsProps {
   gpxBlobName?: string | null;
 }
 
+
 const TrailStats = ({
   distance,
   difficulty,
@@ -23,68 +21,8 @@ const TrailStats = ({
   estimatedMinutes,
   gpxBlobName,
 }: TrailStatsProps) => {
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [downloadError, setDownloadError] = useState<string | null>(null);
-  const axiosInstance = useTrailAxios();
-
-  const handleDownload = async () => {
-    if (!gpxBlobName) return;
-
-    try {
-      setIsDownloading(true);
-      setDownloadError(null); //reset
-      
-
-      const response = await axiosInstance.get(`/export/gpx/${gpxBlobName}`, {
-        responseType: "blob",
-      });
-
-      
-      const blob = new Blob([response.data]);
-      const url = window.URL.createObjectURL(blob); //tijdelijke URL maken voor het blob object
-
-      //a element aanmaken 
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", gpxBlobName); //forceert download
-      document.body.appendChild(link);
-      link.click();
-
-      //clean up (againnnn)
-      link.parentNode?.removeChild(link);
-      window.URL.revokeObjectURL(url);
-    } catch (error) 
-    {
-        if (error instanceof AxiosError) {
-        let backendMessage = "An unexpected error occurred.";
-
-        // blob terug, dus pakt axios de error in als blob! 
-        // omzetten naar tekst.
-        if (error.response?.data instanceof Blob) {
-          backendMessage = await error.response.data.text();
-        } else if (typeof error.response?.data === "string") {
-          backendMessage = error.response.data;
-        }
-
-        // per statuscode
-        if (error.response?.status === 402) {        
-          setDownloadError("Payment required! Upgrade your account to download GPX files.");
-        } else if (error.response?.status === 401) {
-          setDownloadError("Your session expired. Please log in again.");
-        } else if (error.response?.status === 404) {
-          setDownloadError("File not found on the server.");
-        } else {
-          setDownloadError(backendMessage);
-        }
-      } else {
-        setDownloadError("Something went wrong while downloading.");
-      }
-    } finally {
-      setIsDownloading(false);
-    }
-  };
-
-
+const { downloadGpx, isDownloading, downloadError } = useDownloadGpx();
+ 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       <StatCard
@@ -105,7 +43,7 @@ const TrailStats = ({
 
       {gpxBlobName ? (
         <button
-          onClick={handleDownload}
+          onClick={() => downloadGpx(gpxBlobName)}
           disabled={isDownloading}
           className={`flex flex-col items-center justify-center gap-2 bg-[#a0f0a0] hover:bg-green-300 text-[#052e16] font-bold rounded-2xl p-4 transition-all shadow-lg active:scale-95 text-center h-full w-full ${
             isDownloading ? "opacity-60 cursor-not-allowed" : ""
@@ -129,7 +67,6 @@ const TrailStats = ({
           {downloadError}
         </div>
       )}
-      
     </div>
   );
 };

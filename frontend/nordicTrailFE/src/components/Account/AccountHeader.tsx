@@ -11,7 +11,7 @@ import type { UserProfileData } from "../../types/User";
 
 interface AccountHeaderProps {
   userProfile: UserProfileData;
-  onSignOut: () => void;
+  onSignOut: () => void; 
   onPayment: () => void;
   isInitiatingPayment: boolean;
 }

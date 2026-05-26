@@ -6,6 +6,7 @@ interface StatCardProps {
   value: string | number;
 }
 
+//card for stats on the trail view page
 const StatCard = ({ icon, label, value }: StatCardProps) => {
   return (
     <div className="bg-[#111827] border border-slate-800 rounded-2xl p-4 flex flex-col gap-1">

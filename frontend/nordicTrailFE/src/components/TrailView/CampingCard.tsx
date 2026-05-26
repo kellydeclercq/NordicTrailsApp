@@ -1,15 +1,13 @@
-// components/CampingCard.tsx
 import type { CampingSpot } from "../../types";
 
 interface CampingCardProps {
   camping: CampingSpot;
   isSelected?: boolean;
-  onClick?: () => void;
 }
 
 const url = import.meta.env.VITE_BLOB_IMAGES_URL;
 
-const CampingCard = ({ camping, isSelected, onClick }: CampingCardProps) => {
+const CampingCard = ({ camping, isSelected }: CampingCardProps) => {
   const imageUrl =
     camping.photoIds?.length > 0
       ? `${url}/${camping.photoIds[0]}`
@@ -17,7 +15,6 @@ const CampingCard = ({ camping, isSelected, onClick }: CampingCardProps) => {
 
   return (
     <div
-      onClick={onClick}
       className={`flex gap-4 items-center bg-[#111827] border p-3 rounded-2xl transition-all cursor-pointer 
         ${isSelected ? "border-emerald-500 ring-1 ring-emerald-500 bg-emerald-950/20" : "border-slate-800 hover:border-slate-600"}`}
     >

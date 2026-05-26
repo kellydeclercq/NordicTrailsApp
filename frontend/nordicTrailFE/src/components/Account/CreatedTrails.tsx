@@ -1,12 +1,11 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { FaRoute } from "react-icons/fa";
 import { useGetCreatedTrails } from "../../hooks/useCreated";
 import TrailSmallDetails from "../TrailView/TrailSmallDetails";
 import SkeletonCard from "../SkeletonCard";
 
 const CreatedTrails = () => {
-  const navigate = useNavigate();
-  const { data: crTrails, isLoading } = useGetCreatedTrails();
+  const { data: crTrails, isLoading } = useGetCreatedTrails(); //hook that fetches the created trails of the user
 
   return (
     <div className="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-6 shadow-xl">
@@ -25,12 +24,12 @@ const CreatedTrails = () => {
           <p className="text-slate-400 mb-4">
             You haven't created any trails yet.
           </p>
-          <button
-            onClick={() => navigate("/upload")}
+          <Link
+           to={"/upload"}
             className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-6 rounded-full transition-colors"
           >
             Create your first trail
-          </button>
+          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-h-120 overflow-y-auto pr-2 custom-scrollbar [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-emerald-900 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-emerald-700">

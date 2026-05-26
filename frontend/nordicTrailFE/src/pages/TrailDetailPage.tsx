@@ -184,7 +184,6 @@ const TrailDetailPage = () => {
             </div>
           )}
 
-          {/* SUMMARY MET EDITABLE DESCRIPTION */}
           <div>
             <div className="flex items-center gap-3 mb-4">
               <h2 className="text-2xl font-bold text-white">Summary</h2>

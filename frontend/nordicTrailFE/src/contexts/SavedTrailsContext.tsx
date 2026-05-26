@@ -34,7 +34,7 @@ const SavedTrailsProvider = ({ children }: PropsWithChildren) => {
     enabled: !!userId, // Zeker weten deze er zijn voordat we fetchen
   });
 
-  // voorkomtundefined als de data nog aan het laden is
+  // voorkomt undefined als de data nog aan het laden is
   const savedTrails = data?.data || [];
 
   // POST

@@ -1,9 +1,10 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTrailAxios } from "../../api/trailApi";
-import type { DifficultyLevel, Trail } from "../../types";
+import type {Trail, TrailOverviewProps } from "../../types";
 import TrailSmallDetails from "./TrailSmallDetails";
 import SkeletonCard from "../SkeletonCard";
 import { useAuth } from "react-oidc-context";
+
 
 const TrailOverview = ({
   pageLenght,
@@ -12,14 +13,7 @@ const TrailOverview = ({
   minDistance,
   maxDistance,
   level,
-}: {
-  pageLenght: number;
-  viewHeight?: number;
-  searchQuery?: string;
-  minDistance?: number;
-  maxDistance?: number;
-  level?: DifficultyLevel;
-}) => {
+}: TrailOverviewProps) => {
   const axiosInstance = useTrailAxios();
   const auth = useAuth();
 
@@ -83,8 +77,7 @@ const TrailOverview = ({
               Array.from({ length: pageLenght }).map((_, index) => (
                 <SkeletonCard key={`initial-${index}`} />
               ))}
-
-              {/*TODO dit specifiëren met statuscodes!*/}
+            
 
             {!isLoading && isError && (
               <div className="col-span-full p-8 text-center bg-red-950/30 border border-red-900 rounded-2xl">

@@ -6,7 +6,6 @@ import {
   ProfileSchema,
   useUpdateProfileMutation,
 } from "../../hooks/useUpdateProfileMutation";
-import type { AxiosError } from "axios";
 import type { UserProfileData } from "../../types/User";
 
 interface ProfileDetailsProps {
@@ -30,7 +29,7 @@ const ProfileDetails = ({ userProfile }: ProfileDetailsProps) => {
     },
     validationSchema: ProfileSchema,
     onSubmit: (values) => {
-      updateProfileMutation.mutate({
+      updateProfileMutation.mutate({ //dit is de functie die de update uitvoert, deze komt uit de custom hook useUpdateProfileMutation
         displayName: values.displayName,
         phoneNumber: values.phoneNumber,
       });
@@ -49,7 +48,7 @@ const ProfileDetails = ({ userProfile }: ProfileDetailsProps) => {
           <span className="text-red-500 font-bold mt-0.5">!</span>
           <p>
             {updateProfileMutation.error &&
-            (updateProfileMutation.error as AxiosError).response?.status === 400
+            updateProfileMutation.error.response?.status === 400
               ? "Please check your input. One or more values are invalid."
               : "Something went wrong while saving your profile."}
           </p>

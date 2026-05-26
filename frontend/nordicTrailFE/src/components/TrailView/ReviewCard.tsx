@@ -5,18 +5,17 @@ import type { ReviewData } from "../../types";
 
 
 const StarRating = ({ rating }: { rating: number }) => {
+  // Create an array of 5 elements and fill it based on the rating
+  // underscore is used to ignore the value of the element
   return (
     <div className="flex text-amber-400 text-lg">
-      {[...Array(5)].map((_, index) => {
-        const starValue = index + 1;
-
-        if (rating >= starValue) {
-          return <IoMdStar key={index} />;
-        } 
-        else {
-          return <IoMdStarOutline key={index} className="text-slate-600" />;
-        }
-      })}
+      {[...Array(5)].map((_, index) =>
+        rating >= index + 1 ? (
+          <IoMdStar key={index} />
+        ) : (
+          <IoMdStarOutline key={index} className="text-slate-600" />
+        ),
+      )}
     </div>
   );
 };

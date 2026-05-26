@@ -9,6 +9,7 @@ export const reviewAxios = axios.create({
 export const useReviewAxios = () => {
   const { user, signinRedirect } = useAuth();
 
+  //interceptor enables the token to be sent with every request 
   useEffect(() => {
     const requestIntercept = reviewAxios.interceptors.request.use(
       (config) => {
@@ -20,6 +21,7 @@ export const useReviewAxios = () => {
       (error: AxiosError) => Promise.reject(error)  
     );
 
+    // redirect to login when token is expired
     const responseIntercept = reviewAxios.interceptors.response.use(
       (response) => response,
       async (error: AxiosError) => {               
@@ -32,7 +34,7 @@ export const useReviewAxios = () => {
     );
 
     return () => {
-      reviewAxios.interceptors.request.eject(requestIntercept);
+      reviewAxios.interceptors.request.eject(requestIntercept); // Clean up the interceptor on unmount
       reviewAxios.interceptors.response.eject(responseIntercept);
     };
   }, [user?.access_token, signinRedirect]);

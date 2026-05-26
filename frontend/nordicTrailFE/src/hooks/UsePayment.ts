@@ -13,10 +13,12 @@ export const usePayment = () => {
   const paymentStatus = searchParams.get("payment");
   const { user } = useAuth();
   const userId = user?.profile?.sub;
-
   const token = user?.access_token;
 
-  // Polling 
+  // Polling, this will check the URL for a "payment" query parameter that indicates the status of the payment process.
+  // If the payment is successful, it will remove the query parameter to prevent repeated actions on page refresh. 
+  // prev is used to get the current search params, delete the "payment" param, and then return the updated search params object. 
+  // thiss ensures that the URL is cleaned up after handling the pamyent status, preventing unintended side effects if the user refreshes the page.
  useEffect(() => {
     if (paymentStatus === "success") {  
         // Verwijderd param uit URL: refresht niet opnieuw 
@@ -25,7 +27,7 @@ export const usePayment = () => {
             return prev;
         });
     }
-}, [paymentStatus, setSearchParams]); 
+}, [paymentStatus, setSearchParams]); //only runs when paymentStatus or setSearchParams changes
 
 const axiosInstance = useTrailAxios();
 
@@ -33,8 +35,9 @@ const axiosInstance = useTrailAxios();
   const payWithStripeMutation = useMutation({
     mutationFn: async () => {
      
-      if (!userId || !token) throw new Error("Gebruiker is niet ingelogd of ID/Token ontbreekt.");
+      if (!userId || !token) throw new Error("User is not logged in or ID/Token is missing.");
 
+      // this will be the URL (current location) the user is redirected to after payment.
       const currentUrl = window.location.origin + window.location.pathname;     
       const response = await axiosInstance.post<PayWithStripeResponse>(
         `/payment/${userId}/create-session`,
@@ -46,7 +49,7 @@ const axiosInstance = useTrailAxios();
     onSuccess: (data) => {
       const { url } = data;
       if (url) {
-        window.location.href = url; // naar payment pagina
+        window.location.href = url; // to payment page
       } else {
         console.error("no URL from backend.");
       }
