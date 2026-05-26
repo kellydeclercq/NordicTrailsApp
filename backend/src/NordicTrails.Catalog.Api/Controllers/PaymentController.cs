@@ -113,7 +113,7 @@ public class PaymentController(IUserService userService, IConfiguration configur
         }
         catch (StripeException e)
         {
-            Console.WriteLine($"Webhook Error: {e.Message}");
+            Console.WriteLine($"Webhook Error:  {e.Message}");
             return BadRequest();
         }
         catch (Exception ex)
