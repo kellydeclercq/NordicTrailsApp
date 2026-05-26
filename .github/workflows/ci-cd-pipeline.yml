@@ -56,6 +56,8 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Publish Community API
+        # Let op de spelling van de map hieronder: 'Comunity' (met 1 'm').
+        # Als dit in je folderstructuur met 2 m'en staat, moet je dit hier nog even aanpassen!
         run: dotnet publish backend/src/NordicTrails.Comunity.Api/NordicTrails.Comunity.Api.csproj -c Release -o ${{ github.workspace }}/publish/community
         
       - name: Deploy Community API to Azure
@@ -86,3 +88,37 @@ jobs:
           app-name: 'nordictrails-identity-kelly' 
           publish-profile: ${{ secrets.IDENTITY_PUBLISH_PROFILE }} 
           package: ${{ github.workspace }}/publish/IdentityServer
+
+  deploy-frontend:
+    needs: deploy-identity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      - name: Install dependencies
+        working-directory: frontend/nordicTrailFE
+        run: yarn install --frozen-lockfile
+
+      - name: Build frontend
+        working-directory: frontend/nordicTrailFE
+        run: yarn build
+
+      - name: Deploy frontend to Azure Blob Storage
+        working-directory: frontend/nordicTrailFE
+        env:
+          AZURE_STORAGE_ACCOUNT: nordictrailsfrontend
+          AZURE_STORAGE_KEY: ${{ secrets.STORAGE_ACCOUNT_KEY }}
+        run: |
+          az storage blob upload-batch \
+            --account-name $AZURE_STORAGE_ACCOUNT \
+            --account-key $AZURE_STORAGE_KEY \
+            --auth-mode key \
+            --source ./dist \
+            --destination '$web' \
+            --overwrite
