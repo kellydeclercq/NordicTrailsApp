@@ -44,7 +44,7 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
         {
             var campingSpot = modelCampingSpot.AsEntity();
             var trail = await dbContext.Trails.FindAsync(trailId);
-            if (trail != null)
+            if (trail == null) //if trail is null, no trail found
                 return new TrailNotFoundError("trailnotfound", "Could not find trail to add campingspot.");
         
             dbContext.CampingSpots.Add(campingSpot);

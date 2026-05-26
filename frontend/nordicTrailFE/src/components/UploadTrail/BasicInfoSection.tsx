@@ -47,6 +47,10 @@ const BasicInfoSection = ({ formik }: FormSectionProps) => {
             {...formik.getFieldProps("shortDescription")}
             className="w-full bg-[#242930] border border-gray-700 rounded-lg p-3 h-24 focus:outline-none focus:border-emerald-500 transition-colors"
           />
+          {formik.touched.shortDescription && formik.errors.shortDescription && (
+            <div className="text-red-500 text-xs mt-1">
+              {formik.errors.shortDescription}
+            </div>)}
         </div>
 
         {/* Distance */}

@@ -58,12 +58,13 @@ const UploadRoutePage = () => {
     formik.setFieldValue("gpxFile", file);
 
     if (!file) {
-      setGpxState({ status: "idle" });
+      setGpxState({ status: "idle" }); //this sets the state back to idle when the user removes the file, allowing them to upload a new one without refreshing the page
       formik.setFieldValue("latitude", null);
       formik.setFieldValue("longitude", null);
       return;
     }
 
+    // Try to extract coordinates from the GPX file
     const coords = await getTrailCoordinates(file);
 
     if (!coords) {
@@ -71,7 +72,7 @@ const UploadRoutePage = () => {
       formik.setFieldValue("latitude", null);
       formik.setFieldValue("longitude", null);
     } else {
-      setGpxState({ status: "success", coords });
+      setGpxState({ status: "success", coords }); //this sets the state to success and stores the coordinates when a valid GPX file is uploaded
       formik.setFieldValue("latitude", coords.lat);
       formik.setFieldValue("longitude", coords.lon);
     }
