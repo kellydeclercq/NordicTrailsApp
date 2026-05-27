@@ -47,7 +47,7 @@ public class SqlTrailRepository(TrailDbContext dbContext) : ISqlTrailRepository
             if (trail == null) //if trail is null, no trail found
                 return new TrailNotFoundError("trailnotfound", "Could not find trail to add campingspot.");
         
-            dbContext.CampingSpots.Add(campingSpot);
+            trail.CampingSpots.Add(campingSpot);
             await dbContext.SaveChangesAsync();
             return campingSpot.AsModel();
         }
